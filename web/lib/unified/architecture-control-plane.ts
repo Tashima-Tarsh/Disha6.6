@@ -132,7 +132,7 @@ export function getArchitectureControlPlane(): ArchitectureControlPlane {
         id: "os-packaging",
         title: "Sovereign OS Packaging",
         status: "governed_promotion",
-        paths: ["os", "docker", "infra", "packaging"],
+        paths: ["os", "docker", "infra"],
         purpose: "Package DISHA for kiosk, edge, and controlled deployment scenarios.",
         promotionRule: "Deployment artifacts must target the active web product and pass release checklist validation.",
         productionRisk: "Service files and Docker paths can drift from the active Next runtime unless release checks pin them.",

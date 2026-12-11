@@ -50,7 +50,7 @@ const CANONICAL_BACKEND_MAP: Record<string, string> = {
   "port-scan": "Port scan (common)",
 };
 
-// Built-in verified in-process TypeScript adapters in packages/adapters
+// Built-in verified in-process TypeScript adapters in web/lib/unified
 const VERIFIED_BUILTIN_ADAPTERS = new Set([
   "crtsh",
   "dns",

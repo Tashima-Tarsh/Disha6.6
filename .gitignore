@@ -50,9 +50,9 @@ logs/sentinel/
 # Agent Core — memory persistence
 .disha/
 
-# Claude Code — ignore internal runtime state
-.claude/worktrees/
-.claude/projects/
+# Local AI editor state (never commit tool configs)
+.claude/
+.codex/
 venv/
 .venv/
 .virtualenv/

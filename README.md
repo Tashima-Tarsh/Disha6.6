@@ -26,7 +26,7 @@ DISHA 6.6 is a research and software project for organizing evidence, documentin
 | `packages/` | Shared contracts and libraries |
 | `docs/` | Documentation and research |
 | `scripts/`, `tests/` | Maintenance and verification |
-| `infra/`, `docker/`, `k8s/` | Infrastructure definitions |
+| `infra/`, `docker/` | Infrastructure definitions |
 
 The [architecture document](ARCHITECTURE.md) and [canonical runtime notes](docs/production/CANONICAL_RUNTIME.md) define the current boundaries. Historical reports and advertised capabilities are not proof of a live deployment or verified operation.
 

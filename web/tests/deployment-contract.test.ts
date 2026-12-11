@@ -25,7 +25,7 @@ describe("production deployment boundaries", () => {
     for (const entry of ["/.agents/", "/gateway/", "/docs/", "/reports/"]) {
       expect(ignore).toContain(entry);
     }
-    for (const removedDir of ["legacy", "disha/legacy-root-src", "disha/apps", "disha/mobile", "bharatdata", "frontend"]) {
+    for (const removedDir of ["legacy", "disha/legacy-root-src", "disha/apps", "disha/mobile", "bharatdata", "frontend", ".claude", ".codex", "k8s", "examples", "packaging"]) {
       expect(fs.existsSync(path.join(repoRoot, removedDir))).toBe(false);
     }
   });
