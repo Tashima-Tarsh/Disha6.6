@@ -41,14 +41,14 @@ warn_return_any = false
 warn_unused_ignores = false
 ignore_missing_imports = true
 
-# ── Legacy / tool files with external unavailable imports ─────────────────
+# ── Research / optional-dep modules ──────────────────────────────────────
 [[tool.mypy.overrides]]
 module = [
     "disha.ai.core.ast_indexer",
     "disha.ai.core.decision_engine.utils.retriever_faiss",
     "disha.ai.core.decision_engine.utils.build_faiss_index",
     "disha.ai.core.decision_engine.utils.case_law_ingest",
-    "disha.services.*",
+    "disha.services.cyber.*",
 ]
 ignore_errors = true
 
@@ -59,9 +59,6 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP"]
 ignore = ["E501", "C901", "UP042", "E402", "UP007"]
-
-[tool.pyrefly]
-python_interpreter = "C:/Users/lenovo/AppData/Local/Programs/Python/Python313/python.exe"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

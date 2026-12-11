@@ -59,8 +59,6 @@ export class DatasetsService {
       path.resolve(process.cwd(), "data/datasets"),
       path.resolve(process.cwd(), "../data/datasets"),
       path.resolve(process.cwd(), "web/data/datasets"),
-      "D:\\Disha6.6\\data\\datasets",
-      "D:\\Disha6.6\\web\\data\\datasets",
     ];
 
     this.datasetsDir = candidates.find((d) => fs.existsSync(d)) || candidates[0];
