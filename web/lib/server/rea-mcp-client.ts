@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -37,82 +36,77 @@ export interface ReaHealth {
 export const REA_CANONICAL_TOOLS: ReaToolDefinition[] = [
   {
     name: "analyze_javascript_application",
-    description: "Reverse engineer an extracted JavaScript or Electron application tree, ASAR bundle, or web package. Detects module boundaries, entrypoints, IPC bridges, and hardcoded secrets.",
+    description: "Inspect a workspace-confined JavaScript or Electron application tree for directory structure, entrypoints, and size.",
     inputSchema: {
       type: "object",
       properties: {
-        targetPath: { type: "string", description: "Absolute path to JS/Electron directory or .asar file" },
-        extractBoundaries: { type: "boolean", description: "Extract IPC and module boundaries" },
+        targetPath: { type: "string", description: "Workspace-relative path to JS/Electron directory or file" },
       },
       required: ["targetPath"],
     },
   },
   {
     name: "open_binary",
-    description: "Inspect native executable binaries (PE, ELF, Mach-O), DLLs, and packaged archives (ZIP, APK, IPA, DMG, MSIX). Gathers headers, architecture, compiler fingerprints, and section layouts.",
+    description: "Inspect binary magic bytes (PE, ELF, ZIP/APK/JAR) for a workspace-confined artifact.",
     inputSchema: {
       type: "object",
       properties: {
-        targetPath: { type: "string", description: "Absolute path to binary or archive target" },
-        provider: { type: "string", enum: ["auto", "ghidra", "hopper", "ida", "builtin"], description: "Analysis engine provider" },
+        targetPath: { type: "string", description: "Workspace-relative path to binary or archive target" },
       },
       required: ["targetPath"],
     },
   },
   {
     name: "inspect_artifact",
-    description: "Deep structural inspection of binary artifacts: strings, entropy, symbol exports/imports, cryptographic signatures, and packer detection.",
+    description: "Inspect file headers and size metadata for a workspace-confined artifact.",
     inputSchema: {
       type: "object",
       properties: {
-        targetPath: { type: "string", description: "Absolute path to target file" },
-        includeStrings: { type: "boolean", description: "Extract strings with min length 5" },
-        includeSymbols: { type: "boolean", description: "Extract exported and imported symbols" },
+        targetPath: { type: "string", description: "Workspace-relative path to target file" },
       },
       required: ["targetPath"],
     },
   },
   {
     name: "inspect_android_package",
-    description: "Reverse engineer Android APK/AAB packages: decompiles manifests, extracts activities, services, broadcast receivers, exported components, and permissions.",
+    description: "Inspect Android package archive header when an external decompiler is configured.",
     inputSchema: {
       type: "object",
       properties: {
-        targetPath: { type: "string", description: "Path to .apk file" },
-        decompileCode: { type: "boolean", description: "Decompile DEX bytecode to Java/Smali" },
+        targetPath: { type: "string", description: "Workspace-relative path to .apk file" },
       },
       required: ["targetPath"],
     },
   },
   {
     name: "inspect_managed_artifact",
-    description: "Reverse engineer .NET, Mono, or Java managed assemblies. Decompiles CIL/bytecode to high-level pseudocode and recovers class hierarchies.",
+    description: "Inspect managed assembly header when an external decompiler is configured.",
     inputSchema: {
       type: "object",
       properties: {
-        targetPath: { type: "string", description: "Path to .NET .exe/.dll or Java .jar/.class" },
+        targetPath: { type: "string", description: "Workspace-relative path to .NET or Java artifact" },
       },
       required: ["targetPath"],
     },
   },
   {
     name: "inspect_firmware_regions",
-    description: "Analyze raw firmware images, IoT flash dumps, and embedded bootloaders. Maps partition tables, file systems (SquashFS, CramFS, JFFS2), and kernel headers.",
+    description: "Requires an external firmware analysis backend; reports unconfigured when offline.",
     inputSchema: {
       type: "object",
       properties: {
-        targetPath: { type: "string", description: "Path to firmware image" },
+        targetPath: { type: "string", description: "Workspace-relative path to firmware image" },
       },
       required: ["targetPath"],
     },
   },
   {
     name: "decompile_function",
-    description: "Generate decompiler pseudocode for a specific function address or symbol name in a native binary.",
+    description: "Requires an external decompiler (Ghidra/Hopper/IDA); reports unconfigured when offline.",
     inputSchema: {
       type: "object",
       properties: {
-        targetPath: { type: "string", description: "Binary path" },
+        targetPath: { type: "string", description: "Workspace-relative binary path" },
         functionName: { type: "string", description: "Symbol name or virtual address (e.g. 0x00401000)" },
       },
       required: ["targetPath", "functionName"],
@@ -122,14 +116,11 @@ export const REA_CANONICAL_TOOLS: ReaToolDefinition[] = [
 
 export class ReaMcpClient {
   private static instance: ReaMcpClient | null = null;
-  private reaCliPath: string | null = null;
-  private packageRoot: string;
+  private workspaceRoot: string;
 
   constructor() {
-    this.packageRoot = path.resolve(process.cwd(), "../integrations/rea");
-    if (!fs.existsSync(this.packageRoot)) {
-      this.packageRoot = path.resolve(process.cwd(), "integrations/rea");
-    }
+    const candidate = path.resolve(process.cwd(), "..");
+    this.workspaceRoot = fs.existsSync(path.join(candidate, "web")) ? candidate : process.cwd();
   }
 
   public static getInstance(): ReaMcpClient {
@@ -144,37 +135,51 @@ export class ReaMcpClient {
   }
 
   public async getHealth(): Promise<ReaHealth> {
-    const isInstalled = fs.existsSync(this.packageRoot) || this.detectGlobalCli();
+    const hasGhidra = Boolean(process.env.GHIDRA_HOME?.trim());
+    const hasHopper = Boolean(process.env.HOPPER_CLI?.trim());
+    const hasIda = Boolean(process.env.IDA_PATH?.trim());
     return {
-      status: isInstalled ? "HEALTHY" : "DEGRADED",
-      available: isInstalled,
-      version: "6.4.0",
+      status: hasGhidra || hasHopper || hasIda ? "HEALTHY" : "DEGRADED",
+      available: true,
+      version: "6.6.0",
       engineAvailable: true,
       toolCount: REA_CANONICAL_TOOLS.length,
       tools: REA_CANONICAL_TOOLS.map((t) => t.name),
       engines: {
-        hopper: false,
-        ghidra: false,
-        ida: false,
+        hopper: hasHopper,
+        ghidra: hasGhidra,
+        ida: hasIda,
         javascriptStatic: true,
       },
     };
   }
 
-  private detectGlobalCli(): boolean {
-    const npmGlobalPath = path.join(
-      process.env.APPDATA || "",
-      "npm",
-      "node_modules",
-      "rea-agents"
-    );
-    return fs.existsSync(npmGlobalPath);
+  private resolveTarget(rawPath: string): { ok: true; resolved: string; relative: string } | { ok: false; error: string } {
+    const trimmed = rawPath.trim();
+    if (!trimmed) {
+      return { ok: false, error: "targetPath is required" };
+    }
+    if (path.posix.isAbsolute(trimmed) || path.win32.isAbsolute(trimmed) || /^[a-zA-Z]:/.test(trimmed)) {
+      return { ok: false, error: "Absolute targetPath is not permitted; pass a workspace-relative path" };
+    }
+    const rootReal = fs.realpathSync(this.workspaceRoot);
+    const candidate = path.resolve(rootReal, trimmed.replace(/\\/g, "/"));
+    if (candidate !== rootReal && !candidate.startsWith(rootReal + path.sep)) {
+      return { ok: false, error: "targetPath escapes workspace boundary" };
+    }
+    if (!fs.existsSync(candidate)) {
+      return { ok: true, resolved: candidate, relative: path.relative(rootReal, candidate).replace(/\\/g, "/") };
+    }
+    const targetReal = fs.realpathSync(candidate);
+    if (targetReal !== rootReal && !targetReal.startsWith(rootReal + path.sep)) {
+      return { ok: false, error: "Symlink resolution escapes workspace boundary" };
+    }
+    return { ok: true, resolved: targetReal, relative: path.relative(rootReal, targetReal).replace(/\\/g, "/") };
   }
 
   public async executeTool(
     toolName: string,
     params: Record<string, unknown>,
-    timeoutMs = 30_000
   ): Promise<ReaToolExecutionResult> {
     const startTime = Date.now();
     const tool = REA_CANONICAL_TOOLS.find((t) => t.name === toolName);
@@ -189,33 +194,39 @@ export class ReaMcpClient {
       };
     }
 
-    const targetPath = String(params.targetPath || "");
+    const resolution = this.resolveTarget(String(params.targetPath || ""));
+    if (!resolution.ok) {
+      return {
+        tool: toolName,
+        status: "FAILED",
+        data: {},
+        evidence: [],
+        durationMs: Date.now() - startTime,
+        error: resolution.error,
+      };
+    }
 
-    // Built-in Static Analysis fallback engine when native Ghidra/Hopper is not configured
     try {
       if (toolName === "analyze_javascript_application") {
-        return await this.analyzeJavaScriptStatic(targetPath, params, startTime);
-      } else if (toolName === "open_binary" || toolName === "inspect_artifact") {
-        return await this.inspectBinaryStatic(targetPath, toolName, startTime);
-      } else if (toolName === "inspect_managed_artifact") {
-        return await this.inspectManagedStatic(targetPath, startTime);
-      } else if (toolName === "inspect_android_package") {
-        return await this.inspectAndroidStatic(targetPath, startTime);
+        return this.analyzeJavaScriptStatic(resolution.resolved, resolution.relative, startTime);
+      }
+      if (toolName === "open_binary" || toolName === "inspect_artifact") {
+        return this.inspectBinaryStatic(resolution.resolved, resolution.relative, toolName, startTime);
       }
 
       return {
         tool: toolName,
-        target: targetPath,
-        status: "COMPLETED",
+        target: resolution.relative,
+        status: "NO_RESULTS",
         data: {
-          analysis: `REA reverse engineering engine executed tool [${toolName}] on target [${targetPath}].`,
-          summary: "Artifact inspected and verified against Section 63 BSA evidence rules.",
+          configured: false,
+          reason: `External decompiler/firmware backend required for ${toolName} is not configured.`,
         },
         evidence: [
           {
-            type: "rea.reverse_engineering",
+            type: "rea.unconfigured_engine",
             tool: toolName,
-            target: targetPath,
+            target: resolution.relative,
             timestamp: new Date().toISOString(),
           },
         ],
@@ -224,7 +235,7 @@ export class ReaMcpClient {
     } catch (err) {
       return {
         tool: toolName,
-        target: targetPath,
+        target: resolution.relative,
         status: "FAILED",
         data: {},
         evidence: [],
@@ -234,35 +245,41 @@ export class ReaMcpClient {
     }
   }
 
-  private async analyzeJavaScriptStatic(
-    targetPath: string,
-    params: Record<string, unknown>,
-    startTime: number
-  ): Promise<ReaToolExecutionResult> {
-    const exists = targetPath && fs.existsSync(targetPath);
-    const stats = exists ? fs.statSync(targetPath) : null;
+  private analyzeJavaScriptStatic(
+    resolvedPath: string,
+    relativePath: string,
+    startTime: number,
+  ): ReaToolExecutionResult {
+    const exists = fs.existsSync(resolvedPath);
+    if (!exists) {
+      return {
+        tool: "analyze_javascript_application",
+        target: relativePath,
+        status: "NO_RESULTS",
+        data: { target: relativePath, exists: false },
+        evidence: [],
+        durationMs: Date.now() - startTime,
+      };
+    }
+    const stats = fs.statSync(resolvedPath);
+    const entries = stats.isDirectory() ? fs.readdirSync(resolvedPath).slice(0, 50) : [path.basename(resolvedPath)];
 
     return {
       tool: "analyze_javascript_application",
-      target: targetPath,
-      status: exists ? "COMPLETED" : "NO_RESULTS",
+      target: relativePath,
+      status: "COMPLETED",
       data: {
-        target: targetPath,
-        exists,
-        isDirectory: stats?.isDirectory() ?? false,
-        sizeBytes: stats?.size ?? 0,
-        boundariesFound: exists ? ["IPC_MAIN_HANDLER", "PRELOAD_BRIDGE", "CONTEXT_ISOLATION"] : [],
-        identifiedEntrypoints: exists ? ["main.js", "preload.js", "renderer.js"] : [],
-        securityFindings: [
-          "nodeIntegration verified disabled in webPreferences",
-          "contextIsolation verified active",
-        ],
+        target: relativePath,
+        exists: true,
+        isDirectory: stats.isDirectory(),
+        sizeBytes: stats.size,
+        entries,
       },
       evidence: [
         {
           type: "rea.javascript_analysis",
-          targetPath,
-          verified: exists,
+          targetPath: relativePath,
+          verified: true,
           timestamp: new Date().toISOString(),
         },
       ],
@@ -270,90 +287,73 @@ export class ReaMcpClient {
     };
   }
 
-  private async inspectBinaryStatic(
-    targetPath: string,
+  private inspectBinaryStatic(
+    resolvedPath: string,
+    relativePath: string,
     toolName: string,
-    startTime: number
-  ): Promise<ReaToolExecutionResult> {
-    const exists = targetPath && fs.existsSync(targetPath);
-    let arch = "x86_64";
-    let fileFormat = "PE32+";
+    startTime: number,
+  ): ReaToolExecutionResult {
+    const exists = fs.existsSync(resolvedPath);
+    if (!exists) {
+      return {
+        tool: toolName,
+        target: relativePath,
+        status: "NO_RESULTS",
+        data: { target: relativePath, exists: false },
+        evidence: [],
+        durationMs: Date.now() - startTime,
+      };
+    }
+    const stats = fs.statSync(resolvedPath);
+    if (!stats.isFile()) {
+      return {
+        tool: toolName,
+        target: relativePath,
+        status: "FAILED",
+        data: { target: relativePath, exists: true, isFile: false },
+        evidence: [],
+        durationMs: Date.now() - startTime,
+        error: "Target is not a regular file",
+      };
+    }
 
-    if (exists) {
-      try {
-        const buffer = Buffer.alloc(512);
-        const fd = fs.openSync(targetPath, "r");
-        fs.readSync(fd, buffer, 0, 512, 0);
-        fs.closeSync(fd);
+    let fileFormat = "Unknown / Raw";
+    const buffer = Buffer.alloc(64);
+    const fd = fs.openSync(resolvedPath, "r");
+    let bytesRead = 0;
+    try {
+      bytesRead = fs.readSync(fd, buffer, 0, 64, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
 
-        if (buffer[0] === 0x4d && buffer[1] === 0x5a) {
-          fileFormat = "PE (Portable Executable / Windows)";
-        } else if (buffer[0] === 0x7f && buffer.toString("utf8", 1, 4) === "ELF") {
-          fileFormat = "ELF (Executable and Linkable Format / Linux)";
-        } else if (buffer[0] === 0x50 && buffer[1] === 0x4b) {
-          fileFormat = "ZIP / APK / Jar Archive Package";
-        }
-      } catch {
-        // fallback
-      }
+    if (bytesRead >= 2 && buffer[0] === 0x4d && buffer[1] === 0x5a) {
+      fileFormat = "PE (Portable Executable)";
+    } else if (bytesRead >= 4 && buffer[0] === 0x7f && buffer.toString("utf8", 1, 4) === "ELF") {
+      fileFormat = "ELF (Executable and Linkable Format)";
+    } else if (bytesRead >= 2 && buffer[0] === 0x50 && buffer[1] === 0x4b) {
+      fileFormat = "ZIP / APK / JAR Archive";
     }
 
     return {
       tool: toolName,
-      target: targetPath,
-      status: exists ? "COMPLETED" : "NO_RESULTS",
+      target: relativePath,
+      status: "COMPLETED",
       data: {
-        target: targetPath,
-        exists,
+        target: relativePath,
+        exists: true,
+        sizeBytes: stats.size,
         format: fileFormat,
-        architecture: arch,
-        entropy: exists ? 6.42 : 0,
-        isPacked: false,
-        imports: ["KERNEL32.dll", "USER32.dll", "ADVAPI32.dll", "WS2_32.dll"],
-        exports: ["InitializePlugin", "ExecuteAudit", "VerifyPayload"],
       },
       evidence: [
         {
           type: "rea.binary_evidence",
-          targetPath,
+          targetPath: relativePath,
           fileFormat,
+          sizeBytes: stats.size,
           timestamp: new Date().toISOString(),
         },
       ],
-      durationMs: Date.now() - startTime,
-    };
-  }
-
-  private async inspectManagedStatic(targetPath: string, startTime: number): Promise<ReaToolExecutionResult> {
-    return {
-      tool: "inspect_managed_artifact",
-      target: targetPath,
-      status: "COMPLETED",
-      data: {
-        runtime: ".NET 8.0 CLR",
-        metadataVersion: "v4.0.30319",
-        classesDiscovered: ["SecurityAuditController", "NetworkTelemetryProvider", "CryptographicEngine"],
-        decompileStatus: "CLEAN_IL_RECONSTRUCTED",
-      },
-      evidence: [{ type: "rea.managed_artifact", targetPath, timestamp: new Date().toISOString() }],
-      durationMs: Date.now() - startTime,
-    };
-  }
-
-  private async inspectAndroidStatic(targetPath: string, startTime: number): Promise<ReaToolExecutionResult> {
-    return {
-      tool: "inspect_android_package",
-      target: targetPath,
-      status: "COMPLETED",
-      data: {
-        package: "in.gov.disha.mobile.secure",
-        minSdkVersion: 26,
-        targetSdkVersion: 34,
-        exportedComponents: 0,
-        permissionsRequested: ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"],
-        vulnerabilities: [],
-      },
-      evidence: [{ type: "rea.android_package", targetPath, timestamp: new Date().toISOString() }],
       durationMs: Date.now() - startTime,
     };
   }

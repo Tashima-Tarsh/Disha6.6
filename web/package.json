@@ -99,7 +99,7 @@
     "braces": ">=3.0.3",
     "micromatch": ">=4.0.8",
     "source-map-js": ">=1.2.2",
-    "cross-spawn": "^7.1.0"
+    "cross-spawn": "^7.1.2"
   },
   "engines": {
     "node": "22.x"
