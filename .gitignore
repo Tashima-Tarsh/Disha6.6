@@ -39,39 +39,6 @@ Thumbs.db
 *.swo
 *~
 
-# Decision Framework
-decision-framework/__pycache__/
-decision-framework/**/__pycache__/
-decision-framework/data/index/*.faiss
-decision-framework/data/index/*.json
-!decision-framework/data/index/.gitkeep
-*.pyc
-
-# Cyber Defense System artifacts
-cyber-defense/*.pt
-cyber-defense/model/*.pt
-cyber-defense/honeypot/fakeapi/node_modules/
-
-# Trained model checkpoints (binary weights)
-ai-platform/backend/checkpoints/*.pt
-decision-engine/checkpoints/
-
-# Continuous training staging area
-checkpoints_staging/
-training_summary.json
-
-# Disha Mythos generated reports
-guardian_report.json
-health_report.json
-mythos_report.json
-
-# Decision Engine build artifacts
-decision-engine/data/index/*.faiss
-decision-engine/data/index/*.json
-decision-engine/data/index/*_clauses.txt
-decision-engine/data/index/*_lines.txt
-!decision-engine/data/index/.gitkeep
-
 # Next.js
 .next/
 .open-next/
@@ -80,13 +47,10 @@ decision-engine/data/index/*_lines.txt
 # Sentinel runtime logs
 logs/sentinel/
 
-# Agent Core — Python import symlink (auto-created for tests)
-/agent_core
-
 # Agent Core — memory persistence
 .disha/
 
-# Claude Code — ignore internal state but track project config
+# Claude Code — ignore internal runtime state
 .claude/worktrees/
 .claude/projects/
 venv/
@@ -103,13 +67,7 @@ data/*
 .vscode/
 web/public/vendor/maplibre/
 
-# GCP production runtime artifacts
-/docker-compose.gcp.yml
-/Caddyfile
-/DEPLOYED_COMMIT
-/CREDENTIALS.txt
-
-# PentAGI upstream checkout and local installation credentials
+# PentAGI local installation credentials and upstream checkout
 /integrations/pentagi/upstream/
 /infra/pentagi/.env
 /infra/pentagi/credentials.local.xml
@@ -126,13 +84,6 @@ web/data/*.tmp.*
 # Staging evaluations and scratch work
 /staging/
 /scratch/
-
-# Agent core symlink for python testing
-disha/ai/agent_core
-
-# Integrations external clones
-/integrations/
-
 
 # Generated diagnostics are CI artifacts, not source files
 /lint_report.txt

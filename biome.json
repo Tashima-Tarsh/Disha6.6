@@ -101,7 +101,7 @@
     }
   },
   "files": {
-    "includes": ["**", "!node_modules", "!dist", "!**/*.d.ts", "!disha/legacy-root-src/server/web/public/**", "!**/logs/**"],
+    "includes": ["**", "!node_modules", "!dist", "!**/*.d.ts", "!**/logs/**"],
     "maxSize": 5242880
   },
   "vcs": {

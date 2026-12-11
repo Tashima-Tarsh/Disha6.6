@@ -1,16 +1,14 @@
-# Archived Surfaces
+# Research and Boundary Policy
 
-The repository keeps older research, prototype, and integration code for reference, but those folders are no longer advertised as installable products.
+Research and integration source folders in `disha/` are kept isolated from the default production runtime and are never advertised as standalone installable products.
 
-Archived surfaces:
+Isolated research surfaces:
 
-- `legacy/`
-- `disha/apps/`
-- `disha/services/`
 - `disha/ai/`
-- `disha/mobile/`
+- `disha/services/cyber/`
+- `disha/services/integrations/osint-upstreams/`
 
-These folders no longer carry JavaScript package manifests. That is deliberate. It prevents stale demos and copied experiments from being treated as production dependency surfaces by CI, Dependabot, and security scanning.
+These folders do not carry standalone JavaScript package manifests. That is deliberate. It prevents experimental code from being treated as a production dependency surface by CI, Dependabot, and security scanning.
 
 Promotion rule:
 
