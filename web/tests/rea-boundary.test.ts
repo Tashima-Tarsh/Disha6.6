@@ -25,9 +25,11 @@ describe("REA reverse engineering boundary", () => {
     expect(traversal.status).toBe("FAILED");
     expect(traversal.error).toContain("workspace boundary");
 
-    const absolute = await rea.executeTool("open_binary", { targetPath: "C:\\Windows\\System32\\cmd.exe" });
-    expect(absolute.status).toBe("FAILED");
-    expect(absolute.error).toContain("Absolute targetPath");
+    for (const absPath of ["/etc/passwd", "C:\\Windows\\System32\\cmd.exe"]) {
+      const absolute = await rea.executeTool("open_binary", { targetPath: absPath });
+      expect(absolute.status).toBe("FAILED");
+      expect(absolute.error).toContain("Absolute targetPath");
+    }
 
     const missing = await rea.executeTool("inspect_android_package", { targetPath: "nonexistent.apk" });
     expect(missing.status).toBe("NO_RESULTS");
