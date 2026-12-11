@@ -20,9 +20,6 @@ export class SkillsKnowledgeBase {
     if (!fs.existsSync(this.skillsDir)) {
       this.skillsDir = path.resolve(process.cwd(), ".agents/skills");
     }
-    if (!fs.existsSync(this.skillsDir)) {
-      this.skillsDir = "D:\\Disha6.6\\.agents\\skills";
-    }
 
     this.indexJsonPath = path.resolve(
       process.cwd(),
@@ -33,15 +30,6 @@ export class SkillsKnowledgeBase {
         process.cwd(),
         "../data/skills/skills-index.json"
       );
-    }
-    if (!fs.existsSync(this.indexJsonPath)) {
-      this.indexJsonPath = path.resolve(
-        process.cwd(),
-        "../integrations/claude-skills/.gemini/skills-index.json"
-      );
-    }
-    if (!fs.existsSync(this.indexJsonPath)) {
-      this.indexJsonPath = "D:\\Disha6.6\\integrations\\claude-skills\\.gemini\\skills-index.json";
     }
 
     this.loadCatalog();
@@ -180,7 +168,6 @@ export class SkillsKnowledgeBase {
       path.join(this.skillsDir, skillName, "SKILL.md"),
       path.join(process.cwd(), ".agents/skills", skillName, "SKILL.md"),
       path.join(process.cwd(), "../.agents/skills", skillName, "SKILL.md"),
-      `D:\\Disha6.6\\.agents\\skills\\${skillName}\\SKILL.md`,
     ];
 
     for (const p of candidates) {
