@@ -10,9 +10,7 @@
 - `gateway/`: 6 files, 5,365,860 bytes.
 - 1,335 exact duplicate Git blob groups, with 1,953 extra copies (28,102,220 repeated bytes).
 
-The earlier [23 October snapshot](repository-coverage.md) is historical.
-The broad Ponytail audit is located in the conversation's externally generated audit report;
-it was a prioritized inspection, **not** a file-by-file review of every tracked source.
+The earlier October snapshot was removed during repository cleanup.
 Do not treat repeated files as safe to delete without runtime and licensing checks.
 
 A current path-level manifest should be generated from Git objects for a later dedicated

@@ -67,5 +67,4 @@ If the uncertainty is too high to write correct code without guessing, say:
 ## Cross-References
 
 - Related: `engineering/minimalist` — use together: minimalist reduces code volume; strict-api ensures what is written is correct.
-- Related: `engineering/zero-hallucination-coder` — similar goal; broader hallucination prevention beyond APIs.
 - Related: `engineering/karpathy-coder` — Karpathy-inspired behavioral guardrails for LLM-assisted coding.

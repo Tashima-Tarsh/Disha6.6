@@ -56,5 +56,4 @@ When asked to implement something:
 ## Cross-References
 
 - Related: `engineering/strict-api` — prevents hallucinated APIs when writing minimal code; use together.
-- Related: `engineering/zero-hallucination-coder` — enforces verified-only API usage.
 - Related: `engineering/karpathy-coder` — Karpathy-inspired behavioral guidelines for LLM-assisted coding.

@@ -25268,19 +25268,5 @@
       "requiresApproval": false,
       "governed": true
     }
-  },
-  {
-    "id": "zero-hallucination-coder",
-    "name": "zero-hallucination-coder",
-    "category": "software-engineering",
-    "description": "Runs a disciplined Discuss -> Map -> Decompose -> Execute -> Verify loop that grounds code in verified structure — no invented APIs, no assumed imports, no placeholder code — with a lazy-senior-dev YAGNI ladder that deletes unnecessary code before...",
-    "path": ".agents/skills/zero-hallucination-coder/SKILL.md",
-    "hasPrompt": true,
-    "tokenEstimate": 3435,
-    "compatibility": {
-      "runtime": "node/python",
-      "requiresApproval": false,
-      "governed": true
-    }
   }
 ]

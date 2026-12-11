@@ -124,7 +124,7 @@ export const CANONICAL_SPECIALISTS: Record<AgentRole, SpecialistAgentDefinition>
     purpose: "Autonomous defect reproduction, test generation, patch drafting, and regression evaluation.",
     modelRole: "engineering",
     allowedTools: ["superpowers_tdd", "openhands_patcher", "test_runner"],
-    skills: ["zero-hallucination-coder", "systematic-debugging"],
+    skills: ["test-driven-development", "systematic-debugging"],
     permissionBoundary: "Cannot deploy unapproved code to production without human verification.",
     timeoutMs: 60000,
     retryLimit: 2,
