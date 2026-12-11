@@ -38,7 +38,7 @@ DISHA is one product, not one programming language. Language choice follows the 
 | Intelligence and research runtime | Python in `disha/brain/` | Owns bounded analysis, graph reasoning, source processing, and research computation behind a read-only governed adapter |
 | Defensive formation source | Python in `skills/vyuha-defense-engine/` | Produces defensive proposals only; it cannot execute or bypass the product policy gate |
 | External integration retained from upstream | Original upstream language | Remains isolated and optional until a governed adapter and maintenance owner exist |
-| Historical or superseded implementation | Any language under `legacy/`, `disha/legacy-root-src/`, or documented research paths | Must not become a production dependency |
+| Historical or superseded implementation | Retired from the repository | Must not be reintroduced as a production dependency |
 
 New backend research capability defaults to Python. New browser or API-gateway behavior defaults to TypeScript. Go is permitted only for an isolated integration with a measured performance, concurrency, or upstream-maintenance reason; it is not a second DISHA application core.
 
@@ -261,7 +261,6 @@ Boundary rule:
 | `CONTRIBUTING.md` | Contribution policy and review standard |
 | `docs/public/` | GitHub Pages published public material only |
 | `docs/internal/` | Internal release notes, baselines, and maintainer checklists |
-| `docs/archive/` | Historical or outdated material retained for reference |
 
 Do not add new architecture documents outside this file. If supporting diagrams are needed, place them in `docs/internal/` and link back here as the source of truth.
 
