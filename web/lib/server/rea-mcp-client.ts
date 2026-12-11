@@ -159,11 +159,11 @@ export class ReaMcpClient {
     if (!trimmed) {
       return { ok: false, error: "targetPath is required" };
     }
-    if (path.isAbsolute(trimmed)) {
+    if (path.posix.isAbsolute(trimmed) || path.win32.isAbsolute(trimmed) || /^[a-zA-Z]:/.test(trimmed)) {
       return { ok: false, error: "Absolute targetPath is not permitted; pass a workspace-relative path" };
     }
     const rootReal = fs.realpathSync(this.workspaceRoot);
-    const candidate = path.resolve(rootReal, trimmed);
+    const candidate = path.resolve(rootReal, trimmed.replace(/\\/g, "/"));
     if (candidate !== rootReal && !candidate.startsWith(rootReal + path.sep)) {
       return { ok: false, error: "targetPath escapes workspace boundary" };
     }
