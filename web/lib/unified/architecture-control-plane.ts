@@ -121,12 +121,12 @@ export function getArchitectureControlPlane(): ArchitectureControlPlane {
       },
       {
         id: "legacy-research",
-        title: "Legacy and Research Archive",
+        title: "Research and Experimental Archive",
         status: "archive",
-        paths: ["legacy", "disha/legacy-root-src", "disha/ai", "disha/services/integrations"],
-        purpose: "Retain research code and imported experiments without treating them as the production product.",
+        paths: ["disha/ai", "disha/services/cyber"],
+        purpose: "Retain bounded research modules without treating them as the default production product.",
         promotionRule: "Promote one capability at a time through lens, connector, evidence, or policy interfaces.",
-        productionRisk: "Bulk imports can create dependency, security, licensing, and stale-code debt if merged into runtime directly.",
+        productionRisk: "Unreviewed research code can create dependency, security, and stale-code debt if merged into runtime directly.",
       },
       {
         id: "os-packaging",

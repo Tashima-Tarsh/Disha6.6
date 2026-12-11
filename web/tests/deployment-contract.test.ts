@@ -20,10 +20,13 @@ describe("production deployment boundaries", () => {
     expect(dockerfile).toContain("COPY --chown=disha:disha backend/ ./backend/");
     expect(dockerfile).not.toMatch(/^COPY\s+\.\s+\./m);
   });
-  it("does not send bundled agents and archived binaries to unrelated root-context images", () => {
+  it("does not send bundled agents and documentation trees to unrelated root-context images", () => {
     const ignore = read(".dockerignore");
-    for (const entry of ["/.agents/", "/disha/legacy-root-src/", "/disha/services/integrations/Pentagi/"]) {
+    for (const entry of ["/.agents/", "/gateway/", "/docs/", "/reports/"]) {
       expect(ignore).toContain(entry);
+    }
+    for (const removedDir of ["legacy", "disha/legacy-root-src", "disha/apps", "disha/mobile", "bharatdata", "frontend"]) {
+      expect(fs.existsSync(path.join(repoRoot, removedDir))).toBe(false);
     }
   });
 });
