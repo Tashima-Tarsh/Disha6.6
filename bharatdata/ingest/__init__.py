@@ -1,2 +1,0 @@
-"""BharatData Ingestion & Parsing Subsystem."""
-
