@@ -37,7 +37,7 @@
     "@deck.gl/core": "9.4.0",
     "@deck.gl/layers": "9.4.0",
     "@deck.gl/react": "9.4.0",
-    "@radix-ui/react-collapsible": "^1.1.16",
+    "@radix-ui/react-collapsible": "^1.2.4",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@radix-ui/react-scroll-area": "^1.2.18",
