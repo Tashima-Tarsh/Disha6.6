@@ -7,3 +7,5 @@ sherlock-project
 maigret
 mospi-esankhyiki
 requests
+pydantic
+httpx

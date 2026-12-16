@@ -1,0 +1,8 @@
+ifsc,bank,branch,address,city,district,state,bank_code,micr
+HDFC0000001,HDFC Bank,Mumbai Fort,"H N Safety Chambers, 1st Floor, 91, M G Road, Fort",Mumbai,Mumbai City,Maharashtra,HDFC,400240001
+ICIC0000001,ICICI Bank,Mumbai Fort,"Mistry Bhavan, 1st Floor, Dinshaw Vachha Road, Churchgate",Mumbai,Mumbai City,Maharashtra,ICICI,400229001
+SBIN0000001,State Bank of India,Mumbai Main Branch,"Samudra Mahal, 1st Floor, 141, Dr. Annie Besant Road, Worli",Mumbai,Mumbai City,Maharashtra,SBI,400002001
+AXIS0000001,Axis Bank,Mumbai Main Branch,"Triveni, 1st Floor, 10B, J. Tata Road, Churchgate",Mumbai,Mumbai City,Maharashtra,UTIB,400211001
+KBNK0000001,Kotak Mahindra Bank,Mumbai Main Branch,"27BKC, C 27, G Block, Bandra Kurla Complex, Bandra East",Mumbai,Mumbai City,Maharashtra,KKBK,400485001
+PUNB0000001,Punjab National Bank,Connaught Place,"Baroda House, 1st Floor, 16, Sansad Marg, Connaught Place",New Delhi,Central Delhi,Delhi,PUNB,110024001
+SBIN0000002,State Bank of India,Bangalore Main Branch,"Nrupathunga Road, Bangalore",Bengaluru,Bengaluru Urban,Karnataka,SBI,560002001
