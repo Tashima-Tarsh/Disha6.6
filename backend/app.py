@@ -408,11 +408,27 @@ def vyuh_activate(payload: dict):
     }
 
 
+# Only public-data sources are exposed through the generic scan route.
+# Document retrieval and unofficial personal-record adapters require a
+# separate consent/authorization design before they can be exposed.
+GOV_PUBLIC_SOURCES = frozenset({
+    "datagovindia", "offline-pincode", "offline-ifsc", "offline-election",
+})
+
+
 @app.get("/api/v1/gov/sources", dependencies=[Depends(require_api_key)])
 def gov_sources():
-    """List registered government data sources."""
+    """List public-data sources and distinguish unavailable adapters."""
+    registered = set(gov_registry.REGISTRY.sources())
     return {
-        "sources": gov_registry.REGISTRY.sources(),
+        "sources": sorted(registered & GOV_PUBLIC_SOURCES),
+        "restricted_sources": sorted(registered - GOV_PUBLIC_SOURCES),
+        "phase4_adapters": {},
+        "spec_slugs": {
+            source: slugs
+            for source, slugs in gov_registry.REGISTRY.spec_slugs().items()
+            if source in GOV_PUBLIC_SOURCES
+        },
     }
 
 
@@ -424,6 +440,11 @@ def gov_scan(payload: dict):
         operation=payload.get("operation", ""),
         params=payload.get("params", {}),
     )
+    if request.source not in GOV_PUBLIC_SOURCES:
+        return JSONResponse(
+            {"ok": False, "error": "source is not enabled for public-data access"},
+            status_code=403,
+        )
     return gov_registry.REGISTRY.dispatch(request)
 
 

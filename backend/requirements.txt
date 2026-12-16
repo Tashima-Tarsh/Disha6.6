@@ -8,3 +8,4 @@ maigret
 mospi-esankhyiki
 requests
 pydantic
+httpx
