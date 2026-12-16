@@ -35,12 +35,11 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-# Replace the module-level esankhyiki client so it connects to the official
-# MoSPI PROD API instead of the unreachable UAT server (10.24.89.9:5000).
+# esankhyiki is imported at module level so the name is available to collector
+# functions, but the MoSPI client is created lazily inside each function to
+# avoid module-level import failures in restricted CI environments.
 import esankhyiki  # noqa: E402
 from esankhyiki.client import MoSPI  # noqa: E402
-
-esankhyiki._client = MoSPI(base_url="https://api.mospi.gov.in")
 
 from osint_collectors import (  # noqa: E402
     REGISTRY,
@@ -123,6 +122,15 @@ def _gov_store(source: str, dataset: str, records: list[dict[str, Any]]) -> int:
         conn.close()
 
 
+def _get_esankhyiki_client():
+    """Get or create the esankhyiki MOSPI client (lazy initialization)."""
+    import esankhyiki  # noqa: E402
+    from esankhyiki.client import MoSPI  # noqa: E402
+    if esankhyiki._client is None:
+        esankhyiki._client = MoSPI(base_url="https://api.mospi.gov.in")
+    return esankhyiki._client
+
+
 # ── MOSPI / esankhyiki MCP integration ─────────────────────────────────
 
 MOSPI_BASE_URL = os.getenv("DISHA_MOSPI_BASE_URL", "https://api.mospi.gov.in")
@@ -150,6 +158,7 @@ def _esankhyiki_safe_call(fn, *args, **kwargs):
 )
 def c_mospi_list_datasets(v):
     """List all available MOSPI datasets via esankhyiki.list_datasets()."""
+    _get_esankhyiki_client()
     result = _esankhyiki_safe_call(esankhyiki.list_datasets)
     if isinstance(result, dict) and "datasets" in result:
         datasets = result["datasets"]
@@ -180,6 +189,7 @@ def c_mospi_get_indicators(v):
             "error": "dataset required",
             "collector": "government-mospi-get-indicators",
         }
+    _get_esankhyiki_client()
     result = _esankhyiki_safe_call(esankhyiki.get_indicators, dataset)
     if isinstance(result, dict) and result.get("statusCode") is not False:
         # esankhyiki returns indicators under various keys:
@@ -231,6 +241,7 @@ def c_mospi_get_metadata(v):
         kwargs["frequency_code"] = frequency_code
     if year_type_code is not None:
         kwargs["year_type_code"] = year_type_code
+    _get_esankhyiki_client()
     result = _esankhyiki_safe_call(esankhyiki.get_metadata, dataset, **kwargs)
     if isinstance(result, dict) and result.get("statusCode") is not False:
         filter_values = result.get("filter_values", result.get("data", {}))
@@ -264,6 +275,7 @@ def c_mospi_get_data(v):
         }
     if not isinstance(filters, dict):
         filters = {}
+    _get_esankhyiki_client()
     result = _esankhyiki_safe_call(esankhyiki.get_data, dataset, filters)
     # esankhyiki.get_data may return a list directly or a dict with "data"/"records"
     if isinstance(result, list):
