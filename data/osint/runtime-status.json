@@ -9239,6 +9239,7 @@
       "requiresApiKey": true,
       "isReferenceOnly": false,
       "isCredentialed": true
+feature/upstream-mcp-integrations
     },
     {
       "toolId": "indian-government-api-list",
@@ -9261,4 +9262,8 @@
     }
   ],
   "totalTools": 544
+
+    }
+  ]
+main
 }
