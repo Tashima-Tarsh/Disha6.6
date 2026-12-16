@@ -117,6 +117,7 @@ services:
     image: ${DISHA_IMAGE_REGISTRY:-ghcr.io/tashima-tarsh}/disha-web:${DISHA_IMAGE_TAG:-latest}
     environment:
       NODE_ENV: production
+      DISHA_DETECTION_INVENTORY_TOKEN: ${DISHA_DETECTION_INVENTORY_TOKEN:-}
       DISHA_OSINT_BACKEND_URL: http://osint-backend:8000
       NEXT_PUBLIC_OSINT_BACKEND: http://osint-backend:8000
       DISHA_AUTH_MODE: ${DISHA_AUTH_MODE:-hybrid}
