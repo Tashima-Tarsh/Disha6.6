@@ -118,6 +118,7 @@ services:
     environment:
       NODE_ENV: production
       DISHA_PUBLIC_RESEARCH_ONLY: ${DISHA_PUBLIC_RESEARCH_ONLY:-false}
+      DISHA_DOCUMENT_OCR_ENABLED: ${DISHA_DOCUMENT_OCR_ENABLED:-false}
       DISHA_OSINT_BACKEND_URL: http://osint-backend:8000
       NEXT_PUBLIC_OSINT_BACKEND: http://osint-backend:8000
       DISHA_AUTH_MODE: ${DISHA_AUTH_MODE:-hybrid}
