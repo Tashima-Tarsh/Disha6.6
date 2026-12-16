@@ -10,7 +10,7 @@ import {
   clearGrantsForTests,
 } from "@/lib/server/authorization-grants";
 
-describe("DISHA 6.6 — 532-Tool Universe & Governed Execution Verification", () => {
+describe("DISHA 6.6 — Upstream Tool Universe & Governed Execution Verification", () => {
   const rootRegistryPath = path.resolve(process.cwd(), "../data/osint/upstream-registry.json");
   const webRegistryPath = path.resolve(process.cwd(), "data/osint/upstream-registry.json");
   const lockPath = path.resolve(process.cwd(), "../data/osint/runtime-lock.json");
@@ -20,16 +20,16 @@ describe("DISHA 6.6 — 532-Tool Universe & Governed Execution Verification", ()
   const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
   const status = JSON.parse(fs.readFileSync(statusPath, "utf8"));
 
-  it("reconciles all 532 tools across all canonical registries with zero omissions", () => {
-    expect(registry.length).toBe(532);
-    expect(lock.tools.length).toBe(532);
-    expect(status.tools.length).toBe(532);
-    expect(generatedOsintManifests.length).toBe(532);
+  it("reconciles all upstream tools across all canonical registries with zero omissions", () => {
+    expect(registry.length).toBe(543);
+    expect(lock.tools.length).toBe(543);
+    expect(status.tools.length).toBe(543);
+    expect(generatedOsintManifests.length).toBe(543);
 
     const regIds = new Set(registry.map((t: any) => t.toolId));
     const manifestIds = new Set(generatedOsintManifests.map((m) => m.toolId));
-    expect(regIds.size).toBe(532);
-    expect(manifestIds.size).toBe(532);
+    expect(regIds.size).toBe(543);
+    expect(manifestIds.size).toBe(543);
 
     for (const tool of registry) {
       expect(manifestIds.has(tool.toolId)).toBe(true);

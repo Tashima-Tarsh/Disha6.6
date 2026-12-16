@@ -1,7 +1,7 @@
 {
   "version": "2.1.0",
   "generatedAt": "2026-10-25T10:07:58.642Z",
-  "totalTools": 532,
+  "totalTools": 543,
   "accounting": {
     "EXECUTABLE_VERIFIED": 478,
     "SERVICE_VERIFIED": 8,
@@ -11187,6 +11187,237 @@
       "lastVerifiedDate": "2026-10-25T10:07:58.642Z",
       "status": "DATASET_INTEGRATED",
       "provenanceHash": "c5425c58b04e580e52856849d35e3bd95bca468857ee973ba364b8997539198c"
+    },
+    {
+      "toolId": "vigil-soc",
+      "name": "Vigil SOC",
+      "upstreamRepository": "https://github.com/Vigil-SOC/vigil",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "runtime": "python",
+      "containerWorker": "osint-soc-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "finding id",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "CREDENTIAL_REQUIRED",
+      "provenanceHash": "38ba6e628d65ea27a008178a1ab0900112ef5e1e5cb7b114a9cb10bad5f89d4e"
+    },
+    {
+      "toolId": "wazuh-mcp-infokom-ki",
+      "name": "Wazuh MCP Server (INFOKOM-KI)",
+      "upstreamRepository": "https://github.com/INFOKOM-KI/Wazuh-MCP-Server",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "BSD-3-Clause",
+      "runtime": "python",
+      "containerWorker": "osint-siem-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "alert id",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "CREDENTIAL_REQUIRED",
+      "provenanceHash": "4c6e9d32f4c9f29468d1bd24bc8ed48b2b4f2ac24ababa9c47ac76ab115d6d4f"
+    },
+    {
+      "toolId": "wazuh-mcp-gensecaihq",
+      "name": "Wazuh MCP Server (gensecaihq)",
+      "upstreamRepository": "https://github.com/gensecaihq/Wazuh-MCP-Server",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "MIT",
+      "runtime": "python",
+      "containerWorker": "osint-siem-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "alert id",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "CREDENTIAL_REQUIRED",
+      "provenanceHash": "a13a062c2ba36ee4fcc494e73cce9555504ae56b9d0b54e18d35686f7d33ac3b"
+    },
+    {
+      "toolId": "security-detections-mcp",
+      "name": "Security Detections MCP",
+      "upstreamRepository": "https://github.com/mhaggis/security-detections-mcp",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "runtime": "node",
+      "containerWorker": "osint-detection-engineering-worker",
+      "installationMethod": "npm_package",
+      "functionalTestDefinition": {
+        "target": "query",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "UNCONFIGURED",
+      "provenanceHash": "f2cec939efb846ff121b231e1a52eac341a8fe8d9588993f5bd5320dd449b7bd"
+    },
+    {
+      "toolId": "crowdsentinels-ai-mcp",
+      "name": "CrowdSentinels AI MCP",
+      "upstreamRepository": "https://github.com/thomasxm/CrowdSentinels-AI-MCP",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "GPL-3.0",
+      "runtime": "python",
+      "containerWorker": "osint-soc-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "query",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "UNCONFIGURED",
+      "provenanceHash": "64166965ad70d555e0e68385e9f34e6dcc595a3791cedb3fec5086f23e10b451"
+    },
+    {
+      "toolId": "suricata-mcp",
+      "name": "Suricata MCP",
+      "upstreamRepository": "https://github.com/lidless-labs/suricata-mcp",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "MIT",
+      "runtime": "node",
+      "containerWorker": "osint-ids-worker",
+      "installationMethod": "npm_package",
+      "functionalTestDefinition": {
+        "target": "sid",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "UNCONFIGURED",
+      "provenanceHash": "efd5d06ec660ef03b11627cb9cd9f61b93e810b13896fab04841dbffcb3158ea"
+    },
+    {
+      "toolId": "opencti-connectors",
+      "name": "OpenCTI Connectors",
+      "upstreamRepository": "https://github.com/OpenCTI-Platform/connectors",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "runtime": "python",
+      "containerWorker": "osint-threat-intelligence-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "ioc",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "CREDENTIAL_REQUIRED",
+      "provenanceHash": "9812a006f195946ace63e8f7520d9488e88280f93abf6c55d47fbf2783f7e91e"
+    },
+    {
+      "toolId": "mitre-mcp",
+      "name": "MITRE ATT&CK MCP",
+      "upstreamRepository": "https://github.com/lidless-labs/mitre-mcp",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "MIT",
+      "runtime": "node",
+      "containerWorker": "osint-threat-intelligence-worker",
+      "installationMethod": "npm_package",
+      "functionalTestDefinition": {
+        "target": "technique id",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "UNCONFIGURED",
+      "provenanceHash": "e924216809824ed2e1357612d416a34d6ec646a7acd272c80a63c13d7f08cbc8"
+    },
+    {
+      "toolId": "semgrep-mcp",
+      "name": "Semgrep MCP",
+      "upstreamRepository": "https://github.com/semgrep/semgrep",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "LGPL-2.1",
+      "runtime": "python",
+      "containerWorker": "osint-vulnerability-management-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "path",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "UNCONFIGURED",
+      "provenanceHash": "fbab29bf6cc28dbe2b8a2a45173ef1c709347b0898041938aa4bfb0129c38f7f"
+    },
+    {
+      "toolId": "awslabs-mcp",
+      "name": "AWS Labs MCP",
+      "upstreamRepository": "https://github.com/awslabs/mcp",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "Apache-2.0",
+      "runtime": "python",
+      "containerWorker": "osint-cloud-security-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "resource id",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "CREDENTIAL_REQUIRED",
+      "provenanceHash": "0eaae37a48ad369d60c69ead0a4dde4b9702c8058432e7b6d8de73fcf20ccab3"
+    },
+    {
+      "toolId": "iris-mcp-server",
+      "name": "DFIR-IRIS MCP Server",
+      "upstreamRepository": "https://github.com/jfrancci/iris-mcp-server",
+      "upstreamHead": "HEAD",
+      "deployedRevision": "HEAD",
+      "packageVersion": "1.0.0",
+      "license": "MIT",
+      "runtime": "python",
+      "containerWorker": "osint-incident-response-worker",
+      "installationMethod": "pip_venv",
+      "functionalTestDefinition": {
+        "target": "case id",
+        "targetType": "name",
+        "expectedOutcome": "normalized_evidence_records"
+      },
+      "parserVersion": "1.0.0",
+      "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
+      "status": "CREDENTIAL_REQUIRED",
+      "provenanceHash": "f41e66dce69d897d29e4ff864dad7e387addf0454008cfaf6084ca98fc9b8a11"
     }
   ]
 }

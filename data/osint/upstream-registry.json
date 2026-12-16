@@ -15262,10 +15262,10 @@
     "requiresApiKey": false,
     "apiKeys": [],
     "lastVerified": "2026-10-07T04:58:41.591Z",
-    "lastSmokeTested": "2026-10-27T20:09:27.955Z",
+    "lastSmokeTested": "2026-12-16T16:27:53.225Z",
     "smokeResult": {
       "success": false,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "error": "Active reconnaissance deployment approval is not enabled"
     },
     "healthStatus": "UNCONFIGURED",
@@ -17481,7 +17481,7 @@
     "requiresApiKey": false,
     "apiKeys": [],
     "lastVerified": "2026-10-07T04:58:47.803Z",
-    "lastSmokeTested": "2026-10-27T20:09:27.564Z",
+    "lastSmokeTested": "2026-12-16T16:27:53.173Z",
     "smokeResult": {
       "success": false,
       "latencyMs": 1,
@@ -23549,7 +23549,11 @@
     "workerRuntime": "python",
     "requiresAuth": true,
     "requiresApiKey": true,
-    "apiKeys": ["WAZUH_INDEXER_PASSWORD", "WAZUH_API_PASSWORD", "MCP_API_KEY"],
+    "apiKeys": [
+      "WAZUH_INDEXER_PASSWORD",
+      "WAZUH_API_PASSWORD",
+      "MCP_API_KEY"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23600,7 +23604,12 @@
     "workerRuntime": "python",
     "requiresAuth": true,
     "requiresApiKey": true,
-    "apiKeys": ["WAZUH_PASS", "WAZUH_INDEXER_PASS", "MCP_API_KEY", "AUTH_SECRET_KEY"],
+    "apiKeys": [
+      "WAZUH_PASS",
+      "WAZUH_INDEXER_PASS",
+      "MCP_API_KEY",
+      "AUTH_SECRET_KEY"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23699,7 +23708,12 @@
     "workerRuntime": "python",
     "requiresAuth": false,
     "requiresApiKey": false,
-    "apiKeys": ["ELASTICSEARCH_API_KEY", "VIRUSTOTAL_API_KEY", "ABUSEIPDB_API_KEY", "THREATFOX_API_KEY"],
+    "apiKeys": [
+      "ELASTICSEARCH_API_KEY",
+      "VIRUSTOTAL_API_KEY",
+      "ABUSEIPDB_API_KEY",
+      "THREATFOX_API_KEY"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23748,7 +23762,10 @@
     "workerRuntime": "node",
     "requiresAuth": false,
     "requiresApiKey": false,
-    "apiKeys": ["MISP_API_KEY", "THEHIVE_API_KEY"],
+    "apiKeys": [
+      "MISP_API_KEY",
+      "THEHIVE_API_KEY"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23794,7 +23811,9 @@
     "workerRuntime": "python",
     "requiresAuth": true,
     "requiresApiKey": true,
-    "apiKeys": ["OPENCTI_TOKEN"],
+    "apiKeys": [
+      "OPENCTI_TOKEN"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23841,7 +23860,12 @@
     "workerRuntime": "node",
     "requiresAuth": false,
     "requiresApiKey": false,
-    "apiKeys": ["WAZUH_PASSWORD", "THEHIVE_API_KEY", "CORTEX_API_KEY", "MISP_API_KEY"],
+    "apiKeys": [
+      "WAZUH_PASSWORD",
+      "THEHIVE_API_KEY",
+      "CORTEX_API_KEY",
+      "MISP_API_KEY"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23888,7 +23912,9 @@
     "workerRuntime": "python",
     "requiresAuth": false,
     "requiresApiKey": false,
-    "apiKeys": ["SEMGREP_APP_TOKEN"],
+    "apiKeys": [
+      "SEMGREP_APP_TOKEN"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23936,7 +23962,11 @@
     "workerRuntime": "python",
     "requiresAuth": true,
     "requiresApiKey": true,
-    "apiKeys": ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"],
+    "apiKeys": [
+      "AWS_ACCESS_KEY_ID",
+      "AWS_SECRET_ACCESS_KEY",
+      "AWS_SESSION_TOKEN"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,
@@ -23984,7 +24014,9 @@
     "workerRuntime": "python",
     "requiresAuth": true,
     "requiresApiKey": true,
-    "apiKeys": ["IRIS_API_KEY"],
+    "apiKeys": [
+      "IRIS_API_KEY"
+    ],
     "lastVerified": "2026-12-16T15:00:00.000Z",
     "lastSmokeTested": null,
     "smokeResult": null,

@@ -1,10 +1,10 @@
 {
   "updatedAt": "2026-10-25T10:07:58.651Z",
-  "totalCataloged": 532,
-  "tested": 532,
+  "totalCataloged": 543,
+  "tested": 543,
   "metrics": {
-    "totalCataloged": 532,
-    "tested": 532,
+    "totalCataloged": 543,
+    "tested": 543,
     "runnableSmokePassed": 0,
     "smokeFailed": 492,
     "smokeMissing": 2,
@@ -9019,6 +9019,226 @@
       "smokeResult": null,
       "runtimeEvidenceState": "REFERENCE_ONLY",
       "runnableVerified": false
+    },
+    {
+      "toolId": "vigil-soc",
+      "name": "Vigil SOC",
+      "category": "soc",
+      "executionClass": "passive_public",
+      "runtimeType": "python",
+      "status": "CREDENTIAL_REQUIRED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": true,
+      "requiresApiKey": false,
+      "isReferenceOnly": false,
+      "isCredentialed": true
+    },
+    {
+      "toolId": "wazuh-mcp-infokom-ki",
+      "name": "Wazuh MCP Server (INFOKOM-KI)",
+      "category": "siem",
+      "executionClass": "credentialed_public_api",
+      "runtimeType": "python",
+      "status": "CREDENTIAL_REQUIRED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": true,
+      "requiresApiKey": true,
+      "isReferenceOnly": false,
+      "isCredentialed": true
+    },
+    {
+      "toolId": "wazuh-mcp-gensecaihq",
+      "name": "Wazuh MCP Server (gensecaihq)",
+      "category": "siem",
+      "executionClass": "credentialed_public_api",
+      "runtimeType": "python",
+      "status": "CREDENTIAL_REQUIRED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": true,
+      "requiresApiKey": true,
+      "isReferenceOnly": false,
+      "isCredentialed": true
+    },
+    {
+      "toolId": "security-detections-mcp",
+      "name": "Security Detections MCP",
+      "category": "detection-engineering",
+      "executionClass": "passive_public",
+      "runtimeType": "node",
+      "status": "UNCONFIGURED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": false,
+      "requiresApiKey": false,
+      "isReferenceOnly": false,
+      "isCredentialed": false
+    },
+    {
+      "toolId": "crowdsentinels-ai-mcp",
+      "name": "CrowdSentinels AI MCP",
+      "category": "soc",
+      "executionClass": "passive_public",
+      "runtimeType": "python",
+      "status": "UNCONFIGURED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": false,
+      "requiresApiKey": false,
+      "isReferenceOnly": false,
+      "isCredentialed": false
+    },
+    {
+      "toolId": "suricata-mcp",
+      "name": "Suricata MCP",
+      "category": "ids",
+      "executionClass": "passive_public",
+      "runtimeType": "node",
+      "status": "UNCONFIGURED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": false,
+      "requiresApiKey": false,
+      "isReferenceOnly": false,
+      "isCredentialed": false
+    },
+    {
+      "toolId": "opencti-connectors",
+      "name": "OpenCTI Connectors",
+      "category": "threat-intelligence",
+      "executionClass": "credentialed_public_api",
+      "runtimeType": "python",
+      "status": "CREDENTIAL_REQUIRED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": true,
+      "requiresApiKey": true,
+      "isReferenceOnly": false,
+      "isCredentialed": true
+    },
+    {
+      "toolId": "mitre-mcp",
+      "name": "MITRE ATT&CK MCP",
+      "category": "threat-intelligence",
+      "executionClass": "passive_public",
+      "runtimeType": "node",
+      "status": "UNCONFIGURED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": false,
+      "requiresApiKey": false,
+      "isReferenceOnly": false,
+      "isCredentialed": false
+    },
+    {
+      "toolId": "semgrep-mcp",
+      "name": "Semgrep MCP",
+      "category": "vulnerability-management",
+      "executionClass": "passive_public",
+      "runtimeType": "python",
+      "status": "UNCONFIGURED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": false,
+      "requiresApiKey": false,
+      "isReferenceOnly": false,
+      "isCredentialed": false
+    },
+    {
+      "toolId": "awslabs-mcp",
+      "name": "AWS Labs MCP",
+      "category": "cloud-security",
+      "executionClass": "credentialed_public_api",
+      "runtimeType": "python",
+      "status": "CREDENTIAL_REQUIRED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": true,
+      "requiresApiKey": true,
+      "isReferenceOnly": false,
+      "isCredentialed": true
+    },
+    {
+      "toolId": "iris-mcp-server",
+      "name": "DFIR-IRIS MCP Server",
+      "category": "incident-response",
+      "executionClass": "credentialed_public_api",
+      "runtimeType": "python",
+      "status": "CREDENTIAL_REQUIRED",
+      "healthStatus": "UNCONFIGURED",
+      "lastSmokeTested": null,
+      "smokeResult": {
+        "success": false,
+        "error": "Not yet smoke tested"
+      },
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T15:00:00.000Z",
+      "requiresAuth": true,
+      "requiresApiKey": true,
+      "isReferenceOnly": false,
+      "isCredentialed": true
     }
   ]
 }
