@@ -26,7 +26,7 @@ export async function extractDocumentText(bytes: Buffer) {
     await writeFile(source, bytes, { mode: 0o600 });
     const { stdout } = await run("tesseract", [source, "stdout", "-l", "eng"], {
       timeout: 30_000, maxBuffer: MAX_OCR_BYTES, encoding: "utf8",
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C.UTF-8", OMP_THREAD_LIMIT: "1" },
+      env: { NODE_ENV: "production", PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C.UTF-8", OMP_THREAD_LIMIT: "1" },
     });
     return {
       engine: "tesseract",
