@@ -1,0 +1,3205 @@
+{
+  "source": "reports/osint-532-inventory-reconciliation.json",
+  "sourceRevision": "41995f350956f620d4d4405ca66cef1e8e621eed",
+  "purpose": "Conservative inventory accounting only; no tool execution or enablement implied. Each non-reference integration requires individual review.",
+  "total": 532,
+  "counts": {
+    "individual_review_required": 499,
+    "reference_only": 32,
+    "implementation_candidate": 1
+  },
+  "entries": [
+    {
+      "id": "abster-intelligence",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "abx-dl",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "academia-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "agent-pulse",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "agent-reach",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "agent-search",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "agent-toolkit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "agentset",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ah-osint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ahmia",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ail-framework",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "aircraft-research-skill",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "aleph",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "aliens-eye",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "all-in-one-bot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "amass",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "anthropic-cybersecurity-skills",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "apache-tika",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "apify-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "archivebox",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "archiveweb-page",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "arctic-shift",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "argus",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "aris",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "arkhammirror",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "asn",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "asnmap",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "assetfinder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "atdork",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "autopsy",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "autopsy-addon-modules",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "bbot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-ads-b-history",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-auto-archiver",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-councilsearcher",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-geoclustering",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-name-variant-search",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-octosuite",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-osint-toolkit-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-osm-search",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-sugartrail",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bellingcat-wayback-google-analytics",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "betterleaks",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bitcoin-etl",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bitsleuth-analyzer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "blackbird",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "blackbird-p1ngul1n0",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "blackwidow",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bounty-recon-pro",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "brave-search-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "bright-data-mcp",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "browser-use",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "browsertrix",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "browsertrix-crawler",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "camera-ui",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cariddi",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "changedetection-io",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "chinese-osint-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "citizen-intelligence-agency",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-bug-bounty",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-bughunter",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-code-pentest",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-osint",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-osint-deploy",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-osint-plugin",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-red",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claude-skills-for-journalism",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "claudii-exploratores",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "clearcam",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "clearfront",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cloakquest3r",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cloud-enum",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cloudrip",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "coastsat",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "commipiste",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "company-recon-skill",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "compreface",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "copernicus-browser",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cortex",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "crawl4ai",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "crawlee",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "crosslinked",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "crucix",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ctf-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cti-expert",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "cve-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cyberbro",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "cyberstrike",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "darc",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "dark-light-viewer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "darkdump",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "darknet-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "darkspider",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "darkus",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "data-commons-agent-toolkit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "de-anthropocentric-research-engine",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deanonymizer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deep-recon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deep-research",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deep-research-dzhng",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deep-research-ladder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deep-research-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deep-web-research-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deepcamera",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deepface",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "deerflow",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "detect-secrets",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "dfir-iris",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "digital-research-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "discord-history-tracker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "discord-inspector",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "discord-urls-extractor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "discordchatexporter",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "dnsgen",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "dnstwist",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "dnsx",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "docling",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "docling-ds4sd",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "docling-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "doctr",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "documentcloud",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "domain-digger",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "dump1090",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "easyspider",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "efficientir",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "email-finder-batch",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "emora",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "emploleaks",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "emploleaks-dievus",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "eodag",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ethereum-etl",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "european-parliament-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "exa-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "exiflooter",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "exiflooter-aydinnydn",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "exiftool",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "exiftool-web",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "eye-of-web",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "face-recognition",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "favfreak",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "filegrail",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "finalrecon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "findme",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "findomain",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "firecrawl",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "firecrawl-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "flowsint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "followthemoney",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "frigate",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gau",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "geo-trajectory-analysis",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "geoai",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "geointel",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "geolibre",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "geolocation-skill",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "geowifi",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ggshield",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ghost-osint-crm",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ghunt",
+      "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "giasip-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "git-hound",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitcolombo",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitfive",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitgot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitgraber",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "github-dorks",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "github-monitor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitleaks",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitrecon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitsint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gitxray",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gliner",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "glit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "global-threat-map",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "god-s-eye-view",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "goofuzz",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "google-maps-scraper-by-gosom",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "google-maps-scraper-by-omkarcloud",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "google-research-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "goris",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gosearch",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gpt-researcher",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "graphsense-dashboard",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "graphsense-library",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "gvision",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "h8mail",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "hack-skills",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "hackingtool-plugin",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "hakrawler",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "harpoon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "hermes-osint-skill",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "hexstrike-ai",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "holehe",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "homegallery",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "horus",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "hosthunter",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "httpx",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "human",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "huntkit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "icij-datashare",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "icij-extract",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ignorant",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "iky",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "imagehash",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "informer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "infringement-information-collector",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "insightface",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "instagram-monitor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "instaloader",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "insto",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "intelhub",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "intellyweave",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "intelowl",
+      "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "internet-archive-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "iped",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ipinfo-cli",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ivre",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "jev-social",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "jsharvest",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "katana",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "kerberos-agent",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "keyleak-detector",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "keyleak-detector-0xcyber",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "kindly-web-search-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "knockpy",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "kronikier",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "kronikier-marnix",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "last30days",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "leaker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "leaker-the404hacking",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "leakix-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "leakrecon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "lingolens",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "linkedin-osint-toolkit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "linkedin-recon-skill",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "linkedin2username",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "linkedindumper",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "linkook",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "linkscope-client",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "linkwarden",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "locus",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "maigret",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mailaccess",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mailaccess-lone-ranger-op",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mailcat",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "maltego-telegram",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "malware-sandbox-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "malwaredb",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "malwoverview",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "manuscript",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "marker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "markitdown",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "marple",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "massdns",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "maxun",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mbox-viewer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mcp-dnstwist",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mcp-maigret",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mcp-omnisearch",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mcp-scanner",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mcp-science",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mcp-security-hub",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mediainfo",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "memorious4",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "metabigor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "metadetective",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "metadetective-accidental-rebel",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "metagoofil",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "metascout",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mihari",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "misp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "misp-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "misp-modules",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "misp-packer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mitaka",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "monster-search",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "motioneye",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "mr-holmes",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "name-that-hash",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "netscout",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "newsroom-extension",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "nexus",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "norteia-lead-recon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "notebooklm-cli-and-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "notebooklm-py",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "notebooklm-skill",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "nox-framework",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ocrmypdf",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "octagon-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "odnoklassniki-checker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "offensive-recon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ogi",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "oneforall",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "onion-lookup",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "onionclaw",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "onionsearch",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "open-semantic-search",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openalex-research-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openarchive-save",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "opencti",
+      "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "opendataloader-pdf",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openhuman",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openjarvis",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openocr",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openosint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openosint-the-art-of-hacking",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "openprobe",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openrefine",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "openrouter-deep-research-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "opensanctions",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "opensky-api",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "opensquat",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "opentrace",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-agent-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-ai",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-ai-agent",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-framework",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-investigation",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-investigator",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-investigator-for-openclaw",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-mapping-tool",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-mcp-gateway",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-mcp-server",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-nexus",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-researcher",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-skill",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osint-social",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osintgram",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osintgraph",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osiris",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "osmnx",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "outrider-recon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "owasp-amass-docs",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "owasp-social-osint-agent",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "paddleocr",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pagodo",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pano",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "paramspider",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pdf-reader-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pentest-ai",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "pentest-ai-agents",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "phoneinfoga",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "photon",
+      "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "photonix",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "photosint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "phunter",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pius",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "polyshadow",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "prism",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "project-eyes-on",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pulpit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "puncia",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pwnedornot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pyahmia",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pyannote-audio",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pygreynoise",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pymodes",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pywb",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "pywhat",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "qgis",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "readsb",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "recon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "recon-ng",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "recon-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "reconftw",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "redamon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "reddit-research-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "refloow-geo-forensics",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "rengine",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "replayweb-page",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "retinaface",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "reversecore-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "rivalsearch-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "robin",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "robofinder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "ronin-recon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "satpy",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "scientific-agent-skills",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "scopesentry",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "scout",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "scrapegraphai",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "scrapling",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "scrapy",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "search-by-image",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "searchphone",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "searxng",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "seekr",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "semantic-scholar-skills",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "sentryshot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "shadowbroker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "shadowfinder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "sharetrace",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "sherlock",
+      "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "sherloq",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "shodan-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "shodan-mcp-by-vorota",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "shotstars",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "sicry",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "sightline",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "simple-pubmed-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "singlefile",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "sn0int",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "snapintel",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "snoop",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "socai",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "social-analyzer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "social-osint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "socialscan",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "socid-extractor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "soig",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "spiderfoot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "splink",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "stagehand",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "steam-monitor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "steam-osint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "steamreveal",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "steel-browser",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "subdomainizer",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "subdominator",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "subfinder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "subscraper",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "taranis-ai",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "taranis-ng",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "tavily-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telegram-archive",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telegram-mcp-tdlib",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telegram-osint-polo",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telegram-phone-number-checker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telegram-similar-channels",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telegram-tracker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telegraphite",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telepathy-community",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telerecon",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telespot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telespotter",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "telethon",
+      "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "teletracker",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "tesseract",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "implementation_candidate",
+      "executionVerified": false
+    },
+    {
+      "id": "the-big-brother",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "theharvester",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "thescrapper",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "threatingestor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "threatswarm",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "tikspyder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "timesketch",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "tokintel",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "tookie",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "torbot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "torch",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "torchreid",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "tosint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "toutatis",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "trafilatura",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "transilience-community-tools",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "trendradar",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "trufflehog",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "tubeup",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "twikit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "twscrape",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "unblink",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "uncover",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "unfurl",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "universal-reddit-scraper",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "unstructured",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "urlfinder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "urlhunter",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "urx",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "user-scanner",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "username-anarchy",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vane",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vantage",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vcdb",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "velociraptor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "velociraptor-docs",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "velocity",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vesper",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vibenvr",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vidit",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "virustotal-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "viseron",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "voidaccess",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "volatility-community3",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "volatility2",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "volatility3",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vosk",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "vulnclaw",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "wash-trade-scanner",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "watcher",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "wayback-archive",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "wayback-diff",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "waybackpack",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "waybackpy",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "waybackurls",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "waymore",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "web-check",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "web-multi-search",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "web-researcher-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "webcheck-osint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "whatbreach",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "whatsmyname",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "whatsosint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "whisper",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "whisper-cpp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "whisperx",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "wiwok",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "world-intel-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "world-monitor",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "x-osint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "x-scraper",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "x-tweet-fetcher",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "xint",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "xurlfind3r",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "yark",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "yesitsme",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "yeti",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "youtube-research-mcp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "yt-dlp",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "zehef",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "zettelforge",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "zoneminder",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "zotpilot",
+      "previousRecordedDisposition": "UNCONFIGURED",
+      "decision": "individual_review_required",
+      "executionVerified": false
+    },
+    {
+      "id": "adsb-exchange",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "marinetraffic",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "global-fishing-watch",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "sentinel-hub",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "liveuamap",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "polyglobe",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "flightradar24",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "google-earth-pro",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    },
+    {
+      "id": "acled",
+      "previousRecordedDisposition": "REFERENCE_ONLY",
+      "decision": "reference_only",
+      "executionVerified": false
+    }
+  ]
+}
