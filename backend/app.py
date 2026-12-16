@@ -410,10 +410,9 @@ def vyuh_activate(payload: dict):
 
 @app.get("/api/v1/gov/sources", dependencies=[Depends(require_api_key)])
 def gov_sources():
-    """List registered government data sources and adapter status."""
+    """List registered government data sources."""
     return {
         "sources": gov_registry.REGISTRY.sources(),
-        "phase4_adapters": gov_registry.REGISTRY.specs(),
     }
 
 
