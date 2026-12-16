@@ -195,6 +195,12 @@ export function getMcpAdapterStatus(): {
 
 export {
   MCP_ADAPTERS,
+  mountSecurityDetectionsMcp,
+  mountSuricataMcp,
+  mountMitreMcp,
+  mountWazuhMcp,
+  mountSemgrepMcp,
+  mountIrisMcp,
   securityDetectionsMcpHosted,
   securityDetectionsMcpLocal,
   suricataMcpStdio,
