@@ -49,6 +49,15 @@ import { createSovereignBreachDatasetsAdapter } from "./breach-dataset-adapter";
 
 export function createDefaultOsintBus(options: AdapterBusOptions = {}): OsintAdapterBus {
   const bus = new OsintAdapterBus(options);
+  // Opt-in bounded research profile: register only general public research sources.
+  // This scope applies to this bus, not other application execution paths.
+  if (process.env.DISHA_PUBLIC_RESEARCH_ONLY === "true") {
+    bus.register(createOpenAlexAdapter());
+    bus.register(createWorldBankAdapter());
+    bus.register(createSecEdgarAdapter());
+    bus.register(createNoaaSpaceWeatherAdapter());
+    return bus;
+  }
   bus.register(createPassiveDnsAdapter());
   bus.register(createCertificateTransparencyAdapter());
   bus.register(createRdapAdapter());

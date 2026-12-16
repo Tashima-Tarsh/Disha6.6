@@ -18,6 +18,8 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 
+RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-eng
+
 RUN addgroup --system --gid 1001 nextjs \
   && adduser --system --uid 1001 nextjs
 
