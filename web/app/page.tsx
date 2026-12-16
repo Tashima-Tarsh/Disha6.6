@@ -43,7 +43,7 @@ import {
   Sparkles
 } from "lucide-react";
 
-type ActiveTab = "recon" | "vyuha" | "breach" | "report" | "graph" | "collectors" | "vault" | "defense" | "telemetry";
+type ActiveTab = "recon" | "vyuha" | "breach" | "report" | "graph" | "collectors" | "vault" | "defense" | "telemetry" | "government";
 type SelectorType = "domain" | "ip" | "username" | "phone" | "email" | "password" | "geo";
 
 interface CollectorDefinition {
@@ -222,6 +222,9 @@ export default function SovereignConsole() {
   // Primary States
   const [scanResult, setScanResult] = useState<ScanData | null>(null);
   const [vyuhaResult, setVyuhaResult] = useState<any | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const [govScanResult, setGovScanResult] = useState<any | null>(null);
+  const [govScanError, setGovScanError] = useState<string | null>(null);
   const [breachFeed, setBreachFeed] = useState<BreachIncident[]>([]);
   const [evidenceList, setEvidenceList] = useState<EvidenceRecord[]>([]);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -624,6 +627,7 @@ export default function SovereignConsole() {
             { id: "report", label: "FORENSIC DOSSIER", icon: FileText, count: "BSA 65B" },
             { id: "graph", label: "LINK GRAPH", icon: Network, count: "TOPOLOGY" },
             { id: "collectors", label: "MAX INTEL DIRECTORY", icon: Layers, count: "43 ENGINES" },
+            { id: "government", label: "GOVERNMENT DATA", icon: Database, count: "MOSPI+OGD+IMD+CENSUS" },
             { id: "vault", label: "EVIDENCE VAULT", icon: Binary, count: "SHA-256" },
             { id: "defense", label: "CYBER DEFENSE", icon: ShieldCheck, count: "CIS/NIST" },
             { id: "telemetry", label: "NODE TELEMETRY", icon: Activity, count: "HEALTHY" },
@@ -936,7 +940,95 @@ export default function SovereignConsole() {
                       </div>
                     </div>
                   );
-                })}
+        })}
+
+        {/* ========================================================= */}
+        {/* TAB 10: GOVERNMENT DATA - MOSPI, OGD, IMD, CENSUS          */}
+        {/* ========================================================= */}
+        {(activeTab as string) === "government" && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+              <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                <Database className="h-4 w-4 text-amber-400" />
+                PUBLIC AGGREGATE GOVERNMENT STATISTICS
+              </h3>
+              <p className="text-xs text-slate-400 mb-4">
+                Read-only access to MOSPI esankhyiki datasets (39 series), OGD API.data.gov.in resources, IMD weather forecasts, and Census India indicators. All data is public aggregate statistics — no personal records, no API Setu, no restricted access.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+                <div className="rounded border border-slate-800 bg-slate-950 p-3">
+                  <div className="text-slate-500 text-[10px]">MOSPI esankhyiki</div>
+                  <div className="text-amber-400 font-bold mt-1">39 datasets</div>
+                  <div className="text-[10px] text-slate-500 mt-1">list_datasets, get_indicators, get_metadata, get_data</div>
+                </div>
+                <div className="rounded border border-slate-800 bg-slate-950 p-3">
+                  <div className="text-slate-500 text-[10px]">OGD API</div>
+                  <div className="text-cyan-400 font-bold mt-1">data.gov.in</div>
+                  <div className="text-[10px] text-slate-500 mt-1">resource endpoint</div>
+                </div>
+                <div className="rounded border border-slate-800 bg-slate-950 p-3">
+                  <div className="text-slate-500 text-[10px]">IMD Weather</div>
+                  <div className="text-emerald-400 font-bold mt-1">4 endpoints</div>
+                  <div className="text-[10px] text-slate-500 mt-1">city, current, rainfall</div>
+                </div>
+              </div>
+              <div className="rounded border border-slate-800 bg-slate-950 p-4">
+                <h4 className="text-xs font-bold text-slate-300 mb-3">Run Government Data Scan</h4>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setIsScanning(true);
+                      try {
+                        const res = await fetch("/api/osint/scan", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            target: "PLFS",
+                            collectors: [
+                              "government-mospi-list-datasets",
+                              "government-mospi-get-indicators",
+                              "government-mospi-get-metadata",
+                              "government-mospi-get-data",
+                              "government-ogd-get-resource",
+                              "government-imd-city-forecast",
+                              "government-imd-current-wx",
+                              "government-imd-state-rainfall",
+                              "government-census-get-data",
+                            ],
+                            mission_id: "gov-scan",
+                          }),
+                        });
+                        const data = await res.json();
+                        setGovScanResult(data);
+                      } catch (e) {
+                        setGovScanError(String(e));
+                      } finally {
+                        setIsScanning(false);
+                      }
+                    }}
+                    disabled={isScanning}
+                    className="w-full py-2 px-4 rounded border border-amber-500/30 bg-amber-900/20 text-amber-300 text-sm font-bold hover:bg-amber-900/40 transition-colors disabled:opacity-50"
+                  >
+                    {isScanning ? "Fetching government data..." : "Scan MOSPI + OGD + IMD + Census"}
+                  </button>
+                  {govScanError && (
+                    <div className="rounded bg-red-900/20 border border-red-500/30 p-3 text-xs text-red-300">
+                      {govScanError}
+                    </div>
+                  )}
+                  {govScanResult && (
+                    <div className="mt-4 rounded border border-slate-800 bg-slate-950 p-3 overflow-x-auto">
+                      <pre className="text-[10px] text-slate-300 font-mono break-all">
+                        {JSON.stringify(govScanResult, null, 2).slice(0, 3000)}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
               </div>
             </div>
 

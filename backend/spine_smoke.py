@@ -52,8 +52,8 @@ def main() -> int:
         errors.append(f"inputs_for_display should keep PII: {disp}")
 
     events = append_evidence_events(
-        results={"demo": {"ok": True}},
-        inputs={"password": "x", "email": "t@example.com"},
+        results={"Username candidates": {"candidates": ["a", "b"]}},
+        inputs={"password": "x", "email": "t@example.com", "name": "a b"},
         mission_id="smoke",
     )
     if not events:

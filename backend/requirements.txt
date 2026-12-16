@@ -5,3 +5,5 @@ leakcheck
 holehe
 sherlock-project
 maigret
+mospi-esankhyiki
+requests
