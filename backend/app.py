@@ -31,9 +31,7 @@ from osint_collectors import (
     safe,
 )
 import upstream_mcp_collectors  # noqa: F401 — registers upstream MCP collectors into REGISTRY
-feature/upstream-mcp-integrations
 import government_collectors  # noqa: F401 — registers government data collectors into REGISTRY
-main
 from osint_graph import (
     DB_PATH,
     detect_kind,
