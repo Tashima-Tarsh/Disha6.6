@@ -1,7 +1,10 @@
 {
   "version": "2.1.0",
   "generatedAt": "2026-10-25T10:07:58.642Z",
+feature/upstream-mcp-integrations
   "totalTools": 544,
+  "totalTools": 543,
+ main
   "accounting": {
     "EXECUTABLE_VERIFIED": 478,
     "SERVICE_VERIFIED": 8,
@@ -11418,6 +11421,7 @@
       "lastVerifiedDate": "2026-12-16T15:00:00.000Z",
       "status": "CREDENTIAL_REQUIRED",
       "provenanceHash": "f41e66dce69d897d29e4ff864dad7e387addf0454008cfaf6084ca98fc9b8a11"
+feature/upstream-mcp-integrations
     },
     {
       "toolId": "indian-government-api-list",
@@ -11439,6 +11443,8 @@
       "lastVerifiedDate": "2026-12-16T17:55:00.000Z",
       "status": "REFERENCE_ONLY",
       "provenanceHash": "970508bdec8b453dccba50377544b3345d1a3feb50f74072b8dde738943a4735"
+
+ main
     }
   ]
 }
