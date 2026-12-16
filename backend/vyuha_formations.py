@@ -49,6 +49,23 @@ VYUH_FORMATIONS = {
         "color": "#0ea5e9",
         "collectors": ["flights", "gdelt"],
     },
+    "kautilya_artha": {
+        "name": "Kautilya Artha Vyuha — Government Economic Statistics",
+        "purpose": "MOSPI esankhyiki datasets, OGD resources, Census, IMD weather — public aggregate government data",
+        "color": "#7c3aed",
+        "collectors": [
+            "government-mospi-list-datasets",
+            "government-mospi-get-indicators",
+            "government-mospi-get-metadata",
+            "government-mospi-get-data",
+            "government-ogd-get-resource",
+            "government-imd-city-forecast",
+            "government-imd-current-wx",
+            "government-imd-state-rainfall",
+            "government-imd-subdivision-rainfall-forecast",
+            "government-census-get-data",
+        ],
+    },
 }
 
 COLLECTOR_NAME_MAP = {
@@ -58,4 +75,15 @@ COLLECTOR_NAME_MAP = {
     "crt": "crt.sh certs", "wayback": "Wayback availability",
     "gdelt": "Live: GDELT India news", "xon": "XposedOrNot breach",
     "india_breach": "India: breach corpus reference",
+    # Government data collectors
+    "government-mospi-list-datasets": "Government MOSPI: list datasets",
+    "government-mospi-get-indicators": "Government MOSPI: get indicators",
+    "government-mospi-get-metadata": "Government MOSPI: get metadata",
+    "government-mospi-get-data": "Government MOSPI: get data",
+    "government-ogd-get-resource": "Government OGD: get resource",
+    "government-imd-city-forecast": "Government IMD: city forecast",
+    "government-imd-current-wx": "Government IMD: current weather",
+    "government-imd-state-rainfall": "Government IMD: state rainfall",
+    "government-imd-subdivision-rainfall-forecast": "Government IMD: subdivision rainfall forecast",
+    "government-census-get-data": "Government Census: get data",
 }
