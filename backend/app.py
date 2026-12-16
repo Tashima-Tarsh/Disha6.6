@@ -32,6 +32,14 @@ from osint_collectors import (
 )
 import upstream_mcp_collectors  # noqa: F401 — registers upstream MCP collectors into REGISTRY
 import government_collectors  # noqa: F401 — registers government data collectors into REGISTRY
+import gov_api.apisetu_client  # noqa: F401
+import gov_api.datagovindia  # noqa: F401
+import gov_api.offline  # noqa: F401
+import gov_api.phase4  # noqa: F401
+from gov_api import registry as gov_registry
+from gov_api.harvester import harvest as harvest_apisetu
+from gov_api.models import GovRequest
+from gov_api.offline import build_offline_db, lookup_election, lookup_ifsc, lookup_pincode
 from osint_graph import (
     DB_PATH,
     detect_kind,
@@ -398,6 +406,68 @@ def vyuh_activate(payload: dict):
             "activeNetworkDefault": "deny",
         },
     }
+
+
+@app.get("/api/v1/gov/sources", dependencies=[Depends(require_api_key)])
+def gov_sources():
+    """List registered government data sources and adapter status."""
+    return {
+        "sources": gov_registry.REGISTRY.sources(),
+        "phase4_adapters": gov_registry.REGISTRY.specs(),
+    }
+
+
+@app.post("/api/v1/gov/scan", dependencies=[Depends(require_api_key)])
+def gov_scan(payload: dict):
+    """Dispatch a request through the registered government adapter."""
+    request = GovRequest(
+        source=payload.get("source", ""),
+        operation=payload.get("operation", ""),
+        params=payload.get("params", {}),
+    )
+    return gov_registry.REGISTRY.dispatch(request)
+
+
+@app.get("/api/v1/gov/pincode/{pincode}", dependencies=[Depends(require_api_key)])
+def gov_pincode(pincode: str):
+    """Offline pincode lookup (no network at runtime)."""
+    result = lookup_pincode(pincode)
+    if result is None:
+        return JSONResponse({"ok": False, "error": "pincode not found"}, status_code=404)
+    return {"ok": True, "source": "offline-pincode", "data": result.model_dump()}
+
+
+@app.get("/api/v1/gov/ifsc/{ifsc}", dependencies=[Depends(require_api_key)])
+def gov_ifsc(ifsc: str):
+    """Offline IFSC lookup (no network at runtime)."""
+    result = lookup_ifsc(ifsc)
+    if result is None:
+        return JSONResponse({"ok": False, "error": "IFSC not found"}, status_code=404)
+    return {"ok": True, "source": "offline-ifsc", "data": result.model_dump()}
+
+
+@app.get("/api/v1/gov/election", dependencies=[Depends(require_api_key)])
+def gov_election(
+    constituency: str | None = None,
+    state: str | None = None,
+    year: int | None = None,
+    limit: int = 50,
+):
+    """Offline election candidate lookup (no network at runtime)."""
+    results = lookup_election(constituency=constituency, state=state, year=year, limit=limit)
+    return {
+        "ok": True,
+        "source": "offline-election",
+        "count": len(results),
+        "data": [r.model_dump() for r in results],
+    }
+
+
+@app.post("/api/v1/gov/build-offline-db", dependencies=[Depends(require_api_key)])
+def gov_build_offline_db():
+    """Build the offline SQLite DB from bundled CSVs (build-time only)."""
+    counts = build_offline_db()
+    return {"ok": True, "source": "offline-build", "counts": counts}
 
 
 if __name__ == "__main__":
