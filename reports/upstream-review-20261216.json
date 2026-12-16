@@ -4,8 +4,9 @@
   "purpose": "Conservative inventory accounting only; no tool execution or enablement implied. Each non-reference integration requires individual review.",
   "total": 532,
   "counts": {
-    "individual_review_required": 499,
+    "individual_review_required": 493,
     "reference_only": 32,
+    "credential_review_required": 6,
     "implementation_candidate": 1
   },
   "entries": [
@@ -966,7 +967,7 @@
     {
       "id": "ghunt",
       "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
-      "decision": "individual_review_required",
+      "decision": "credential_review_required",
       "executionVerified": false
     },
     {
@@ -1290,7 +1291,7 @@
     {
       "id": "intelowl",
       "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
-      "decision": "individual_review_required",
+      "decision": "credential_review_required",
       "executionVerified": false
     },
     {
@@ -1812,7 +1813,7 @@
     {
       "id": "opencti",
       "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
-      "decision": "individual_review_required",
+      "decision": "credential_review_required",
       "executionVerified": false
     },
     {
@@ -2076,7 +2077,7 @@
     {
       "id": "photon",
       "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
-      "decision": "individual_review_required",
+      "decision": "credential_review_required",
       "executionVerified": false
     },
     {
@@ -2376,7 +2377,7 @@
     {
       "id": "sherlock",
       "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
-      "decision": "individual_review_required",
+      "decision": "credential_review_required",
       "executionVerified": false
     },
     {
@@ -2634,7 +2635,7 @@
     {
       "id": "telethon",
       "previousRecordedDisposition": "BLOCKED_AUTH_REQUIRED",
-      "decision": "individual_review_required",
+      "decision": "credential_review_required",
       "executionVerified": false
     },
     {
