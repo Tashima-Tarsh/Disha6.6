@@ -23,7 +23,7 @@ VYUH_FORMATIONS = {
         "name": "Suryavyuha — Macro Pattern Recognition",
         "purpose": "Global graph topology, covert clusters, temporal anomalies",
         "color": "#fbbf24",
-        "collectors": ["graph", "india_breach", "xon"],
+        "collectors": ["india_breach", "xon"],
     },
     "nakshatra_mandala": {
         "name": "Nakshatra Mandala Vyuha — Satellite & Celestial",
@@ -41,7 +41,7 @@ VYUH_FORMATIONS = {
         "name": "NYAYA Audit Vyuha — Legal Admissibility Verifier",
         "purpose": "BSA 2023 §61/63/65B evidence verification",
         "color": "#06b6d4",
-        "collectors": ["india_breach", "graph"],
+        "collectors": ["india_breach"],
     },
     "setu_varuna": {
         "name": "SETU-VARUNA Vyuha — Maritime & Port Resiliency",
