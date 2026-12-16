@@ -83,6 +83,12 @@ function parseJsonRpcResponse(text: string): { id: string | number; result?: unk
   return parsed as { id: string | number; result?: unknown; error?: unknown };
 }
 
+// Explicit deny rules take precedence over allow rules.
+function permitsTool(entry: McpServerEntry, name: string): boolean {
+  return entry.enabled && !(entry.denyList ?? []).includes(name)
+    && (entry.allowList === undefined || entry.allowList.includes(name));
+}
+
 export class McpHostClient extends EventEmitter {
   private servers = new Map<string, McpServerEntry>();
   private tools = new Map<string, DiscoveredTool>(); // namespacedName -> tool
@@ -216,6 +222,7 @@ export class McpHostClient extends EventEmitter {
     const result = await this.stdioCallWithRetry(serverId, "tools/list", {}, entry.timeoutMs);
     const list = result as McpListToolsResult;
     for (const tool of list.tools ?? []) {
+      if (!permitsTool(entry, tool.name)) continue;
       this.registerDiscoveredTool({
         serverId,
         namespacedName: `${serverId}.${tool.name}`,
@@ -232,6 +239,8 @@ export class McpHostClient extends EventEmitter {
   }
 
   async callStdioTool(serverId: string, toolName: string, args: unknown): Promise<McpToolResult> {
+    const entry = this.servers.get(serverId);
+    if (!entry || !permitsTool(entry, toolName)) return { ok: false, error: "tool_not_allowed" };
     const result = await this.stdioCall(serverId, "tools/call", { name: toolName, arguments: args }, 30000);
     return this.normalizeToolResult(result);
   }
@@ -255,7 +264,7 @@ export class McpHostClient extends EventEmitter {
           "content-length": Buffer.byteLength(body),
           ...headers,
         },
-        rejectUnauthorized: false,
+        rejectUnauthorized: true,
         timeout: 15000,
       };
       const req = client.request(opts, (res) => {
@@ -283,6 +292,7 @@ export class McpHostClient extends EventEmitter {
     const result = await this.httpJsonRpc(`${entry.url}/mcp`, "tools/list", {}, headers);
     const list = result as McpListToolsResult;
     for (const tool of list.tools ?? []) {
+      if (!permitsTool(entry, tool.name)) continue;
       this.registerDiscoveredTool({
         serverId: entry.id,
         namespacedName: `${entry.id}.${tool.name}`,
@@ -299,6 +309,7 @@ export class McpHostClient extends EventEmitter {
   }
 
   async callHttpTool(entry: McpServerEntry, toolName: string, args: unknown): Promise<McpToolResult> {
+    if (!permitsTool(entry, toolName)) return { ok: false, error: "tool_not_allowed" };
     if (!entry.url) throw new Error(`Server ${entry.id} has no URL`);
     const headers: Record<string, string> = {};
     if (entry.auth) headers[entry.auth.header] = entry.auth.value;
