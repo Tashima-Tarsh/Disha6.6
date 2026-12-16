@@ -15262,14 +15262,10 @@
     "requiresApiKey": false,
     "apiKeys": [],
     "lastVerified": "2026-10-07T04:58:41.591Z",
- feature/upstream-mcp-integrations
     "lastSmokeTested": "2026-12-16T18:02:00.521Z",
-
-    "lastSmokeTested": "2026-12-16T16:27:53.225Z",
-main
     "smokeResult": {
       "success": false,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "error": "Active reconnaissance deployment approval is not enabled"
     },
     "healthStatus": "UNCONFIGURED",
@@ -17485,10 +17481,7 @@ main
     "requiresApiKey": false,
     "apiKeys": [],
     "lastVerified": "2026-10-07T04:58:47.803Z",
- feature/upstream-mcp-integrations
     "lastSmokeTested": "2026-12-16T18:02:00.479Z",
-    "lastSmokeTested": "2026-12-16T16:27:53.173Z",
- main
     "smokeResult": {
       "success": false,
       "latencyMs": 0,
@@ -24032,7 +24025,6 @@ main
     "localClonePath": null,
     "localCloneObservedAt": null,
     "isLocallyPresent": false
-feature/upstream-mcp-integrations
   },
   {
     "toolId": "indian-government-api-list",
@@ -24079,6 +24071,5 @@ feature/upstream-mcp-integrations
     "localClonePath": null,
     "localCloneObservedAt": null,
     "isLocallyPresent": false
-main
   }
 ]

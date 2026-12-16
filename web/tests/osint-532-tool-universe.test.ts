@@ -21,16 +21,6 @@ describe("DISHA 6.6 — Upstream Tool Universe & Governed Execution Verification
   const status = JSON.parse(fs.readFileSync(statusPath, "utf8"));
 
   it("reconciles all upstream tools across all canonical registries with zero omissions", () => {
- feature/upstream-mcp-integrations
-    expect(registry.length).toBe(544);
-    expect(lock.tools.length).toBe(544);
-    expect(status.tools.length).toBe(544);
-    expect(generatedOsintManifests.length).toBe(544);
-
-    const regIds = new Set(registry.map((t: any) => t.toolId));
-    const manifestIds = new Set(generatedOsintManifests.map((m) => m.toolId));
-    expect(regIds.size).toBe(544);
-    expect(manifestIds.size).toBe(544);
     expect(registry.length).toBe(544);
     expect(lock.tools.length).toBe(544);
     expect(status.tools.length).toBe(544);
