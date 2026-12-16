@@ -9239,6 +9239,26 @@
       "requiresApiKey": true,
       "isReferenceOnly": false,
       "isCredentialed": true
+    },
+    {
+      "toolId": "indian-government-api-list",
+      "name": "Indian Government API List",
+      "upstreamUrl": "https://github.com/ctrlaltvikas/Indian-government-API-List",
+      "status": "REFERENCE_ONLY",
+      "executionClass": "passive_public",
+      "runtimeType": null,
+      "category": "reference",
+      "requiresAuth": false,
+      "requiresApiKey": false,
+      "lastVerified": "2026-12-16T17:55:00.000Z",
+      "lastSmokeTested": null,
+      "smokeResult": null,
+      "upstreamStatus": "VERIFIED",
+      "upstreamVerifiedAt": "2026-12-16T17:55:00.000Z",
+      "isReferenceOnly": true,
+      "isCredentialed": false,
+      "healthStatus": "UNCONFIGURED"
     }
-  ]
+  ],
+  "totalTools": 544
 }
