@@ -187,3 +187,25 @@ def test_dispatch_offline_ifsc():
     ))
     assert result.ok is True
     assert result.data["bank"] == "HDFC Bank"
+
+
+def test_gov_http_sources_report_restricted_adapters():
+    from app import gov_sources
+
+    result = gov_sources()
+    assert "offline-pincode" in result["sources"]
+    assert "apisetu" not in result["sources"]
+    assert "vehicles" in result["restricted_sources"]
+    assert "apisetu" in result["restricted_sources"]
+
+
+def test_gov_http_scan_blocks_restricted_sources_before_dispatch(monkeypatch):
+    from app import gov_scan, gov_registry
+
+    def unexpected_dispatch(request):
+        raise AssertionError("restricted source reached dispatch")
+
+    monkeypatch.setattr(gov_registry.REGISTRY, "dispatch", unexpected_dispatch)
+    for source in ("apisetu", "vehicles", "land_records", "courts"):
+        response = gov_scan({"source": source, "operation": "lookup", "params": {}})
+        assert response.status_code == 403
