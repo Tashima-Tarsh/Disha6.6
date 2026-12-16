@@ -30,6 +30,7 @@ from osint_collectors import (
     redact_for_log,
     safe,
 )
+import upstream_mcp_collectors  # noqa: F401 — registers upstream MCP collectors into REGISTRY
 from osint_graph import (
     DB_PATH,
     detect_kind,

@@ -20,3 +20,19 @@ export {
   __resetRateLimitStateForTests,
 } from "./execute";
 export { emitToolCallEvidence, type ToolCallEvidenceInput } from "./evidence-emitter";
+
+// Upstream MCP server adapters (defensive cybersecurity integrations).
+export {
+  mountSecurityDetectionsMcp,
+  securityDetectionsMcpHosted,
+  securityDetectionsMcpLocal,
+  type McpAdapterDef,
+  MCP_ADAPTERS,
+  registerAllMcpAdapters,
+  getMcpAdapterStatus,
+} from "./servers/registry";
+export { mountSuricataMcp, suricataMcpStdio, suricataMcpHttp } from "./servers/suricata-mcp";
+export { mountMitreMcp, mitreMcpStdio, mitreMcpHttp } from "./servers/mitre-mcp";
+export { mountWazuhMcp, wazuhMcpHttp } from "./servers/wazuh-mcp";
+export { mountSemgrepMcp, semgrepMcpStdio } from "./servers/semgrep-mcp";
+export { mountIrisMcp, irisMcpHttp } from "./servers/iris-mcp";
