@@ -210,13 +210,6 @@ def run_tool(cmd, timeout=300):
         }
 
 
-def safe(c, v):
-    try:
-        return c["fn"](v)
-    except Exception as e:
-        return {"status": "error", "error": str(e), "collector": c.get("name")}
-
-
 def plan(v, allow_active: bool = False) -> list[dict]:
     provided = {k for k, val in v.items() if val}
     chosen = [c for c in REGISTRY if set(c["inputs"]) & provided]
@@ -237,6 +230,14 @@ def collector_runtime_status(c: dict) -> dict[str, Any]:
         "risk": risk,
         "kind": kind,
     }
+    try:
+        from collector_readiness import readiness
+        additional = readiness(c)
+        if additional["status"] != "ready":
+            return {**base, **additional}
+        base["note"] = additional["note"]
+    except ImportError:
+        pass
     if name in SHELL_BINARIES:
         binary = SHELL_BINARIES[name]
         installed = bool(shutil.which(binary))
@@ -256,7 +257,7 @@ def collector_runtime_status(c: dict) -> dict[str, Any]:
         "executable": True,
         "actionable": True,
         "status": "ready",
-        "note": "Requires outbound network at runtime",
+        **({} if kind in ("network", "live") else {"note": "Requires outbound network at runtime"}),
     }
 
 

@@ -5,38 +5,20 @@ import { describe, expect, it } from "vitest";
 const consolePage = path.resolve(__dirname, "../app/page.tsx");
 const layoutPage = path.resolve(__dirname, "../app/layout.tsx");
 
-describe("DISHA Sovereign Console Architecture", () => {
-  it("delivers full tactical command directly through the unified operational console", () => {
+describe("DISHA public entry point and layout", () => {
+  it("does not expose demo scan results, fabricated identities or readiness claims", () => {
     const page = fs.readFileSync(consolePage, "utf8");
-    expect(page).toContain("TARGET ACQUISITION");
-    expect(page).toContain("TACTICAL ENTITY LINK GRAPH");
-    expect(page).toContain("MAX INTEL DIRECTORY");
-    expect(page).toContain("CYBER DEFENSE");
-    expect(page).toContain("NODE TELEMETRY");
+    expect(page).toContain("/workbench");
+    expect(page).not.toContain("admin@disha.gov.in");
+    expect(page).not.toContain("VERIFIED RECON FINDINGS");
+    expect(page).not.toContain("allowActive: true");
   });
 
-  it("supports multi-selector reconnaissance across domain, IP, username, phone, email, and geo", () => {
+  it("points operators to authenticated mission and evidence workflows", () => {
     const page = fs.readFileSync(consolePage, "utf8");
-    expect(page).toContain("domain");
-    expect(page).toContain("ip");
-    expect(page).toContain("username");
-    expect(page).toContain("phone");
-    expect(page).toContain("email");
-    expect(page).toContain("geo");
-  });
-
-  it("ships a real interactive topology canvas with animated physics", () => {
-    const page = fs.readFileSync(consolePage, "utf8");
-    expect(page).toContain("graphCanvasRef");
-    expect(page).toContain("requestAnimationFrame");
-    expect(page).toContain("INTERACTIVE TOPOLOGY");
-  });
-
-  it("wires verified findings to the evidence ledger with digital attestation", () => {
-    const page = fs.readFileSync(consolePage, "utf8");
-    expect(page).toContain("VERIFIED RECON FINDINGS");
-    expect(page).toContain("DIGITAL SIGNATURE: ATTESTED");
-    expect(page).toContain("CIS BENCHMARK HARDENING");
+    expect(page).toContain("Open workbench");
+    expect(page).toContain("Sign in");
+    expect(page).toContain("Traceable evidence");
   });
 
   it("exports root layout with complete metadata and dark mode body", () => {

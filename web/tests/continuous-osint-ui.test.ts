@@ -1,17 +1,11 @@
-import fs from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { listContinuousOsintCapabilities } from "../lib/unified/continuous-osint";
 
-describe("continuous intelligence source mesh UI", () => {
-  it("surfaces governed watch state and safe bundle creation", () => {
-    const root = path.resolve(__dirname, "..");
-    const source = fs.readFileSync(path.join(root, "app/page.tsx"), "utf8");
-    expect(source).toContain("ALL_43_COLLECTORS");
-    expect(source).toContain("AlienVault OTX");
-    expect(source).toContain("URLScan.io Public");
-    expect(source).toContain("Bellingcat ShadowFinder");
-    expect(source).toContain("Threat Intel");
-    expect(source).toContain("Infrastructure");
-    expect(source).toContain("Identity");
+describe("continuous intelligence source mesh", () => {
+  it("exposes only declared, passive-public watch capabilities", () => {
+    const capabilities = listContinuousOsintCapabilities();
+    expect(capabilities.length).toBeGreaterThan(0);
+    expect(capabilities.every((item) => item.safety === "passive_public_only")).toBe(true);
+    expect(capabilities.some((item) => item.watchable)).toBe(true);
   });
 });

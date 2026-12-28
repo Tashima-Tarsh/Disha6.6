@@ -1,7 +1,7 @@
 /**
- * DISHA 6.6 — Fleet-Wide OSINT Smoke Probe Runner
- * Evaluates all 532 inventory tools in bounded batches with resumable checkpoints,
- * updating runtime metrics and persistent status logs.
+ * DISHA 6.6 — Fleet-Wide Static Readiness Probe Runner
+ * Evaluates cataloged tools in bounded batches with resumable checkpoints.
+ * These probes do not certify upstream functional execution.
  */
 import fs from "node:fs/promises";
 import path from "node:path";

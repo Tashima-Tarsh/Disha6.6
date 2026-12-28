@@ -12,7 +12,6 @@ import { classifyUniversalTarget } from "../lib/unified/universal-target-classif
 
 const universeRoute = path.resolve(__dirname, "../app/api/v1/osint/universe/route.ts");
 const investigationsRoute = path.resolve(__dirname, "../app/api/v1/osint/investigations/route.ts");
-const universeComponent = path.resolve(__dirname, "../components/visual/OsintUniverse3D.tsx");
 
 describe("Canonical 3D OSINT Universe & Investigation Engine", () => {
   it("maps all 125 cataloged sources cleanly into the 10 spatial OSINT systems", () => {
@@ -78,11 +77,9 @@ describe("Canonical 3D OSINT Universe & Investigation Engine", () => {
     expect(classifyUniversalTarget("Nitish Kumar").primaryType).toBe("person_name");
   });
 
-  it("delivers full interactive topology graph with dynamic physics and canvas rendering", () => {
+  it("uses the canonical source registry rather than the retired console", () => {
+    expect(osintSourceUniverse.every((source) => source.id && source.category)).toBe(true);
     const page = fs.readFileSync(path.resolve(__dirname, "../app/page.tsx"), "utf8");
-    expect(page).toContain("graphCanvasRef");
-    expect(page).toContain("requestAnimationFrame");
-    expect(page).toContain("INTERACTIVE TOPOLOGY");
-    expect(page).toContain("ALL_43_COLLECTORS");
+    expect(page).not.toContain("ALL_43_COLLECTORS");
   });
 });

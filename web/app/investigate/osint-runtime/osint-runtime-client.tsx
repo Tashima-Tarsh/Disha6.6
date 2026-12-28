@@ -7,7 +7,7 @@ import styles from "./osint-runtime.module.css";
 import type { OsintToolRecord, OsintRuntimeMetrics } from "@/lib/unified/osint-runtime-service";
 import { DishaCommandShell } from "@/components/shell/DishaCommandShell";
 
-export function OsintRuntimeClient() {
+export function OsintRuntimeClient({ principal }: { principal: { email: string; roles: string[] } }) {
   const [tools, setTools] = useState<OsintToolRecord[]>([]);
   const [metrics, setMetrics] = useState<OsintRuntimeMetrics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -20,7 +20,7 @@ export function OsintRuntimeClient() {
   const [detailTool, setDetailTool] = useState<OsintToolRecord | null>(null);
   const [runTarget, setRunTarget] = useState("");
   const [runningTool, setRunningTool] = useState(false);
-  const [runResult, setRunResult] = useState<{ status: string; records: number; data?: unknown; sample?: string } | null>(null);
+  const [runResult, setRunResult] = useState<{ status: string; records: number; data?: unknown; sample?: string; error?: string } | null>(null);
 
   const openToolDetail = (tool: OsintToolRecord) => {
     setDetailTool(tool);
@@ -46,35 +46,19 @@ export function OsintRuntimeClient() {
     setRunningTool(true);
     setRunResult(null);
     try {
-      const res = await fetch(`/api/v1/surveillance/osint-search?q=${encodeURIComponent(runTarget.trim())}`, {
-        cache: "no-store",
+      const res = await fetch(`/api/v1/osint/tools/${encodeURIComponent(detailTool.toolId)}/run`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target: runTarget.trim(), purpose: "Authorized upstream execution from the OSINT runtime matrix" }),
       });
-      if (res.ok) {
-        const json = await res.json();
-        const runs = json.runs || [];
-        const matchingRun = runs.find((r: { adapterId: string }) => r.adapterId.toLowerCase().includes(detailTool.toolId.toLowerCase()));
-        if (matchingRun) {
-          setRunResult({
-            status: matchingRun.status,
-            records: matchingRun.evidenceCount,
-            sample: matchingRun.sample,
-            data: matchingRun,
-          });
-        } else {
-          setRunResult({
-            status: json.runs?.[0]?.status ?? "COMPLETED",
-            records: json.runs?.reduce((acc: number, r: { evidenceCount: number }) => acc + r.evidenceCount, 0) ?? 0,
-            sample: json.runs?.[0]?.sample ?? `Backend executed across ${json.executedAdapters?.length || 0} active engines.`,
-            data: json,
-          });
-        }
-      } else {
-        setRunResult({
-          status: "FAILED",
-          records: 0,
-          sample: `Backend execution returned HTTP ${res.status}`,
-        });
-      }
+      const result = await res.json();
+      setRunResult({
+        status: result.status ?? (res.ok ? "FAILED" : `HTTP ${res.status}`),
+        records: result.findingsCount ?? 0,
+        sample: result.error ?? result.warnings?.[0] ?? (result.status === "completed" ? "Selected upstream completed with real execution evidence." : "Execution did not complete."),
+        error: result.error ?? result.message,
+        data: result,
+      });
     } catch (err) {
       setRunResult({
         status: "ERROR",
@@ -217,7 +201,7 @@ export function OsintRuntimeClient() {
   };
 
   return (
-    <DishaCommandShell principal={{ email: "operator@disha.defense" }}>
+    <DishaCommandShell principal={principal}>
     <div className={styles.container}>
       {false && <header className={styles.header}>
         <div className={styles.brandGroup}>
@@ -339,7 +323,7 @@ export function OsintRuntimeClient() {
             disabled={smokingAll || loading}
           >
             <RefreshCw size={14} className={smokingAll ? "animate-spin" : ""} />
-            {smokingAll ? "Running Probes..." : "Smoke Core Tools"}
+            {smokingAll ? "Running Readiness Checks..." : "Check First 25 Readiness States"}
           </button>
         </section>
 

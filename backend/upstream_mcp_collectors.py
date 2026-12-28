@@ -24,10 +24,11 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess
+from pathlib import Path
 from typing import Any
 
-from osint_collectors import REGISTRY, collector, redact_for_log, run_tool, _get, _json
+from osint_collectors import REGISTRY, collector, run_tool
+from secure_bootstrap import ensure_inside_workspace
 
 T = 30  # default timeout seconds
 
@@ -97,16 +98,13 @@ def c_sdmcp_coverage(v):
 
 # ── suricata-mcp ──────────────────────────────────────────────────────
 
-SURICATA_MCP_CMD = os.getenv("DISHA_SURICATA_MCP_CMD", "npx -y suricata-mcp@3.0.0")
-
-
 def _suricata_mcp_cli(tool: str, args: dict[str, Any]) -> dict[str, Any]:
-    """Run suricata-mcp CLI tool via npx."""
-    binary = shutil.which("npx")
+    """Call only read-only Suricata MCP tools over bounded stdio."""
+    from mcp_stdio_client import call_stdio_tool
+    binary = shutil.which("suricata-mcp")
     if not binary:
-        return {"status": "not_installed", "binary": "npx", "collector": "suricata-mcp"}
-    cmd = [binary, "-y", "suricata-mcp@3.0.0", tool, "--args", json.dumps(args)]
-    return run_tool(cmd, timeout=60)
+        return {"status": "not_installed", "binary": "suricata-mcp", "collector": "suricata-mcp"}
+    return call_stdio_tool([binary], tool, args, collector="suricata-mcp")
 
 
 @collector("suricata-alert-query", ["sid", "ip"], "ids", kind="shell")
@@ -115,6 +113,11 @@ def c_suricata_alerts(v):
     ip = v.get("ip")
     if not sid and not ip:
         return {"status": "error", "error": "sid or ip required", "collector": "suricata-mcp"}
+    if sid is not None:
+        try:
+            sid = int(str(sid))
+        except ValueError:
+            return {"status": "error", "error": "sid must be an integer", "collector": "suricata-mcp"}
     args = {}
     if sid:
         args["sid"] = sid
@@ -146,16 +149,13 @@ def c_suricata_rules(v):
 
 # ── mitre-mcp ─────────────────────────────────────────────────────────
 
-MITRE_MCP_CMD = os.getenv("DISHA_MITRE_MCP_CMD", "npx -y mitre-mcp@2.1.0")
-
-
 def _mitre_mcp_cli(tool: str, args: dict[str, Any]) -> dict[str, Any]:
-    """Run mitre-mcp CLI tool via npx."""
-    binary = shutil.which("npx")
+    """Call pinned upstream tools through MCP stdio, with bounded processes."""
+    from mcp_stdio_client import call_stdio_tool
+    binary = shutil.which("mitre-mcp")
     if not binary:
-        return {"status": "not_installed", "binary": "npx", "collector": "mitre-mcp"}
-    cmd = [binary, "-y", "mitre-mcp@2.1.0", tool, "--args", json.dumps(args)]
-    return run_tool(cmd, timeout=120)
+        return {"status": "not_installed", "binary": "mitre-mcp", "collector": "mitre-mcp"}
+    return call_stdio_tool([binary], tool, args, collector="mitre-mcp")
 
 
 @collector("mitre-technique-lookup", ["technique_id"], "threat-intelligence", kind="shell")
@@ -163,7 +163,7 @@ def c_mitre_technique(v):
     tid = v.get("technique_id", "").strip()
     if not tid:
         return {"status": "error", "error": "technique_id required", "collector": "mitre-mcp"}
-    return _mitre_mcp_cli("mitre_get_technique", {"technique_id": tid})
+    return _mitre_mcp_cli("mitre_get_technique", {"techniqueId": tid})
 
 
 @collector("mitre-alert-mapping", ["alert_text"], "threat-intelligence", kind="shell")
@@ -171,7 +171,7 @@ def c_mitre_mapping(v):
     text = v.get("alert_text", "").strip()
     if not text:
         return {"status": "error", "error": "alert_text required", "collector": "mitre-mcp"}
-    return _mitre_mcp_cli("mitre_map_alert_to_technique", {"alert_text": text})
+    return _mitre_mcp_cli("mitre_map_alert_to_technique", {"alertType": text})
 
 
 @collector("mitre-detection-coverage", [], "threat-intelligence", kind="shell")
@@ -179,7 +179,9 @@ def c_mitre_coverage(v):
     sources = v.get("data_sources")
     args = {}
     if sources:
-        args["data_sources"] = sources if isinstance(sources, list) else [sources]
+        args["availableDataSources"] = sources if isinstance(sources, list) else [sources]
+    else:
+        return {"status": "error", "error": "data_sources required for coverage analysis", "collector": "mitre-mcp"}
     return _mitre_mcp_cli("mitre_detection_coverage", args)
 
 
@@ -251,12 +253,19 @@ SEMGREP_MCP_CMD = os.getenv("DISHA_SEMGREP_MCP_CMD", "semgrep mcp")
 
 
 def _semgrep_mcp_cli(args: dict[str, Any]) -> dict[str, Any]:
-    """Run semgrep mcp CLI."""
+    """Run a bounded scan inside the configured backend data sandbox."""
     binary = shutil.which("semgrep")
     if not binary:
         return {"status": "not_installed", "binary": "semgrep", "collector": "semgrep-mcp"}
-    cmd = [binary, "mcp", "--args", json.dumps(args)]
-    return run_tool(cmd, timeout=120)
+    target = ensure_inside_workspace(str(args["path"]))
+    if not target.exists():
+        return {"status": "error", "error": "scan path does not exist", "collector": "semgrep-mcp"}
+    config = str(args.get("config", "p/ci"))
+    if config.startswith("/") or ".." in Path(config).parts:
+        return {"status": "error", "error": "config must be a registry name or sandbox-relative path", "collector": "semgrep-mcp"}
+    if not config.startswith(("p/", "r/")):
+        config = str(ensure_inside_workspace(config))
+    return run_tool([binary, "scan", "--config", config, "--json", "--metrics=off", "--timeout", "30", str(target)], timeout=120)
 
 
 @collector("semgrep-scan", ["path"], "vulnerability-management", kind="shell")

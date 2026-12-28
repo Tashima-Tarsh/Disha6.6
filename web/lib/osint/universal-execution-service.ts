@@ -1,6 +1,6 @@
 /**
  * DISHA 6.6 — Universal OSINT Governed Execution Service
- * Single governed execution contract supporting heterogeneous tools across all 532 inventory upstreams.
+ * Single governed execution contract supporting heterogeneous tools across all 544 cataloged upstreams.
  * Dispatches to on-demand isolated workers, in-process adapters, dataset query engines, and service connectors.
  */
 import fs from "node:fs";
@@ -19,7 +19,8 @@ import { createDefaultOsintBus } from "../unified/osint-default-bus";
 import { generatedOsintManifests, type GeneratedOsintToolManifest } from "../unified/generated/osint-tool-manifests.generated";
 import { audit } from "../server/audit";
 import { DatasetsService } from "../unified/datasets-service";
-import { callOsintBackend, getOsintApiKey } from "../server/osint-backend-client";
+import { callOsintBackend, OsintBackendError } from "../server/osint-backend-client";
+import { BACKEND_COLLECTOR_BINDINGS, buildBackendCollectorRequest } from "./backend-collector-map";
 
 const execFileAsync = promisify(execFile);
 
@@ -134,6 +135,7 @@ export type ToolExecutionStatus =
 export type ToolExecutionResult = {
   toolId: string;
   runId: string;
+  missionId?: string;
   status: ToolExecutionStatus;
   standardStatus: ToolStandardStatus;
   executionMethod: ExecutionMethod;
@@ -142,6 +144,7 @@ export type ToolExecutionResult = {
   data?: unknown;
   findingsCount: number;
   evidence: AdapterEvidence[];
+  ledgerEventIds?: string[];
   warnings: string[];
   error?: string;
   provenanceHash: string;
@@ -163,6 +166,7 @@ function mapWorkerType(category: string): WorkerType {
 }
 
 function mapExecutionMethod(entry: GeneratedOsintToolManifest): ExecutionMethod {
+  if (BACKEND_COLLECTOR_BINDINGS[entry.toolId]) return "http_connector";
   if (["gui-only", "documentation"].includes(entry.workerRuntime)) return "gui_view";
   if (entry.workerRuntime === "dataset-only" || entry.status === "DATASET_ONLY") return "dataset_query";
   if (entry.workerRuntime === "library-only" || entry.status === "LIBRARY_ONLY") return "in_process_adapter";
@@ -463,8 +467,11 @@ function parseGenericOutput(
   }
 }
 
-const EXECUTION_LOG_PATH = path.resolve(process.cwd(), "../data/osint/execution-history.json");
-const FALLBACK_EXECUTION_LOG_PATH = path.resolve(process.cwd(), "data/osint/execution-history.json");
+const executionLogRoot = process.env.DISHA_EXECUTION_LOG_DIR;
+const EXECUTION_LOG_PATH = executionLogRoot
+  ? path.join(executionLogRoot, "execution-history.json")
+  : path.resolve(process.cwd(), "data/osint/execution-history.json");
+const FALLBACK_EXECUTION_LOG_PATH = path.resolve(process.cwd(), "../data/osint/execution-history.json");
 
 export class UniversalOsintExecutionService {
   private readonly defaultBus = createDefaultOsintBus();
@@ -570,7 +577,7 @@ export class UniversalOsintExecutionService {
         durationMs: 0,
         findingsCount: 0,
         evidence: [],
-        warnings: [`Tool '${toolId}' is not found in the universal 532-tool registry.`],
+        warnings: [`Tool '${toolId}' is not found in the universal 544-tool catalog.`],
         error: `Tool not found: ${toolId}`,
         provenanceHash: hashValue({ toolId, error: "not_found", timestamp: started }),
         executedAt: new Date().toISOString(),
@@ -646,6 +653,10 @@ export class UniversalOsintExecutionService {
     let result: ToolExecutionResult;
 
     switch (def.executionMethod) {
+      case "http_connector": {
+        result = await this.executeBackendCollector(def, validTarget, input, context, runId, started);
+        break;
+      }
       case "in_process_adapter": {
         result = await this.executeAdapter(def, validTarget, input, context, runId, started);
         break;
@@ -950,69 +961,94 @@ export class UniversalOsintExecutionService {
     };
   }
 
-  private async tryWorkerBackendExecution(
+  private async executeBackendCollector(
     def: UniversalToolDefinition,
     target: string,
     input: ToolExecutionInput,
     context: AdapterContext,
     runId: string,
     started: number,
-  ): Promise<ToolExecutionResult | null> {
-    const apiKey = getOsintApiKey();
-    if (!apiKey) return null;
-
+  ): Promise<ToolExecutionResult> {
+    const binding = BACKEND_COLLECTOR_BINDINGS[def.toolId];
+    const base = {
+      toolId: def.toolId,
+      runId,
+      missionId: context.missionId || runId,
+      executionMethod: "http_connector" as const,
+      workerType: def.workerType,
+      durationMs: Date.now() - started,
+      findingsCount: 0,
+      evidence: [],
+      executedAt: new Date().toISOString(),
+    };
     try {
-      const response = await callOsintBackend<Record<string, unknown>>("/scan", {
+      const request = buildBackendCollectorRequest(def.toolId, target);
+      if (!request || context.identityAuthorization !== true && request.identityConfirmed) {
+        return {
+          ...base,
+          status: "blocked_by_policy",
+          standardStatus: "BLOCKED_BY_POLICY",
+          warnings: ["Identity enumeration requires an independent server-side authorization grant."],
+          error: "confirmation_required",
+          provenanceHash: hashValue({ runId, error: "identity_authorization_required" }),
+        };
+      }
+      const payload = { ...request, identityConfirmed: context.identityAuthorization === true, missionId: context.missionId || runId };
+      const response = await callOsintBackend<Record<string, any>>("/scan", {
         method: "POST",
-        body: {
-          target,
-          missionId: context.missionId || runId,
-          allowActive: context.activeAuthorization === true,
-          ...input.options,
-        },
+        body: payload,
         timeoutMs: Math.min(def.timeoutMs, 45_000),
       });
-
-      if (!response) return null;
-      const results = (response.results as Record<string, unknown>) || response;
-      const findings = Array.isArray(results[def.toolId])
-        ? (results[def.toolId] as unknown[])
-        : results[def.name]
-          ? [results[def.name]]
-          : [];
-
-      const findingsCount = findings.length;
-      const evidenceList: AdapterEvidence[] = [];
-      if (findingsCount > 0) {
-        evidenceList.push(
-          buildAdapterEvidence({
-            sourceId: `worker:${def.toolId}`,
-            sourceName: def.name,
-            sourceUrl: def.upstream,
-            summary: `Executed ${def.name} via DISHA OSINT worker plane against target '${target}'. Found ${findingsCount} result(s).`,
-            fields: { target, results: findings },
-          }),
-        );
-      }
-
+      const result = response.results?.[binding.collector];
+      const denied = response.deniedByPolicy?.some((item: any) => item.name === binding.collector);
+      const error = typeof result?.error === "string" ? result.error : undefined;
+      const failure = denied || !result || ["error", "not_installed", "denied_by_policy"].includes(result?.status);
+      const findingsCount = failure ? 0 : this.countCollectorFindings(result);
       return {
-        toolId: def.toolId,
-        runId,
-        status: "completed",
-        standardStatus: findingsCount > 0 ? "COMPLETED_WITH_FINDINGS" : "COMPLETED_NO_FINDINGS",
-        executionMethod: "cli_subprocess",
-        workerType: def.workerType,
+        ...base,
+        status: denied ? "blocked_by_policy" : failure ? "failed" : "completed",
+        standardStatus: denied ? "BLOCKED_BY_POLICY" : result?.status === "not_installed" ? "NOT_INSTALLED" : failure ? "FAILED" : findingsCount ? "COMPLETED_WITH_FINDINGS" : "COMPLETED_NO_FINDINGS",
         durationMs: Date.now() - started,
-        data: results,
+        data: result ?? { deniedByPolicy: response.deniedByPolicy ?? [] },
+        ledgerEventIds: Array.isArray(response.evidenceEvents)
+          ? response.evidenceEvents.map((event: any) => event.id).filter((id: unknown): id is string => typeof id === "string")
+          : [],
         findingsCount,
-        evidence: evidenceList,
-        warnings: [],
-        provenanceHash: hashValue({ toolId: def.toolId, runId, source: "worker_backend" }),
-        executedAt: new Date().toISOString(),
+        evidence: failure ? [] : [buildAdapterEvidence({
+          sourceId: `backend:${def.toolId}`,
+          sourceName: def.name,
+          sourceUrl: def.upstream,
+          summary: `${binding.collector} completed through the authenticated DISHA OSINT backend; ${findingsCount} result group(s) returned.`,
+          fields: { result },
+        })],
+        warnings: error ? [error] : denied ? [response.deniedByPolicy.find((item: any) => item.name === binding.collector)?.reason ?? "Policy denied execution."] : [],
+        error: denied ? "policy_denied" : result?.status === "not_installed" ? "EXECUTABLE_NOT_FOUND" : failure ? (error ?? "collector_execution_failed") : undefined,
+        provenanceHash: hashValue({ runId, toolId: def.toolId, collector: binding.collector, result, denied }),
       };
-    } catch {
-      return null;
+    } catch (error) {
+      const notConfigured = error instanceof OsintBackendError && error.statusCode === 503 && error.code === "BACKEND_HTTP_ERROR";
+      return {
+        ...base,
+        status: notConfigured ? "unconfigured" : "failed",
+        standardStatus: notConfigured ? "NOT_INSTALLED" : "FAILED",
+        durationMs: Date.now() - started,
+        warnings: [notConfigured ? "Collector prerequisites are not configured." : error instanceof Error ? error.message : String(error)],
+        error: notConfigured ? "COLLECTOR_NOT_CONFIGURED" : error instanceof OsintBackendError ? error.code : "backend_execution_failed",
+        provenanceHash: hashValue({ runId, error: String(error) }),
+      };
     }
+  }
+
+  private countCollectorFindings(result: unknown): number {
+    if (Array.isArray(result)) return result.length;
+    if (!result || typeof result !== "object") return result == null ? 0 : 1;
+    const record = result as Record<string, unknown>;
+    if (typeof record.found === "number") return record.found;
+    if (typeof record.count === "number") return record.count;
+    if (typeof record.record_count === "number") return record.record_count;
+    if (record.status === "ok" && typeof record.output === "string") return record.output === "(no output)" || record.output === "[]" ? 0 : 1;
+    const collection = Object.entries(record).find(([key, value]) => Array.isArray(value) && !["sources", "warnings"].includes(key));
+    return collection ? (collection[1] as unknown[]).length : Object.keys(record).length > 0 ? 1 : 0;
   }
 
   private async executeSubprocess(
@@ -1031,12 +1067,8 @@ export class UniversalOsintExecutionService {
     const isWebProduction =
       process.env.NODE_ENV === "production" && process.env.DISHA_ALLOW_IN_PROCESS_CLI !== "true";
 
-    // 1. In web production, delegate specialist CLI tools to worker container plane
+    // 1. Never execute upstream binaries inside the production web process.
     if (isWebProduction) {
-      const workerResult = await this.tryWorkerBackendExecution(def, target, input, context, runId, started);
-      if (workerResult) {
-        return workerResult;
-      }
       return {
         toolId: def.toolId,
         runId,
@@ -1048,9 +1080,9 @@ export class UniversalOsintExecutionService {
         findingsCount: 0,
         evidence: [],
         warnings: [
-          `Specialist CLI tool '${def.name}' (${def.toolId}) requires execution in a dedicated OSINT worker container. In-process execution inside Next.js is disabled for container stability.`,
+          `Upstream '${def.name}' (${def.toolId}) has no configured execution adapter or installed specialist worker in this deployment.`,
         ],
-        error: "SPECIALIST_WORKER_EXECUTION_REQUIRED",
+        error: isSpecialistTool ? "SPECIALIST_WORKER_NOT_CONFIGURED" : "EXECUTABLE_NOT_FOUND",
         provenanceHash: hashValue({ toolId: def.toolId, target, error: "worker_plane_required" }),
         executedAt: new Date().toISOString(),
       };
@@ -1058,11 +1090,6 @@ export class UniversalOsintExecutionService {
 
     // 2. Honest upfront binary existence check without throwing exceptions
     if (!findExecutableOnPath(binary)) {
-      const workerResult = await this.tryWorkerBackendExecution(def, target, input, context, runId, started);
-      if (workerResult) {
-        return workerResult;
-      }
-
       return {
         toolId: def.toolId,
         runId,
