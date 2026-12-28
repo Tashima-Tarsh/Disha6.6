@@ -118,6 +118,24 @@ describe("DISHA database migration contract", () => {
     expect(runner).toContain('"password_credentials"');
   });
 
+  it("registers auth lockout columns required by password login", () => {
+    const migration = fs.readFileSync(path.join(webRoot, "database/202610270001_auth_hardening.sql"), "utf8");
+    const rollback = fs.readFileSync(path.join(webRoot, "database/rollbacks/202610270001_auth_hardening.down.sql"), "utf8");
+    const runner = fs.readFileSync(path.join(webRoot, "scripts/apply-schema.mjs"), "utf8");
+    const auth = fs.readFileSync(path.join(webRoot, "lib/server/auth.ts"), "utf8");
+
+    expect(migration).toContain("password_algorithm");
+    expect(migration).toContain("failed_attempts");
+    expect(migration).toContain("locked_until");
+    expect(migration).toContain("password_changed_at");
+    expect(auth).toContain("locked_until");
+    expect(runner).toContain('"202610270001"');
+    expect(runner).toContain('"auth_hardening"');
+    for (const table of ["sessions", "passkey_credentials", "totp_secrets", "backup_codes", "auth_devices"]) {
+      expect(rollback).toContain(`drop table if exists ${table}`);
+    }
+  });
+
   it("adds cyber defense, attack surface assets, KEV tracking, and worker queue jobs", () => {
     const migration = fs.readFileSync(path.join(webRoot, "database/202610030004_cyber_defense_attack_surface.sql"), "utf8");
     const rollback = fs.readFileSync(path.join(webRoot, "database/rollbacks/202610030004_cyber_defense_attack_surface.down.sql"), "utf8");

@@ -107,6 +107,12 @@ const migrations = [
     upPath: path.join(databaseRoot, "202610250001_durable_authorization_grants.sql"),
     downPath: path.join(databaseRoot, "rollbacks/202610250001_durable_authorization_grants.down.sql"),
   },
+  {
+    version: "202610270001",
+    name: "auth_hardening",
+    upPath: path.join(databaseRoot, "202610270001_auth_hardening.sql"),
+    downPath: path.join(databaseRoot, "rollbacks/202610270001_auth_hardening.down.sql"),
+  },
 ];
 
 const requiredTables = [

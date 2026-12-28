@@ -7,6 +7,7 @@ const optionalUrl = z.preprocess(emptyStringToUndefined, z.string().url().option
 const envSchema = z.object({
   DISHA_AUTH_MODE: z.enum(["dev-jwt", "password", "oidc", "hybrid"]).default("dev-jwt"),
   DISHA_JWT_SECRET: z.string().min(32).optional(),
+  DISHA_AUTH_PEPPER: z.string().min(32).optional(),
   DISHA_DEV_PASSWORD: z.string().min(12).optional(),
   DISHA_DEV_ADMIN_EMAILS: z.preprocess(emptyStringToUndefined, z.string().optional()),
   DISHA_ALLOW_DEV_AUTH: z.enum(["true", "false"]).default("false"),
@@ -87,6 +88,7 @@ export function getEnv(): RuntimeEnv {
     cachedEnv = {
       DISHA_AUTH_MODE: "password",
       DISHA_JWT_SECRET: undefined,
+      DISHA_AUTH_PEPPER: undefined,
       DISHA_DEV_PASSWORD: undefined,
       DISHA_DEV_ADMIN_EMAILS: undefined,
       DISHA_ALLOW_DEV_AUTH: "false",
@@ -175,6 +177,9 @@ export function getEnv(): RuntimeEnv {
   }
   if (env.NODE_ENV === "production" && env.DISHA_AUTH_MODE === "dev-jwt") {
     throw new Error("DISHA_AUTH_MODE=dev-jwt is not allowed in production");
+  }
+  if (!env.DISHA_AUTH_PEPPER && env.NODE_ENV === "production" && ["password", "hybrid"].includes(env.DISHA_AUTH_MODE)) {
+    throw new Error("DISHA_AUTH_PEPPER is required in production for password and refresh-token hashing");
   }
   if (env.NODE_ENV !== "production" && env.NODE_ENV !== "test" && env.DISHA_AUTH_MODE === "dev-jwt" && !env.DISHA_DEV_PASSWORD) {
     throw new Error("DISHA_DEV_PASSWORD is required for local dev-jwt password login");

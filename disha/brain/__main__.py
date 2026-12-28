@@ -7,7 +7,7 @@ from .config import settings
 
 def main() -> None:
     uvicorn.run(
-        "disha.brain:app",
+        "disha.brain.app:app",
         host=settings.api_host,
         port=settings.api_port,
         reload=False,
