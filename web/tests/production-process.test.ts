@@ -18,6 +18,28 @@ describe("production process hardening", () => {
     expect(source).toContain('DATABASE_URL is required in production');
   });
 
+  it("requires a persistent password pepper in production configuration", () => {
+    const env = fs.readFileSync(path.join(root, "lib/server/env.ts"), "utf8");
+    const compose = fs.readFileSync(path.resolve(root, "../docker-compose.prod.yml"), "utf8");
+    const example = fs.readFileSync(path.resolve(root, "../.env.example"), "utf8");
+    const ci = fs.readFileSync(path.resolve(root, "../.github/workflows/ci.yml"), "utf8");
+
+    expect(env).toContain('DISHA_AUTH_PEPPER: z.string().min(32).optional()');
+    expect(env).toContain("DISHA_AUTH_PEPPER is required in production");
+    expect(compose).toContain("DISHA_AUTH_PEPPER: ${DISHA_AUTH_PEPPER:?set-in-production-environment}");
+    expect(example).toContain("DISHA_AUTH_PEPPER=");
+    expect(ci).toContain("DISHA_AUTH_PEPPER: test-pepper-at-least-32-characters-long");
+  });
+
+  it("provisions credentials with the same pepper-aware hash used by login", () => {
+    const script = fs.readFileSync(path.join(root, "scripts/set-user-password.mjs"), "utf8");
+    expect(script).toContain('from "../lib/server/password"');
+    expect(script).toContain("hashPassword(process.env.DISHA_USER_PASSWORD");
+    expect(script).toContain("password_algorithm = excluded.password_algorithm");
+    expect(script).toContain("locked_until = null");
+    expect(script).not.toContain("crypto.scryptSync(password");
+  });
+
   it("copies public and static assets into the standalone runtime", () => {
     const source = fs.readFileSync(path.join(root, "scripts/build-production.mjs"), "utf8");
     expect(source).toContain('path.resolve("public")');

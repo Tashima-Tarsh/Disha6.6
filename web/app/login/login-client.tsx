@@ -34,6 +34,7 @@ export function LoginClient({
   const [showPassword, setShowPassword] = useState(false);
   const [entropy, setEntropy] = useState(0);
   const [entropyFeedback, setEntropyFeedback] = useState<string[]>([]);
+  const [clock, setClock] = useState("--:--:--");
   const [error, setError] = useState<string | null>(
     authError === "session-expired"
       ? "Session has expired. Re-authenticate to resume intelligence operations."
@@ -49,8 +50,11 @@ export function LoginClient({
 
   // Derive initial state from URL / authError
   useEffect(() => {
-    if (!isOnline) setState("offline");
-  }, [isOnline]);
+    const updateClock = () => setClock(`${new Date().toISOString().slice(11, 19)} Z`);
+    const timer = window.setInterval(updateClock, 1000);
+    updateClock();
+    return () => window.clearInterval(timer);
+  }, []);
 
   const entropyTimer = useRef<number | null>(null);
 
@@ -173,7 +177,7 @@ export function LoginClient({
         </div>
         <div className="flex items-center gap-4 text-[9px] text-[#6E6862] uppercase tracking-[0.16em]">
           <span>SECURE CHANNEL</span>
-          <span id="live-clock">--:--:--</span>
+          <span id="live-clock">{clock}</span>
         </div>
       </header>
 
@@ -314,23 +318,6 @@ export function LoginClient({
         <span>capability: governed entry</span>
       </footer>
 
-      <script
-        id="live-clock-script"
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function(){
-              var el = document.getElementById('live-clock');
-              if(!el) return;
-              function tick(){
-                var now = new Date();
-                el.textContent = now.toISOString().substr(11,8) + ' Z';
-              }
-              tick();
-              setInterval(tick, 1000);
-            })();
-          `,
-        }}
-      />
     </div>
   );
 }

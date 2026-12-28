@@ -22,6 +22,20 @@ def test_brain_package_import_is_lazy() -> None:
     assert "fastapi" not in sys.modules
 
 
+def test_brain_cli_targets_the_fastapi_application(monkeypatch: pytest.MonkeyPatch) -> None:
+    from disha.brain import __main__
+
+    calls = []
+    monkeypatch.setattr(__main__.uvicorn, "run", lambda *args, **kwargs: calls.append((args, kwargs)))
+    __main__.main()
+
+    assert len(calls) == 1
+    args, kwargs = calls[0]
+    assert args == ("disha.brain.app:app",)
+    assert kwargs["host"] == "127.0.0.1"
+    assert kwargs["reload"] is False
+
+
 def test_evidence_classification_official_record() -> None:
     bundle = build_evidence_bundle(
         ["Government notification hosted on gov.in"],

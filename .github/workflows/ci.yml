@@ -77,6 +77,7 @@ jobs:
           NODE_ENV: production
           DISHA_AUTH_MODE: password
           DISHA_JWT_SECRET: test-secret-at-least-32-characters-long
+          DISHA_AUTH_PEPPER: test-pepper-at-least-32-characters-long
           DISHA_DEV_PASSWORD: test-dev-password-12-plus
           DISHA_WORKER_TOKEN: test-worker-token-at-least-24
           DISHA_ALLOW_STATELESS_AUTH: "true"

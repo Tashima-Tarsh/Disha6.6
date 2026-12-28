@@ -117,15 +117,14 @@ services:
     image: ${DISHA_IMAGE_REGISTRY:-ghcr.io/tashima-tarsh}/disha-web:${DISHA_IMAGE_TAG:-latest}
     environment:
       NODE_ENV: production
-security/mcp-defensive-boundary
       DISHA_DETECTION_INVENTORY_TOKEN: ${DISHA_DETECTION_INVENTORY_TOKEN:-}
       DISHA_PUBLIC_RESEARCH_ONLY: ${DISHA_PUBLIC_RESEARCH_ONLY:-false}
       DISHA_DOCUMENT_OCR_ENABLED: ${DISHA_DOCUMENT_OCR_ENABLED:-false}
- main
       DISHA_OSINT_BACKEND_URL: http://osint-backend:8000
       NEXT_PUBLIC_OSINT_BACKEND: http://osint-backend:8000
       DISHA_AUTH_MODE: ${DISHA_AUTH_MODE:-hybrid}
       DISHA_JWT_SECRET: ${DISHA_JWT_SECRET:?set-in-production-environment}
+      DISHA_AUTH_PEPPER: ${DISHA_AUTH_PEPPER:?set-in-production-environment}
       DISHA_OIDC_REDIRECT_URI: ${DISHA_OIDC_REDIRECT_URI:-}
       DISHA_MERI_PEHCHAN_AUTH_URL: ${DISHA_MERI_PEHCHAN_AUTH_URL:-https://digilocker.meripehchaan.gov.in/public/oauth2/1/authorize}
       DISHA_MERI_PEHCHAN_TOKEN_URL: ${DISHA_MERI_PEHCHAN_TOKEN_URL:-https://digilocker.meripehchaan.gov.in/public/oauth2/2/token}
