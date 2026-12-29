@@ -71,7 +71,7 @@ web/public/vendor/maplibre/
 /integrations/pentagi/upstream/
 /infra/pentagi/.env
 /infra/pentagi/credentials.local.xml
-/reports/pentagi-*.log
+/docs/reports/pentagi-*.log
 
 # Isolated DISHA desktop release artifacts
 web/.next-desktop/

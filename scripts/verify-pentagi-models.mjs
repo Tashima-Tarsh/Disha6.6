@@ -55,6 +55,6 @@ try {
   results.error = error.message;
 }
 results.pass = !results.error && Object.values(results.checks).every((check) => check.pass);
-await writeFile(new URL("../reports/pentagi-model-verification.json", import.meta.url), `${JSON.stringify(results, null, 2)}\n`);
+await writeFile(new URL("../docs/reports/pentagi-model-verification.json", import.meta.url), `${JSON.stringify(results, null, 2)}\n`);
 console.log(JSON.stringify(results, null, 2));
 if (!results.pass) process.exitCode = 1;

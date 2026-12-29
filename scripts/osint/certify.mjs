@@ -27,7 +27,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "../..");
 const REGISTRY_PATH = path.join(ROOT_DIR, "data/osint/upstream-registry.json");
 const WEB_REGISTRY_PATH = path.join(ROOT_DIR, "web/data/osint/upstream-registry.json");
-const REPORT_PATH = path.join(ROOT_DIR, "reports/osint-certification-report.json");
+const REPORT_PATH = path.join(ROOT_DIR, "docs/reports/osint-certification-report.json");
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");

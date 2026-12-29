@@ -1,6 +1,6 @@
 # Public research upstream implementation — 2026-12-16
 
-The entry-by-entry review ledger is [upstream-review-20261216.json](../../reports/upstream-review-20261216.json). It accounts for all 532 unique historical catalogue IDs without changing their execution status.
+The entry-by-entry review ledger is [upstream-review-20261216.json](../../docs/reports/upstream-review-20261216.json). It accounts for all 532 unique historical catalogue IDs without changing their execution status.
 
 This batch introduces an isolated Tesseract worker for user-provided PNG and JPEG files. It does not accept URLs or discover targets. Output is OCR text and SHA-256 provenance, not a verified finding. It does not automatically publish evidence or integrate with the web mission runner.
 

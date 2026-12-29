@@ -18,6 +18,6 @@ Production needs separately provisioned OIDC, secrets, network protection, backu
 
 ## Changes and escalation
 
-Follow [CONTRIBUTING.md](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/CONTRIBUTING.md) and the canonical [architecture rules](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/ARCHITECTURE.md). A runtime feature needs a typed contract, policy path, evidence behavior, tests and documentation. Report vulnerabilities privately through the [repository security policy](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/SECURITY.md); do not post exploit details in a public issue.
+Follow [CONTRIBUTING.md](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/CONTRIBUTING.md) and the canonical [architecture rules](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/ARCHITECTURE.md). A runtime feature needs a typed contract, policy path, evidence behavior, tests and documentation. Report vulnerabilities privately through the [repository security policy](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/SECURITY.md); do not post exploit details in a public issue.
 
 The repository is public but its root package is `UNLICENSED`; see [LICENSE](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/LICENSE) for the actual reuse position.

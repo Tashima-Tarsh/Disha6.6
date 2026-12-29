@@ -68,7 +68,7 @@ The real `/workbench` mission/evidence APIs remain canonical. MITRE MCP and Suri
 
 ### Research/source layer
 
-`disha/ai/`, `disha/services/cyber/`, `disha/brain/` and `skills/` contain simulations, demos, training material and experimental adapters. `ARCHITECTURE.md` designates much of this as research/source material. Do not delete these based on filename or a simple import count. Retire them only after checking Docker profiles, extension adapters, training workflows and their intended research use.
+`disha/ai/`, `disha/services/cyber/`, `disha/brain/` and `skills/` contain simulations, demos, training material and experimental adapters. `docs/ARCHITECTURE.md` designates much of this as research/source material. Do not delete these based on filename or a simple import count. Retire them only after checking Docker profiles, extension adapters, training workflows and their intended research use.
 
 ### Government reverse-engineered adapters
 
@@ -80,7 +80,7 @@ The real `/workbench` mission/evidence APIs remain canonical. MITRE MCP and Suri
 
 ### Generated reports and model artifacts
 
-`reports/` contains historical claims and generated inventories, including 532-specific reports. `disha/ai/strategy/` includes `.npy` and `.pkl` artifacts. Preserve them as historical/research material unless an explicit regeneration and retention policy is approved. They are not current operational evidence.
+`docs/reports/` contains historical claims and generated inventories, including 532-specific reports. `disha/ai/strategy/` includes `.npy` and `.pkl` artifacts. Preserve them as historical/research material unless an explicit regeneration and retention policy is approved. They are not current operational evidence.
 
 ### Vulnerability assessment error semantics
 
@@ -102,7 +102,7 @@ backend/tests/            Backend contract and transport tests
 disha/brain/              Optional research runtime
 disha/ai/ and skills/     Research/source material, not production by presence
 web/data/                 Curated registry/dataset source, not runtime state
-reports/                  Historical/generated reports, not operational proof
+docs/reports/                  Historical/generated reports, not operational proof
 ```
 
 New upstream integrations should add a named adapter, typed inputs, readiness checks, bounded execution, real failure semantics, evidence linkage and tests. Do not add another generic executor or infer package names from repository names.

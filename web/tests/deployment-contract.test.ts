@@ -22,7 +22,7 @@ describe("production deployment boundaries", () => {
   });
   it("does not send bundled agents and documentation trees to unrelated root-context images", () => {
     const ignore = read(".dockerignore");
-    for (const entry of ["/.agents/", "/gateway/", "/docs/", "/reports/"]) {
+    for (const entry of ["/.agents/", "/gateway/", "/docs/", "/docs/reports/"]) {
       expect(ignore).toContain(entry);
     }
     for (const removedDir of ["legacy", "disha/legacy-root-src", "disha/apps", "disha/mobile", "bharatdata", "frontend", ".claude", ".codex", "k8s", "examples", "packaging"]) {

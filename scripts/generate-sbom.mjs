@@ -58,7 +58,7 @@ const sbom = {
   components: dependencies,
 };
 
-fs.writeFileSync("reports/SBOM.json", JSON.stringify(sbom, null, 2), "utf8");
+fs.writeFileSync("docs/reports/SBOM.json", JSON.stringify(sbom, null, 2), "utf8");
 
 let md = `# DISHA 6.6 — Software Bill of Materials (SBOM)
 
@@ -90,9 +90,9 @@ for (const dep of dependencies.slice(0, 80)) {
 }
 
 if (dependencies.length > 80) {
-  md += `\n*(Remaining ${dependencies.length - 80} secondary components detailed in machine-readable \`reports/SBOM.json\`)*\n`;
+  md += `\n*(Remaining ${dependencies.length - 80} secondary components detailed in machine-readable \`docs/reports/SBOM.json\`)*\n`;
 }
 
-fs.writeFileSync("reports/SOFTWARE_BILL_OF_MATERIALS.md", md, "utf8");
-console.log(`Generated reports/SBOM.json and reports/SOFTWARE_BILL_OF_MATERIALS.md with ${dependencies.length} components.`);
+fs.writeFileSync("docs/reports/SOFTWARE_BILL_OF_MATERIALS.md", md, "utf8");
+console.log(`Generated docs/reports/SBOM.json and docs/reports/SOFTWARE_BILL_OF_MATERIALS.md with ${dependencies.length} components.`);
 

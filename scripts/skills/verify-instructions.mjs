@@ -14,7 +14,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "../..");
 const INDEX_PATH = path.join(ROOT_DIR, "web/data/skills/skills-index.json");
-const REPORT_PATH = path.join(ROOT_DIR, "reports/skill-instruction-report.json");
+const REPORT_PATH = path.join(ROOT_DIR, "docs/reports/skill-instruction-report.json");
 
 async function main() {
   const skills = JSON.parse(await fs.readFile(INDEX_PATH, "utf8"));
