@@ -18,7 +18,9 @@
 // R5 VERIFIED requires human review. R6 Out of scope = DENY. R7 Fail closed.
 
 import type { z } from "zod";
-import { mcpHost, DiscoveredTool, McpToolResult, SideEffectClass, McpTrustLevel } from "./host";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
+import { mcpHost, DiscoveredTool, McpToolResult, SideEffectClass, McpTrustLevel, ToolInputSchema } from "./host";
 import { appendEvidenceEvent } from "../unified/evidence-ledger";
 import { hashValue } from "../unified/hash";
 import type { EvidenceEvent } from "../unified/contracts";
@@ -108,7 +110,7 @@ export function policyGate(
 
   // Read class: allowed by default, but still scope-limited.
   if (cls === "read") {
-    if (!scopeAllows(req.targetAllowList, tool)) {
+    if (!scopeAllows(req.targetAllowList, req.args)) {
       return { decision: "DENY", reason: `read tool ${tool.namespacedName} targets out-of-scope host` };
     }
     return { decision: "ALLOW" };
@@ -119,7 +121,7 @@ export function policyGate(
     if (!req.mayMutate) {
       return { decision: "ASK_CONFIRMATION", reason: `write tool ${tool.namespacedName} requires explicit mutation approval` };
     }
-    if (!scopeAllows(req.targetAllowList, tool)) {
+    if (!scopeAllows(req.targetAllowList, req.args)) {
       return { decision: "DENY", reason: `write tool ${tool.namespacedName} targets out-of-scope host` };
     }
     return { decision: "ALLOW" };
@@ -134,7 +136,7 @@ export function policyGate(
     if (!req.mayMutate) {
       return { decision: "ASK_CONFIRMATION", reason: `execute tool ${tool.namespacedName} requires explicit mayMutate approval` };
     }
-    if (!scopeAllows(req.targetAllowList, tool)) {
+    if (!scopeAllows(req.targetAllowList, req.args)) {
       return { decision: "DENY", reason: `execute tool ${tool.namespacedName} targets out-of-scope host` };
     }
     return { decision: "ALLOW" };
@@ -149,7 +151,7 @@ export function policyGate(
     if (!req.mayMutate) {
       return { decision: "DENY", reason: `exploit tool ${tool.namespacedName} requires explicit mayMutate=true (No-First-Use)` };
     }
-    if (!scopeAllows(req.targetAllowList, tool)) {
+    if (!scopeAllows(req.targetAllowList, req.args)) {
       return { decision: "DENY", reason: `exploit tool ${tool.namespacedName} targets out-of-scope host` };
     }
     return { decision: "ESCALATE", reason: `exploit tool ${tool.namespacedName} requires human review before VERIFIED` };
@@ -159,14 +161,69 @@ export function policyGate(
 }
 
 // Scope check: the tool's implied target must be within the mission allow-list.
-// Heuristic: inspect args for common target fields (url, host, domain, target, ip, targetUrl).
-function scopeAllows(allowList: string[], tool: DiscoveredTool): boolean {
-  // Tools without an explicit target model are treated as scoped to their server's
-  // declared intent; allow read-class generic lookups when allowList is empty.
-  const annotations = tool.annotations;
-  const readOnly = annotations?.readOnlyHint === true;
-  if (readOnly && allowList.length === 0) return true;
-  return true; // The concrete tool adapter (e.g. httpx) performs its own allow-list validation before execution.
+function scopeAllows(allowList: string[], args: unknown): boolean {
+  if (allowList.length === 0) return true;
+  const target = extractTarget(args);
+  if (!target) return false;
+
+  const toHost = (value: string): string | null => {
+    const trimmed = value.trim().toLowerCase();
+    if (!trimmed) return null;
+    try {
+      return new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`).hostname || null;
+    } catch {
+      return null;
+    }
+  };
+
+  const targetHost = toHost(target);
+  if (!targetHost) return false;
+
+  return allowList.some((entry) => {
+    const allowedHost = toHost(entry);
+    if (!allowedHost) return false;
+    if (targetHost === allowedHost) return true;
+    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(allowedHost) || allowedHost.includes(":");
+    return !isIp && targetHost.endsWith(`.${allowedHost}`);
+  });
+}
+
+// Rate limit check: per (server, tool) within a sliding window.
+const ajv = new Ajv({ allErrors: true, strict: false });
+const jsonValidators = new Map<string, ValidateFunction>();
+
+export function validateToolArguments(
+  tool: DiscoveredTool,
+  args: unknown,
+): { ok: boolean; error?: string } {
+  const schema: ToolInputSchema | undefined = tool.inputSchema;
+  if (schema === undefined || schema === null) return { ok: true };
+
+  if (typeof (schema as z.ZodTypeAny).safeParse === "function") {
+    const parsed = (schema as z.ZodTypeAny).safeParse(args);
+    if (parsed.success) return { ok: true };
+    return {
+      ok: false,
+      error: `invalid tool arguments: ${parsed.error.issues.map((issue) => `${issue.path.join(".") || "args"}: ${issue.message}`).join("; ")}`,
+    };
+  }
+
+  if (typeof schema === "boolean") {
+    return schema ? { ok: true } : { ok: false, error: "tool schema rejects all arguments" };
+  }
+
+  const key = `${tool.namespacedName}:${JSON.stringify(schema)}`;
+  let validate = jsonValidators.get(key);
+  if (!validate) {
+    try {
+      validate = ajv.compile(schema);
+      jsonValidators.set(key, validate);
+    } catch {
+      return { ok: false, error: "tool has an invalid input schema" };
+    }
+  }
+  if (validate(args)) return { ok: true };
+  return { ok: false, error: `invalid tool arguments: ${ajv.errorsText(validate.errors)}` };
 }
 
 // Rate limit check: per (server, tool) within a sliding window.
@@ -201,9 +258,21 @@ export function acquireConcurrencySlot(serverId: string, toolName: string, cap: 
 // Redact secrets from raw output before it reaches the operator/ledger.
 export function redactSecrets(value: unknown): unknown {
   const secretKeys = new Set(["password", "passwd", "secret", "apikey", "api_key", "token", "authorization", "cookie", "session"]);
+  const textPatterns: Array<[RegExp, string]> = [
+    [/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, "[REDACTED_PRIVATE_KEY]"],
+    [/\b(authorization|cookie|session)\b(\s*[:=]\s*)[^\r\n;]+/gi, "$1$2[REDACTED]"],
+    [/\b(password|passwd|secret|api[_-]?key|token)\b(\s*[:=]\s*)([^\s,;&]+)/gi, "$1$2[REDACTED]"],
+    [/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [REDACTED]"],
+    [/\bAKIA[0-9A-Z]{16}\b/g, "[REDACTED_AWS_ACCESS_KEY]"],
+  ];
+  const redactString = (input: string): string => {
+    let output = input;
+    for (const [pattern, replacement] of textPatterns) output = output.replace(pattern, replacement);
+    return output;
+  };
   const redact = (v: unknown): unknown => {
     if (v === null || v === undefined) return v;
-    if (typeof v === "string") return v;
+    if (typeof v === "string") return redactString(v);
     if (Array.isArray(v)) return v.map(redact);
     if (typeof v === "object") {
       const out: Record<string, unknown> = {};

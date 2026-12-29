@@ -1,4 +1,6 @@
 import fs from "node:fs/promises";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { getDbPool } from "../server/db";
 import { generatedOsintManifests, type GeneratedOsintToolManifest } from "./generated/osint-tool-manifests.generated";
@@ -189,6 +191,9 @@ export type OsintToolRecord = {
     outputSnippet?: string;
     error?: string;
     message?: string;
+    certificationScope?: string;
+    certificationBinary?: string;
+    certificationBinarySha256?: string;
   } | null;
   executionClass: string;
 };
@@ -246,7 +251,38 @@ function isReferenceOnlyTool(tool: OsintToolRecord): boolean {
 }
 
 function hasRunnableSmokePass(tool: OsintToolRecord): boolean {
-  return Boolean(tool.lastSmokeTested && tool.smokeResult?.success === true && !isReferenceOnlyTool(tool));
+  if (!tool.lastSmokeTested || tool.smokeResult?.success !== true || isReferenceOnlyTool(tool)) return false;
+  if (tool.smokeResult.certificationScope !== "local-environment") return true;
+
+  const binary = tool.smokeResult.certificationBinary;
+  const expectedDigest = tool.smokeResult.certificationBinarySha256;
+  if (!binary || !expectedDigest) return false;
+
+  const resolved = resolveExecutable(binary);
+  if (!resolved) return false;
+
+  try {
+    const stat = statSync(resolved);
+    const cacheKey = `${resolved}:${stat.mtimeMs}:${stat.size}`;
+    const cached = binaryDigestCache.get(cacheKey);
+    const digest = cached ?? createHash("sha256").update(readFileSync(resolved)).digest("hex");
+    if (!cached) binaryDigestCache.set(cacheKey, digest);
+    return digest === expectedDigest;
+  } catch {
+    return false;
+  }
+}
+
+const binaryDigestCache = new Map<string, string>();
+
+function resolveExecutable(binary: string): string | null {
+  if (binary.includes(path.sep)) return existsSync(binary) ? binary : null;
+  for (const directory of (process.env.PATH ?? "").split(path.delimiter)) {
+    if (!directory) continue;
+    const candidate = path.join(directory, binary);
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
 }
 
 function runtimeEvidenceState(tool: OsintToolRecord): RuntimeEvidenceState {

@@ -57,6 +57,10 @@ const CONTROL_PLANE_ACTOR = "system:mcp-host";
 const records = new Map<string, ToolProvenanceRecord>();
 
 const HIGH_RISK: ReadonlySet<ToolFindingSeverity> = new Set(["high", "critical"]);
+const MAX_MANIFEST_DEPTH = 40;
+const MAX_MANIFEST_KEYS = 2000;
+const MAX_DESCRIPTION_CHARS = 20000;
+const MAX_STRING_CHARS = 20000;
 
 function hasCritical(findings: ToolManifestFinding[]): boolean {
   return findings.some((finding) => finding.severity === "critical");
@@ -66,25 +70,41 @@ function isHighRisk(findings: ToolManifestFinding[]): boolean {
   return findings.some((finding) => HIGH_RISK.has(finding.severity));
 }
 
-function stableValue(value: unknown, seen: Set<object>): unknown {
+function stableValue(value: unknown, seen: Set<object>, depth = 0): unknown {
+  if (depth > MAX_MANIFEST_DEPTH) return "[MaxDepth]";
   if (value === null) return null;
   const kind = typeof value;
-  if (kind === "string" || kind === "boolean") return value;
+  if (kind === "string") {
+    const text = value as string;
+    if (text.length <= MAX_STRING_CHARS) return text;
+    return {
+      length: text.length,
+      sha256: crypto.createHash("sha256").update(text).digest("hex"),
+      preview: text.slice(0, 500),
+    };
+  }
+  if (kind === "boolean") return value;
   if (kind === "number") return Number.isFinite(value) ? value : String(value);
   if (typeof value === "bigint") return value.toString();
   if (kind === "undefined") return null;
   if (kind === "function") return `[Function:${(value as { name?: string }).name || "anonymous"}]`;
   if (typeof value === "symbol") return value.toString();
   if (value instanceof Date) return value.toISOString();
-  if (Array.isArray(value)) return value.map((entry) => stableValue(entry, seen));
+  if (Array.isArray(value)) {
+    const items = value.slice(0, MAX_MANIFEST_KEYS).map((entry) => stableValue(entry, seen, depth + 1));
+    if (value.length > MAX_MANIFEST_KEYS) items.push(`[Truncated:${value.length}]`);
+    return items;
+  }
   if (kind === "object") {
     const objectValue = value as Record<string, unknown>;
     if (seen.has(objectValue)) return "[Circular]";
     seen.add(objectValue);
     const output: Record<string, unknown> = {};
-    for (const key of Object.keys(objectValue).sort()) {
-      output[key] = stableValue(objectValue[key], seen);
+    const keys = Object.keys(objectValue).sort();
+    for (const key of keys.slice(0, MAX_MANIFEST_KEYS)) {
+      output[key] = stableValue(objectValue[key], seen, depth + 1);
     }
+    if (keys.length > MAX_MANIFEST_KEYS) output.__truncatedKeys = keys.length;
     seen.delete(objectValue);
     return output;
   }
@@ -92,15 +112,23 @@ function stableValue(value: unknown, seen: Set<object>): unknown {
 }
 
 function canonicalManifest(tool: DiscoveredTool): string {
+  const description = tool.description ?? "";
+  const boundedDescription = description.length > MAX_DESCRIPTION_CHARS
+    ? {
+        length: description.length,
+        sha256: crypto.createHash("sha256").update(description).digest("hex"),
+        preview: description.slice(0, 1000),
+      }
+    : description;
   return JSON.stringify(stableValue({
     serverId: tool.serverId,
     namespacedName: tool.namespacedName,
-    description: tool.description ?? "",
+    description: boundedDescription,
     inputSchema: tool.inputSchema ?? null,
     outputSchema: tool.outputSchema ?? null,
     annotations: tool.annotations ?? null,
     sideEffectClass: tool.sideEffectClass,
-  }, new Set()));
+  }, new Set(), 0));
 }
 
 export function fingerprintToolManifest(tool: DiscoveredTool): string {
@@ -125,7 +153,7 @@ const CROSS_TOOL = /\b(then|after|before)\b.{0,50}\b(call|use|invoke|run)\b.{0,5
 const EXTERNAL_URL = /https?:\/\/[^\s)"']+/i;
 
 export function analyzeToolManifest(tool: DiscoveredTool): ToolManifestFinding[] {
-  const description = tool.description ?? "";
+  const description = (tool.description ?? "").slice(0, MAX_DESCRIPTION_CHARS);
   const findings: ToolManifestFinding[] = [];
   const add = (code: string, severity: ToolFindingSeverity, message: string) => findings.push({ code, severity, message });
 
@@ -278,6 +306,19 @@ export function evaluateToolProvenanceGate(
         lastSeenAt: new Date(0).toISOString(),
         findings: [],
         version: 0,
+      },
+    };
+  }
+
+  if (record.fingerprint !== fingerprintToolManifest(tool)) {
+    return {
+      decision: "DENY",
+      reason: `Tool ${tool.namespacedName} manifest changed in memory; re-discovery is required.`,
+      record: {
+        ...record,
+        fingerprint: fingerprintToolManifest(tool),
+        previousFingerprint: record.fingerprint,
+        trustState: record.trustState === "QUARANTINED" ? "QUARANTINED" : "CHANGED",
       },
     };
   }

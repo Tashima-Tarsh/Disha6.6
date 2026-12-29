@@ -134,6 +134,8 @@ services:
       DISHA_MERI_PEHCHAN_REDIRECT_URI: ${DISHA_MERI_PEHCHAN_REDIRECT_URI:-}
       DATABASE_URL: postgresql://disha:${POSTGRES_PASSWORD:?set-postgres-password}@postgres:5432/disha
       REDIS_URL: redis://redis:6379
+      DISHA_TRUST_PROXY: ${DISHA_TRUST_PROXY:-false}
+      DISHA_REQUIRE_REDIS: "true"
       DISHA_ALLOWED_ORIGINS: ${DISHA_ALLOWED_ORIGINS:?set-in-production-environment}
       NEXT_PUBLIC_APP_URL: ${DISHA_PRODUCTION_URL:?set-production-url}
       DISHA_BRAIN_URL: http://disha-brain:8080

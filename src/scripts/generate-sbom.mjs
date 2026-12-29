@@ -97,5 +97,5 @@ if (dependencies.length > 80) {
 }
 
 fs.writeFileSync(path.join(ROOT_DIR, "docs/reports/SOFTWARE_BILL_OF_MATERIALS.md"), md, "utf8");
-console.log(`Generated docs/reports/SBOM.json and docs/reports/SOFTWARE_BILL_OF_MATERIALS.md with ${dependencies.length} components.`);
+process.stdout.write(`Generated docs/reports/SBOM.json and docs/reports/SOFTWARE_BILL_OF_MATERIALS.md with ${dependencies.length} components.\n`);
 

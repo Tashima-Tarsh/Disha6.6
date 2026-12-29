@@ -34,7 +34,9 @@
     "osint:bootstrap": "node scripts/osint/bootstrap.mjs",
     "verify": "npm --prefix web run type-check:full && npm --prefix web run test && npm --prefix web run build",
     "osint:certify": "node scripts/osint/certify.mjs",
-    "skills:verify": "node scripts/skills/verify-instructions.mjs"
+    "skills:verify": "node scripts/skills/verify-instructions.mjs",
+    "skills:integrity": "node scripts/skills/verify-integrity.mjs",
+    "skills:integrity:write": "node scripts/skills/verify-integrity.mjs --write"
   },
   "engines": {
     "node": "22.x"

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 
 import { getSkillInstructions, listSkills } from "../lib/skills/skill-registry";
 
@@ -17,5 +19,11 @@ describe("skill instruction asset integrity", () => {
 
     expect(missing).toEqual([]);
     expect(totalInstructionChars).toBeGreaterThan(0);
+  });
+
+  it("matches the committed skill-catalog integrity manifest", () => {
+    const script = path.resolve(process.cwd(), "../scripts/skills/verify-integrity.mjs");
+    const output = execFileSync(process.execPath, [script], { encoding: "utf8" });
+    expect(JSON.parse(output).status).toBe("PASS");
   });
 });
