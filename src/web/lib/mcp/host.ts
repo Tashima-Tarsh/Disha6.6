@@ -15,6 +15,7 @@ import https from "node:https";
 import tls from "node:tls";
 import { URL } from "node:url";
 import { z } from "zod";
+import { recordDiscoveredTool } from "./tool-provenance";
 
 export type McpTransport = "stdio" | "sse" | "streamable-http";
 
@@ -223,7 +224,7 @@ export class McpHostClient extends EventEmitter {
     const list = result as McpListToolsResult;
     for (const tool of list.tools ?? []) {
       if (!permitsTool(entry, tool.name)) continue;
-      this.registerDiscoveredTool({
+      await this.registerDiscoveredTool({
         serverId,
         namespacedName: `${serverId}.${tool.name}`,
         inputSchema: tool.inputSchema ? (tool.inputSchema as z.ZodTypeAny) : z.any(),
@@ -293,7 +294,7 @@ export class McpHostClient extends EventEmitter {
     const list = result as McpListToolsResult;
     for (const tool of list.tools ?? []) {
       if (!permitsTool(entry, tool.name)) continue;
-      this.registerDiscoveredTool({
+      await this.registerDiscoveredTool({
         serverId: entry.id,
         namespacedName: `${entry.id}.${tool.name}`,
         inputSchema: tool.inputSchema ? (tool.inputSchema as z.ZodTypeAny) : z.any(),
@@ -351,8 +352,17 @@ export class McpHostClient extends EventEmitter {
 
   // ── helpers ────────────────────────────────────────────────────────────
 
-  private registerDiscoveredTool(tool: DiscoveredTool): void {
+  private async registerDiscoveredTool(tool: DiscoveredTool): Promise<void> {
     this.tools.set(tool.namespacedName, tool);
+    const entry = this.servers.get(tool.serverId);
+    try {
+      await recordDiscoveredTool(tool, {
+        serverTrustLevel: entry?.trustLevel ?? "untrusted",
+        actor: "system:mcp-host",
+      });
+    } catch {
+      // Provenance evidence is best-effort; the in-memory record is still set.
+    }
     this.emit("toolDiscovered", tool);
   }
 
