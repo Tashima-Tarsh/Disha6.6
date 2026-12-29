@@ -67,8 +67,8 @@ function loadGrantsFromDisk(): void {
   try {
     const paths = [GRANTS_FILE_PRIMARY, GRANTS_FILE_FALLBACK];
     for (const p of paths) {
-      if (fs.existsSync(p)) {
-        const raw = fs.readFileSync(p, "utf8");
+      if (fs.existsSync(/* turbopackIgnore: true */ p)) {
+        const raw = fs.readFileSync(/* turbopackIgnore: true */ p, "utf8");
         const list = JSON.parse(raw);
         if (Array.isArray(list)) {
           const now = Date.now();

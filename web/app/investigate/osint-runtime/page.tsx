@@ -19,11 +19,12 @@ export default async function OsintRuntimePage() {
     redirect("/login?returnUrl=%2Finvestigate%2Fosint-runtime");
   }
 
+  let principal;
   try {
-    principalFromAccessToken(token);
+    principal = principalFromAccessToken(token);
   } catch {
     redirect("/login?returnUrl=%2Finvestigate%2Fosint-runtime");
   }
 
-  return <OsintRuntimeClient />;
+  return <OsintRuntimeClient principal={{ email: principal.email, roles: principal.roles }} />;
 }

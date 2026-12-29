@@ -1,12 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { getDbPool } from "../server/db";
 import { generatedOsintManifests, type GeneratedOsintToolManifest } from "./generated/osint-tool-manifests.generated";
+import { BACKEND_COLLECTOR_BINDINGS } from "../osint/backend-collector-map";
 import { probeOsintServiceConnector } from "./osint-service-connectors";
-
-const execFileAsync = promisify(execFile);
 
 const ASTRA_TOOL_WORKER_CLASS: Record<string, "identity" | "infrastructure" | "advanced"> = {
   phoneinfoga: "identity",
@@ -244,7 +241,7 @@ function optionalLower(value: unknown): string {
 }
 
 function isReferenceOnlyTool(tool: OsintToolRecord): boolean {
-  return ["dataset-only", "library-only", "gui-only", "documentation"].includes(tool.runtimeType)
+  return ["dataset-only", "library-only", "gui-only", "documentation"].includes(tool.runtimeType ?? "")
     || ["DATASET_ONLY", "DATASET_INTEGRATED", "LIBRARY_ONLY", "LIBRARY_INTEGRATED", "GUI_ONLY", "GUI_INTEGRATED", "REFERENCE_ONLY"].includes(tool.status);
 }
 
@@ -271,11 +268,15 @@ function toolMatchesId(tool: OsintToolRecord, toolId: string): boolean {
 }
 
 function getRegistryFilePath(): string {
-  return path.resolve(process.cwd(), "../data/osint/upstream-registry.json");
+  return process.env.DISHA_OSINT_REGISTRY_PATH
+    ? path.resolve(process.env.DISHA_OSINT_REGISTRY_PATH)
+    : path.resolve(process.cwd(), "data/osint/upstream-registry.json");
 }
 
 function getFallbackRegistryFilePath(): string {
-  return path.resolve(process.cwd(), "data/osint/upstream-registry.json");
+  return process.env.DISHA_OSINT_REGISTRY_PATH
+    ? path.resolve(process.env.DISHA_OSINT_REGISTRY_PATH)
+    : path.resolve(process.cwd(), "../data/osint/upstream-registry.json");
 }
 
 export async function loadOsintRegistry(): Promise<OsintToolRecord[]> {
@@ -286,7 +287,7 @@ export async function loadOsintRegistry(): Promise<OsintToolRecord[]> {
       const raw = await fs.readFile(filePath, "utf8");
       const list = JSON.parse(raw);
       if (Array.isArray(list) && list.length > 0) {
-        return list as OsintToolRecord[];
+        return list.map((tool) => ({ ...tool, runtimeType: tool.runtimeType ?? "other" })) as OsintToolRecord[];
       }
     } catch {
       // try next path
@@ -336,6 +337,9 @@ export async function saveOsintRegistry(registry: OsintToolRecord[]): Promise<vo
     try {
       await fs.mkdir(path.dirname(filePath), { recursive: true });
       await fs.writeFile(filePath, JSON.stringify(registry, null, 2), "utf8");
+      const mirroredPath = filePath === getRegistryFilePath() ? getFallbackRegistryFilePath() : getRegistryFilePath();
+      await fs.mkdir(path.dirname(mirroredPath), { recursive: true });
+      await fs.writeFile(mirroredPath, JSON.stringify(registry, null, 2), "utf8");
       return;
     } catch {
       // try next path
@@ -378,6 +382,7 @@ export async function loadOsintRuntimeRegistry(): Promise<OsintToolRecord[]> {
   for (const tool of registry) {
     const workerClass = ASTRA_TOOL_WORKER_CLASS[tool.toolId];
     if (!workerClass) continue;
+    if (BACKEND_COLLECTOR_BINDINGS[tool.toolId]) continue;
 
     tool.lastSmokeTested = checkedAt;
 
@@ -640,43 +645,14 @@ export async function smokeTestOsintTool(toolId: string): Promise<OsintToolRecor
     return entry.smokeResult;
   }
 
-  let binaryName = entry.workerCommand ? entry.workerCommand.split(/\s+/)[0] : (entry.repo || entry.toolId).toLowerCase();
-  binaryName = binaryName.replace(/[^a-zA-Z0-9_.-]/g, "");
-
-  try {
-    const { stdout, stderr } = await execFileAsync(binaryName, ["--help"], {
-      timeout: 5000,
-      windowsHide: true,
-      shell: process.platform === "win32",
-    });
-    const latencyMs = Date.now() - startTime;
-    const output = (stdout || stderr || "").trim();
-    entry.smokeResult = {
-      success: true,
-      latencyMs,
-      outputSnippet: output.slice(0, 200).replace(/[\r\n]+/g, " "),
-    };
-    entry.status = "HEALTHY";
-    entry.healthStatus = "HEALTHY";
-    entry.lastSmokeTested = new Date().toISOString();
-  } catch (err: unknown) {
-    const latencyMs = Date.now() - startTime;
-    const errorObj = err as { code?: string; message?: string };
-    const isNotFound = errorObj.code === "ENOENT" || (errorObj.message && errorObj.message.includes("not recognized"));
-    const errorMsg = isNotFound
-      ? `Executable '${binaryName}' not found in current environment PATH`
-      : (errorObj.message || "Unknown error").slice(0, 200);
-
-    entry.smokeResult = {
-      success: false,
-      latencyMs,
-      error: errorMsg,
-    };
-    entry.status = isNotFound ? "UNCONFIGURED" : "DEGRADED";
-    entry.healthStatus = isNotFound ? "UNCONFIGURED" : "DEGRADED";
-    entry.lastSmokeTested = new Date().toISOString();
-  }
-
+  entry.status = "UNCONFIGURED";
+  entry.healthStatus = "UNCONFIGURED";
+  entry.lastSmokeTested = new Date().toISOString();
+  entry.smokeResult = {
+    success: false,
+    latencyMs: Date.now() - startTime,
+    error: "No verified functional smoke adapter is registered for this upstream; --help/version is not execution evidence.",
+  };
   await saveOsintRegistry(registry);
   return entry.smokeResult;
 }

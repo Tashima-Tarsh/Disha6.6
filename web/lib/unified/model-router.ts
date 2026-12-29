@@ -151,5 +151,16 @@ function legacyRoutes(): ModelRouteDefinition[] {
   }
   if (env.DISHA_MODEL_PROVIDER === "openai") return [{ id: "legacy-openai", protocol: "openai_responses", baseUrl: env.OPENAI_BASE_URL, model: env.OPENAI_MODEL, apiKeyEnv: "OPENAI_API_KEY", roles: [env.DISHA_MODEL_ROLE], priority: 100, enabled: true, maxOutputTokens: 1_200 }];
   if (env.DISHA_MODEL_PROVIDER === "anthropic") return [{ id: "legacy-anthropic", protocol: "anthropic_messages", baseUrl: env.ANTHROPIC_BASE_URL, model: env.ANTHROPIC_MODEL, apiKeyEnv: "ANTHROPIC_API_KEY", roles: [env.DISHA_MODEL_ROLE], priority: 100, enabled: true, maxOutputTokens: 1_200 }];
+  if (env.DISHA_MODEL_PROVIDER === "inferway") return [{
+    id: "inferway-default",
+    protocol: "openai_chat_completions",
+    baseUrl: env.INFERWAY_BASE_URL,
+    model: env.INFERWAY_MODEL,
+    apiKeyEnv: "INFERWAY_API_KEY",
+    roles: [env.DISHA_MODEL_ROLE],
+    priority: 100,
+    enabled: true,
+    maxOutputTokens: 2_048,
+  }];
   return [];
 }

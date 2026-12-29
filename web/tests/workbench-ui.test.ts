@@ -2,39 +2,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const consolePage = path.resolve(__dirname, "../app/page.tsx");
-const globalsCss = path.resolve(__dirname, "../app/globals.css");
-const layoutPage = path.resolve(__dirname, "../app/layout.tsx");
-
-describe("DISHA Sovereign Command Console UI", () => {
-  it("integrates directly with real OSINT APIs and 43 Max Intel collectors", () => {
-    const source = fs.readFileSync(consolePage, "utf8");
-
-    expect(source).toContain("/api/osint/scan");
-    expect(source).toContain("ALL_43_COLLECTORS");
-    expect(source).toContain("AlienVault OTX");
-    expect(source).toContain("Bellingcat ShadowFinder");
-    expect(source).toContain("URLScan.io Public");
-    expect(source).toContain("HackerTarget DNS");
-    expect(source).toContain("Bluesky Actor (ATProto)");
-    expect(source).toContain("allowActive: true");
+describe("workbench entry points", () => {
+  it("keeps the canonical mission workflow on the real workbench", () => {
+    const page = fs.readFileSync(path.resolve(__dirname, "../app/workbench/page.tsx"), "utf8");
+    const client = fs.readFileSync(path.resolve(__dirname, "../app/workbench/workbench-client.tsx"), "utf8");
+    expect(page).toContain("principalFromAccessToken");
+    expect(page).toContain("DishaWorkbench");
+    expect(client).toContain("/api/v1/agentic/mission");
+    expect(client).toContain("/api/v1/evidence");
   });
 
-  it("provides cryptographic SHA-256 provenance and immutable evidence records", () => {
-    const source = fs.readFileSync(consolePage, "utf8");
-
-    expect(source).toContain("sha256:");
-    expect(source).toContain("evidenceEvents");
-    expect(source).toContain("IMMUTABLE EVIDENCE LEDGER");
-    expect(source).toContain("PROVENANCE:");
-  });
-
-  it("enforces Hallmark floor constraints and OLED dark mode styling", () => {
-    const css = fs.readFileSync(globalsCss, "utf8");
-    const layout = fs.readFileSync(layoutPage, "utf8");
-
-    expect(css).toContain("overflow-x: clip");
-    expect(css).toContain("#020617");
-    expect(layout).toContain("dark");
+  it("offers a truthful public entry point without fabricated findings or health claims", () => {
+    const source = fs.readFileSync(path.resolve(__dirname, "../app/page.tsx"), "utf8");
+    expect(source).toContain("/workbench");
+    expect(source).toContain("Evidence before conclusions");
+    expect(source).not.toContain("Math.random");
+    expect(source).not.toContain("Global Financial Portal Leak");
+    expect(source).not.toContain("allowActive: true");
+    expect(source).not.toContain("43 COLLECTORS READY");
   });
 });

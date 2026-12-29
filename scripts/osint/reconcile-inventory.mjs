@@ -1,7 +1,7 @@
 /**
- * DISHA 6.6 — Complete 532-Tool Inventory Reconciliation Engine
+ * DISHA 6.6 — Upstream Inventory Reconciliation Engine
  * Synchronizes upstream-registry.json, runtime-lock.json, runtime-status.json,
- * and web/data/osint/ copies with zero data fabrication and truthful state classification.
+ * and web/data/osint/ copies. Readiness records are not execution certificates.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -22,7 +22,7 @@ function computeHash(data) {
 }
 
 export async function reconcileInventory() {
-  console.info("=== DISHA 6.6 — OSINT 532-Tool Inventory Reconciliation ===");
+  console.info("=== DISHA 6.6 — Upstream Inventory Reconciliation ===");
 
   // 1. Read upstream registry
   const regRaw = await fs.readFile(REGISTRY_PATH, "utf8");
@@ -138,7 +138,8 @@ export async function reconcileInventory() {
 
   const metrics = {
     totalCataloged: registry.length,
-    tested: registry.length,
+    readinessEvaluated: registry.length,
+    executionVerified: false,
     runnableSmokePassed: 0,
     smokeFailed: 0,
     smokeMissing: 0,
@@ -223,7 +224,7 @@ export async function reconcileInventory() {
   await fs.writeFile(STATUS_PATH, JSON.stringify(updatedStatus, null, 2), "utf8");
   console.info(`Reconciled runtime-status.json with ${reconciledStatusTools.length} tools.`);
 
-  console.info("=== Inventory Reconciliation Succeeded for All 532 Tools! ===");
+  console.info(`=== Inventory reconciliation completed for ${registry.length} catalog entries; no execution certification implied. ===`);
   return {
     registryCount: registry.length,
     lockCount: reconciledLockTools.length,

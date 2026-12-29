@@ -1,17 +1,15 @@
 /**
- * DISHA 6.6 — Truthful Multi-Runtime OSINT Tool Smoke Probe
- * Performs genuine execution testing against real CLI binaries, services, datasets, and adapters.
- * Never sets HEALTHY without an actual passing functional response.
+ * DISHA 6.6 — Multi-Runtime Static Readiness Probe
+ * Reports executable presence and declared prerequisites only.
+ * A CLI --version/--help response is not a functional execution test.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
-import { execFile, exec } from "node:child_process";
+import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
 const execFileAsync = promisify(execFile);
-const execAsync = promisify(exec);
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "../..");
@@ -143,15 +141,16 @@ export async function smokeTool(toolId) {
     const latencyMs = Date.now() - startTime;
     const output = (stdout || stderr || "").trim();
     entry.smokeResult = {
-      success: true,
+      success: false,
       latencyMs,
+      message: "Executable is present; no functional upstream execution was performed.",
       outputSnippet: output.slice(0, 200).replace(/[\r\n]+/g, " "),
       command: binaryName,
     };
-    entry.status = "HEALTHY";
-    entry.healthStatus = "HEALTHY";
+    entry.status = "UNCONFIGURED";
+    entry.healthStatus = "UNCONFIGURED";
     entry.lastSmokeTested = new Date().toISOString();
-    console.info(`[Smoke Test PASS] ${entry.name}: functional probe passed (${latencyMs}ms).`);
+    console.info(`[Readiness Check] ${entry.name}: executable present; functional execution remains unverified.`);
 
   } catch (err) {
     const latencyMs = Date.now() - startTime;

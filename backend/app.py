@@ -26,6 +26,7 @@ from osint_collectors import (
     REGISTRY,
     inputs_for_display,
     list_tools_status,
+    collector_runtime_status,
     plan,
     redact_for_log,
     safe,
@@ -88,6 +89,15 @@ class ScanInput(BaseModel):
     lon: float | None = None
     timestamp: str | None = None
     live: bool | None = None
+    query: str | None = None
+    status: str | None = None
+    technique_id: str | None = None
+    alert_text: str | None = None
+    data_sources: list[str] | None = None
+    sid: int | None = None
+    path: str | None = None
+    collector: str | None = None
+    identityConfirmed: bool = False
     missionId: str | None = None
     allowActive: bool = Field(
         default=False,
@@ -106,6 +116,12 @@ def root():
             "allowActiveField": "allowActive",
         },
     }
+
+
+@app.get("/health")
+def health():
+    """Process readiness only; integration execution is verified separately."""
+    return {"status": "ok", "service": "disha-osint-backend", "collectors": len(REGISTRY)}
 
 
 @app.get("/boot")
@@ -139,12 +155,10 @@ def tools():
         "summary": {
             "total": len(status),
             "ready": sum(1 for t in status if t.get("status") == "ready"),
+            "not_configured": sum(1 for t in status if t.get("status") == "not_configured"),
             "not_installed": sum(1 for t in status if t.get("status") == "not_installed"),
         },
-        "note": (
-            "This is the executable OSINT surface (~36). "
-            "A larger upstream discovery catalog is not the same as a runnable fleet."
-        ),
+        "note": "Ready means static prerequisites exist; it is not a functional execution certificate.",
     }
 
 
@@ -165,18 +179,42 @@ def tools_status():
 @app.post("/scan", dependencies=[Depends(require_api_key)])
 async def scan(payload: ScanInput):
     v = payload.model_dump(exclude_none=True)
+    if payload.collector is not None:
+        v.pop("status", None)
     mission_id = v.pop("missionId", None)
     allow_active = bool(v.pop("allowActive", False))
-
-    chosen = plan(v, allow_active=allow_active)
+    collector_name = v.pop("collector", None)
+    identity_confirmed = bool(v.pop("identityConfirmed", False))
     denied = []
-    if not allow_active:
-        would = plan(v, allow_active=True)
-        denied = [
-            {"name": c["name"], "risk": c.get("risk"), "reason": "allowActive required"}
-            for c in would
-            if c.get("risk") == "active_network"
-        ]
+
+    if collector_name is not None:
+        requested = next((c for c in REGISTRY if c["name"] == collector_name), None)
+        if requested is None:
+            return JSONResponse({"error": "unknown_collector", "ran": 0, "results": {}}, status_code=404)
+        chosen = [requested] if not requested["inputs"] else [c for c in plan(v, allow_active=True) if c["name"] == collector_name]
+        if requested.get("risk") == "active_network" and not allow_active:
+            denied = [{"name": requested["name"], "risk": requested.get("risk"), "reason": "allowActive required"}]
+            chosen = []
+        elif requested.get("kind") == "shell" and requested["category"] in ("accounts", "phone") and not identity_confirmed:
+            denied = [{"name": requested["name"], "risk": "identity_enumeration", "reason": "identityConfirmed=true and an authorized server-side grant are required"}]
+            chosen = []
+        elif not chosen:
+            denied = [{"name": requested["name"], "risk": requested.get("risk"), "reason": "required collector input missing"}]
+            chosen = []
+        else:
+            runtime_status = collector_runtime_status(requested)
+            if not runtime_status.get("executable"):
+                return JSONResponse({"error": "collector_not_configured", "ran": 0, "results": {}, "configurationMissing": runtime_status.get("configurationMissing", [])}, status_code=503)
+            chosen = [requested]
+    else:
+        chosen = plan(v, allow_active=allow_active)
+        if not allow_active:
+            would = plan(v, allow_active=True)
+            denied = [
+                {"name": c["name"], "risk": c.get("risk"), "reason": "allowActive required"}
+                for c in would
+                if c.get("risk") == "active_network"
+            ]
 
     results: dict[str, Any] = {}
     for c in chosen:
@@ -185,7 +223,10 @@ async def scan(payload: ScanInput):
     # Evidence always uses log-redacted inputs (PII + secrets).
     # Persisted to the real hash-chained ledger; fail closed if the write fails.
     evidence_events = append_evidence_events(
-        results=results, inputs=v, mission_id=mission_id
+        results={
+            name: value for name, value in results.items()
+            if not isinstance(value, dict) or value.get("status") not in ("error", "not_installed", "denied_by_policy")
+        }, inputs=v, mission_id=mission_id
     )
 
     return {

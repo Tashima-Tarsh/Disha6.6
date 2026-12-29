@@ -76,10 +76,12 @@ web/public/vendor/maplibre/
 # Isolated DISHA desktop release artifacts
 web/.next-desktop/
 
-# Local authentication tokens and cookies
+# Local authentication tokens, grants and runtime evidence (never source files)
 cookies.txt
 web/data/authorization-grants.json
+data/osint/execution-history.json
 web/data/*.tmp.*
+disha/services/cyber/logs/**/*.log
 
 # Staging evaluations and scratch work
 /staging/

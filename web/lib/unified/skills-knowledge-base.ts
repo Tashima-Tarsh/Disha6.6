@@ -171,9 +171,9 @@ export class SkillsKnowledgeBase {
     ];
 
     for (const p of candidates) {
-      if (fs.existsSync(p)) {
+      if (fs.existsSync(/* turbopackIgnore: true */ p)) {
         try {
-          return fs.readFileSync(p, "utf-8");
+          return fs.readFileSync(/* turbopackIgnore: true */ p, "utf-8");
         } catch {
           // ignore
         }

@@ -24,7 +24,9 @@ export async function POST(req: NextRequest) {
     const updatedMetrics = await getOsintMetrics();
 
     return NextResponse.json({
-      testedCount: targets.length,
+      probedCount: targets.length,
+      catalogCount: registry.length,
+      completeFleetVerification: false,
       results,
       metrics: updatedMetrics,
     }, {
