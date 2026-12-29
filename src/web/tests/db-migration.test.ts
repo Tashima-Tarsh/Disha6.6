@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const repoRoot = path.resolve(__dirname, "../..");
+const ciRoot = path.resolve(__dirname, "../../..");
 const webRoot = path.resolve(__dirname, "..");
 
 describe("DISHA database migration contract", () => {
@@ -173,7 +174,7 @@ describe("DISHA database migration contract", () => {
   });
 
   it("rehearses migrations and validates the self-hosted production stack in CI", () => {
-    const workflowPath = path.join(repoRoot, ".github/workflows/db-migrations.yml");
+    const workflowPath = path.join(ciRoot, ".github/workflows/db-migrations.yml");
     if (fs.existsSync(workflowPath)) {
       const workflow = fs.readFileSync(workflowPath, "utf8");
       expect(workflow).toContain("npm run db:migrate");
@@ -186,7 +187,7 @@ describe("DISHA database migration contract", () => {
     const prodCompose = fs.readFileSync(path.join(repoRoot, "docker-compose.prod.yml"), "utf8");
     const databaseImage = fs.readFileSync(path.join(repoRoot, "infra/postgres/Dockerfile"), "utf8");
     expect(prodCompose).toContain("dockerfile: infra/postgres/Dockerfile");
-    const release = fs.readFileSync(path.join(repoRoot, ".github/workflows/release.yml"), "utf8");
+    const release = fs.readFileSync(path.join(ciRoot, ".github/workflows/release.yml"), "utf8");
     expect(release).toContain("/disha-${{ matrix.name }}:latest");
     for (const image of ["web", "brain", "embeddings"]) {
       expect(prodCompose).toContain(`/disha-${image}:`);

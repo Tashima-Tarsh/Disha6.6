@@ -30,7 +30,7 @@ repos:
     hooks:
       - id: biome-check
         args: ["--write"]
-        files: ^web/
+        files: ^src/web/
         description: "Lint and format web dashboard using Biome"
 
   - repo: local

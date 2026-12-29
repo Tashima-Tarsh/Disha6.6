@@ -15,6 +15,9 @@ jobs:
     name: Build and smoke OSINT workers
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: src
     steps:
       - uses: actions/checkout@v5
 

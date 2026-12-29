@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: backend
+        working-directory: src/backend
     steps:
       - uses: actions/checkout@v4
 
@@ -54,4 +54,4 @@ jobs:
           node-version: "22"
 
       - name: E2E ledger chain
-        run: node scripts/e2e-ledger-chain.mjs
+        run: node src/scripts/e2e-ledger-chain.mjs

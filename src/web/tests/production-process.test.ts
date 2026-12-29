@@ -22,7 +22,7 @@ describe("production process hardening", () => {
     const env = fs.readFileSync(path.join(root, "lib/server/env.ts"), "utf8");
     const compose = fs.readFileSync(path.resolve(root, "../docker-compose.prod.yml"), "utf8");
     const example = fs.readFileSync(path.resolve(root, "../.env.example"), "utf8");
-    const ci = fs.readFileSync(path.resolve(root, "../.github/workflows/ci.yml"), "utf8");
+    const ci = fs.readFileSync(path.resolve(root, "../../.github/workflows/ci.yml"), "utf8");
 
     expect(env).toContain('DISHA_AUTH_PEPPER: z.string().min(32).optional()');
     expect(env).toContain("DISHA_AUTH_PEPPER is required in production");

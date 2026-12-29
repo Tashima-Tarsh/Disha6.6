@@ -2,7 +2,7 @@
 
 DISHA is an evidence-first governance and intelligence project. Contributions should strengthen public-interest accountability, not add spectacle.
 
-Before contributing, read [ARCHITECTURE.md](ARCHITECTURE.md), the repository's canonical architecture document, and [Getting Started](docs/docs/wiki/Getting-Started.md).
+Before contributing, read [ARCHITECTURE.md](../src/docs/ARCHITECTURE.md), the repository's canonical architecture document, and [Getting Started](../src/docs/wiki/Getting-Started.md).
 
 ## Product Boundary
 
@@ -41,11 +41,11 @@ Do not add claims, statistics, legal conclusions, government references, inciden
 - Model output promoted as fact.
 - Decorative dashboards that do not improve evidence review.
 - Generic AI branding, exaggerated marketing, or unsupported authority claims.
-- New architecture documents that compete with root `ARCHITECTURE.md`.
+- New architecture documents that compete with `src/docs/ARCHITECTURE.md`.
 
 ## Documentation Rules
 
-- Root `ARCHITECTURE.md` is authoritative.
+- `src/docs/ARCHITECTURE.md` is authoritative.
 - `docs/public/` contains only material intended for GitHub Pages publication.
 - `docs/internal/` contains maintainer notes, release checklists, baselines, and internal planning.
 - `docs/archive/` contains historical or outdated material only.
