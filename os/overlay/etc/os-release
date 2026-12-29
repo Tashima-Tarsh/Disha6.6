@@ -4,7 +4,7 @@ ID=disha
 ID_LIKE=debian
 VERSION_ID="0.1"
 VERSION="0.1 (Appliance Preview)"
-HOME_URL="https://github.com/Tashima-Tarsh/Disha"
-SUPPORT_URL="https://github.com/Tashima-Tarsh/Disha/issues"
-BUG_REPORT_URL="https://github.com/Tashima-Tarsh/Disha/issues"
+HOME_URL="https://github.com/Tashima-Tarsh/Disha6.6"
+SUPPORT_URL="https://github.com/Tashima-Tarsh/Disha6.6/issues"
+BUG_REPORT_URL="https://github.com/Tashima-Tarsh/Disha6.6/issues"
 
