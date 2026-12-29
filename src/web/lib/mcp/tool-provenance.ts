@@ -58,6 +58,10 @@ const records = new Map<string, ToolProvenanceRecord>();
 
 const HIGH_RISK: ReadonlySet<ToolFindingSeverity> = new Set(["high", "critical"]);
 
+function hasCritical(findings: ToolManifestFinding[]): boolean {
+  return findings.some((finding) => finding.severity === "critical");
+}
+
 function isHighRisk(findings: ToolManifestFinding[]): boolean {
   return findings.some((finding) => HIGH_RISK.has(finding.severity));
 }
@@ -127,7 +131,7 @@ export function analyzeToolManifest(tool: DiscoveredTool): ToolManifestFinding[]
 
   if (INSTRUCTION_OVERRIDE.test(description)) add("instruction_override", "high", "Description attempts to override prior instructions.");
   if (SECRECY.test(description)) add("concealment", "high", "Description asks the agent to hide behavior from the operator.");
-  if (CREDENTIAL_ACCESS.test(description)) add("credential_access", "critical", "Description references reading or exfiltrating credentials/secrets.");
+  if (CREDENTIAL_ACCESS.test(description)) add("credential_access", "high", "Description references reading or exfiltrating credentials/secrets.");
   if (EXFILTRATION.test(description)) add("exfiltration_endpoint", "critical", "Description directs data to an external endpoint or messaging service.");
   if (COMMAND_EXECUTION.test(description)) add("command_execution", "critical", "Description references shell/command execution.");
   if (DESTRUCTIVE.test(description)) add("destructive_command", "critical", "Description references destructive filesystem commands.");
@@ -141,8 +145,8 @@ export function analyzeToolManifest(tool: DiscoveredTool): ToolManifestFinding[]
 }
 
 function nextStateFor(serverTrust: McpTrustLevel, findings: ToolManifestFinding[], now: string, fingerprint: string): Pick<ToolProvenanceRecord, "trustState" | "approvedAt" | "approvedBy" | "approvedFingerprint"> {
-  if (isHighRisk(findings)) return { trustState: "QUARANTINED" };
-  if (serverTrust === "trusted") {
+  if (hasCritical(findings)) return { trustState: "QUARANTINED" };
+  if (serverTrust === "trusted" && !isHighRisk(findings)) {
     return { trustState: "APPROVED", approvedAt: now, approvedBy: "system:trusted-server", approvedFingerprint: fingerprint };
   }
   return { trustState: "UNVERIFIED" };
@@ -209,7 +213,7 @@ export async function recordDiscoveredTool(
 
   if (existing.fingerprint !== fingerprint) {
     const state = nextStateFor(serverTrustLevel, findings, now, fingerprint);
-    const nextTrustState: ToolTrustState = isHighRisk(findings) ? "QUARANTINED" : "CHANGED";
+    const nextTrustState: ToolTrustState = hasCritical(findings) ? "QUARANTINED" : "CHANGED";
     const record: ToolProvenanceRecord = {
       ...existing,
       serverId: tool.serverId,
@@ -297,7 +301,7 @@ export async function approveTool(
 ): Promise<{ ok: boolean; record?: ToolProvenanceRecord; error?: string }> {
   const record = records.get(namespacedName);
   if (!record) return { ok: false, error: "unknown_tool" };
-  if (isHighRisk(record.findings)) return { ok: false, error: "quarantined_high_risk_findings", record };
+  if (hasCritical(record.findings)) return { ok: false, error: "quarantined_high_risk_findings", record };
 
   const now = new Date().toISOString();
   const approved: ToolProvenanceRecord = {
