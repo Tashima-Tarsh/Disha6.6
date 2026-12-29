@@ -142,6 +142,8 @@ DISHA tracks tool and source states separately. An upstream repository or wrappe
 
 To inspect OSINT tooling, use the scripts exposed in [`web/package.json`](web/package.json) (such as `osint:discover`, `osint:verify`, `osint:smoke` and `osint:report`). Outputs are environment-specific; no catalog total is claimed here. Public government data and other third-party feeds require lawful authorization, reliable provenance and per-source parsing before their results are treated as verified facts.
 
+For local, offline functional certification, `npm run osint:certify` promotes only tools that pass real deterministic fixture checks, and `npm run skills:verify` verifies that every catalogued `SKILL.md` instruction asset is present. Neither command claims specialist executors for prompt-only skills; set `DISHA_OSINT_CERT_BIN_DIR` and `DISHA_OSINT_CERT_PYTHON_BIN` to the local certification toolchain when needed.
+
 ## Design principles
 
 1. **Evidence before conclusions.** Model-generated text is advisory, and unproven claims carry `[VERIFY REQUIRED]`.

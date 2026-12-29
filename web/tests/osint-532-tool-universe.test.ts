@@ -43,7 +43,11 @@ describe("DISHA 6.6 — Upstream Tool Universe & Governed Execution Verification
         // Must either be a valid reference (dataset/gui/library) or have a real non-synthetic message
         const isRef = ["gui-only", "dataset-only", "library-only", "documentation"].includes(tool.runtimeType)
           || ["GUI_INTEGRATED", "DATASET_INTEGRATED", "LIBRARY_INTEGRATED", "REFERENCE_ONLY"].includes(tool.status);
-        expect(isRef || tool.status === "HEALTHY").toBe(true);
+        const hasFunctionalCertification = tool.status === "EXECUTABLE_VERIFIED"
+          && tool.smokeResult?.certificationScope === "local-environment"
+          && typeof tool.smokeResult?.certifiedAt === "string"
+          && typeof tool.smokeResult?.message === "string";
+        expect(isRef || tool.status === "HEALTHY" || hasFunctionalCertification).toBe(true);
       }
     }
   });

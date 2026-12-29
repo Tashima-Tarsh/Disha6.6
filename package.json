@@ -32,7 +32,9 @@
     "osint:health": "node scripts/osint/smoke-all.mjs",
     "osint:report": "node scripts/osint/report.mjs",
     "osint:bootstrap": "node scripts/osint/bootstrap.mjs",
-    "verify": "npm --prefix web run type-check:full && npm --prefix web run test && npm --prefix web run build"
+    "verify": "npm --prefix web run type-check:full && npm --prefix web run test && npm --prefix web run build",
+    "osint:certify": "node scripts/osint/certify.mjs",
+    "skills:verify": "node scripts/skills/verify-instructions.mjs"
   },
   "engines": {
     "node": "22.x"
