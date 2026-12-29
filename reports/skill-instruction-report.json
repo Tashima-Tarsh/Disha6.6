@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-29T13:21:16.610Z",
+  "scope": "instruction-asset-integrity",
+  "catalogued": 1805,
+  "instructionAssetsVerified": 1805,
+  "missing": [],
+  "byCategory": {
+    "cybersecurity": {
+      "catalogued": 100,
+      "instructionAssetsVerified": 100
+    },
+    "design-frontend": {
+      "catalogued": 139,
+      "instructionAssetsVerified": 139
+    },
+    "general": {
+      "catalogued": 143,
+      "instructionAssetsVerified": 143
+    },
+    "software-engineering": {
+      "catalogued": 256,
+      "instructionAssetsVerified": 256
+    },
+    "ai-research": {
+      "catalogued": 311,
+      "instructionAssetsVerified": 311
+    },
+    "scientific-computing": {
+      "catalogued": 764,
+      "instructionAssetsVerified": 764
+    },
+    "cognitive-memory": {
+      "catalogued": 13,
+      "instructionAssetsVerified": 13
+    },
+    "computer-networking": {
+      "catalogued": 74,
+      "instructionAssetsVerified": 74
+    },
+    "intelligence-osint": {
+      "catalogued": 5,
+      "instructionAssetsVerified": 5
+    }
+  },
+  "independentlyCertifiedExecutors": 0,
+  "note": "SKILL.md availability is not specialist executor certification. Category executors remain bounded offline validators."
+}

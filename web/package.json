@@ -30,7 +30,9 @@
     "osint:smoke-all": "node ../scripts/osint/smoke-all.mjs",
     "osint:health": "node ../scripts/osint/smoke-all.mjs",
     "osint:report": "node ../scripts/osint/report.mjs",
-    "osint:bootstrap": "node ../scripts/osint/bootstrap.mjs"
+    "osint:bootstrap": "node ../scripts/osint/bootstrap.mjs",
+    "osint:certify": "node ../scripts/osint/certify.mjs",
+    "skills:verify": "node ../scripts/skills/verify-instructions.mjs"
   },
   "dependencies": {
     "@deck.gl/aggregation-layers": "9.4.0",
