@@ -6,5 +6,5 @@ Rules:
 
 - Do not publish this directory as the GitHub Pages site.
 - Do not treat internal notes as architecture authority.
-- Link back to root `ARCHITECTURE.md` for current architecture.
+- Link back to `docs/ARCHITECTURE.md` for current architecture.
 - Move outdated material to `docs/archive/` when it no longer reflects the product spine.

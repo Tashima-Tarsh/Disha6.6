@@ -1,6 +1,6 @@
 # disha6.6 Wiki
 
-**disha6.6** is a governed intelligence workspace that makes source observations, policy decisions, and evidence events reviewable together. This wiki documents the code in the [Disha6.6 repository](https://github.com/Tashima-Tarsh/Disha6.6) at the version alongside these pages. The [root architecture document](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/ARCHITECTURE.md) remains the design authority when a historical document disagrees.
+**disha6.6** is a governed intelligence workspace that makes source observations, policy decisions, and evidence events reviewable together. This wiki documents the code in the [Disha6.6 repository](https://github.com/Tashima-Tarsh/Disha6.6) at the version alongside these pages. The [root architecture document](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/ARCHITECTURE.md) remains the design authority when a historical document disagrees.
 
 ## Start here
 
@@ -24,7 +24,7 @@ A Next.js application accepts authenticated missions and routes work through typ
 ## Reading code and documentation
 
 - [README](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/README.md): concise product overview and setup.
-- [ARCHITECTURE.md](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/ARCHITECTURE.md): canonical architecture decisions and runtime boundaries.
+- [ARCHITECTURE.md](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/ARCHITECTURE.md): canonical architecture decisions and runtime boundaries.
 - [`web/`](https://github.com/Tashima-Tarsh/Disha6.6/tree/main/web/): default user-facing product and API.
 - [`web/database/`](https://github.com/Tashima-Tarsh/Disha6.6/tree/main/web/database/): SQL migrations and rollback files.
 - [`disha/brain/`](https://github.com/Tashima-Tarsh/Disha6.6/tree/main/disha/brain/): bounded Python service.

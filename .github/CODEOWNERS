@@ -4,8 +4,8 @@
 # Governance, security and CI-sensitive paths.
 /.github/ @Tashima-Tarsh
 /CONSTITUTION.md @Tashima-Tarsh
-/SECURITY.md @Tashima-Tarsh
+/docs/SECURITY.md @Tashima-Tarsh
 /LICENSE @Tashima-Tarsh
-/LICENSE_POLICY.md @Tashima-Tarsh
+/docs/LICENSE_POLICY.md @Tashima-Tarsh
 /web/lib/unified/ @Tashima-Tarsh
 /policies/ @Tashima-Tarsh

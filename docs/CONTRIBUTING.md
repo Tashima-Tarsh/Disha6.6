@@ -2,7 +2,7 @@
 
 DISHA is an evidence-first governance and intelligence project. Contributions should strengthen public-interest accountability, not add spectacle.
 
-Before contributing, read [ARCHITECTURE.md](ARCHITECTURE.md), the repository's canonical architecture document, and [Getting Started](docs/wiki/Getting-Started.md).
+Before contributing, read [ARCHITECTURE.md](ARCHITECTURE.md), the repository's canonical architecture document, and [Getting Started](docs/docs/wiki/Getting-Started.md).
 
 ## Product Boundary
 

@@ -1,6 +1,6 @@
 # Architecture
 
-The default product is the TypeScript/Next.js application in `web/`. Python Brain is a separate research service. The boundary between them is a governed adapter; the Python service does not independently authorize a user-visible claim. The canonical architecture contract is [ARCHITECTURE.md](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/ARCHITECTURE.md).
+The default product is the TypeScript/Next.js application in `web/`. Python Brain is a separate research service. The boundary between them is a governed adapter; the Python service does not independently authorize a user-visible claim. The canonical architecture contract is [ARCHITECTURE.md](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/ARCHITECTURE.md).
 
 ```mermaid
 flowchart TD

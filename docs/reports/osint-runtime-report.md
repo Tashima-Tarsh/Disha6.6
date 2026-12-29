@@ -256,4 +256,4 @@ case-forensics       : 3
 | `deep-recon` | deep-recon | framework | `python` | [GitHub](https://github.com/kvarnelis/deep-recon) | MIT | `EXECUTABLE_VERIFIED` / SMOKE_FAILED |
 | `deep-research` | Deep Research | network | `python` | [GitHub](https://github.com/u14app/deep-research) | MIT | `EXECUTABLE_VERIFIED` / SMOKE_MISSING |
 
-*(Full machine-readable manifest containing all 523 repositories is available in `reports/osint-runtime-report.json`)*
+*(Full machine-readable manifest containing all 523 repositories is available in `docs/reports/osint-runtime-report.json`)*

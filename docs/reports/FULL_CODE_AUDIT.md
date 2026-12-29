@@ -33,7 +33,7 @@ The audit identified critical deficiencies where components simulated execution,
 | **P0** | P0.5 | Result & Evidence Semantics | Tool execution statuses lacked standardization; failed/empty executions created positive evidence records in the immutable ledger. | `web/lib/osint/universal-execution-service.ts`, `web/lib/unified/evidence-ledger.ts` | **Remediated & Verified** |
 | **P1** | P1.1 | Authorization Grants | Authorization grants were kept purely in ephemeral process memory without database migrations or transactional persistence, risking grant loss upon pod restarts. | `web/lib/server/authorization-grants.ts`, `web/database/` | **Remediated & Verified** |
 | **P1** | P1.2 | Multi-Hop Intelligence (God Mode) | God Mode research lacked bounded execution budgets, multi-hop relationship extraction, and explainable execution tracing. | `web/lib/intelligence/god-mode-research.ts`, `web/app/api/v1/intelligence/god-mode/route.ts` | **Remediated & Verified** |
-| **P2** | P2.1 | Upstream Universe Catalog Clarity | 532 OSINT catalog tools lacked explicit blockers and execution class taxonomy in user-facing exports. | `data/osint/runtime-status.json`, `reports/UPSTREAM_EXECUTION_MATRIX.csv` | **Remediated & Verified** |
+| **P2** | P2.1 | Upstream Universe Catalog Clarity | 532 OSINT catalog tools lacked explicit blockers and execution class taxonomy in user-facing exports. | `data/osint/runtime-status.json`, `docs/reports/UPSTREAM_EXECUTION_MATRIX.csv` | **Remediated & Verified** |
 
 ---
 

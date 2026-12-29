@@ -16,8 +16,8 @@ This checklist keeps DISHA's public release focused on credibility, verification
 ## Repository Trust
 
 - README has a working quickstart.
-- `SECURITY.md` explains private vulnerability reporting.
-- `CONTRIBUTING.md` explains evidence, source, and policy boundaries.
+- `docs/SECURITY.md` explains private vulnerability reporting.
+- `docs/CONTRIBUTING.md` explains evidence, source, and policy boundaries.
 - Issue templates do not ask users to disclose private data.
 - PR template requires evidence and policy checks.
 - GitHub Discussions are enabled.

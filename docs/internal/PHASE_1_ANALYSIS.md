@@ -42,7 +42,7 @@ I have conducted a root-to-leaf audit of the **DISHA** repository. This analysis
 
 - **`README.md`:** Recently upgraded to an elite "Dark Luxury" conversion-focused landing page.
 - **`docs/` (New):** Contains high-density deep dives into the `COGNITIVE_ENGINE` and `CYBER_DEFENSE` mesh.
-- **`SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`:** Standardized enterprise governance files are present.
+- **`docs/SECURITY.md`, `docs/CONTRIBUTING.md`, `docs/CODE_OF_CONDUCT.md`:** Standardized enterprise governance files are present.
 
 ---
 

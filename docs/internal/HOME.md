@@ -1,6 +1,6 @@
 # DISHA Wiki
 
-This wiki is a maintained documentation index. Root `ARCHITECTURE.md` is the source of truth for current architecture.
+This wiki is a maintained documentation index. `docs/ARCHITECTURE.md` is the source of truth for current architecture.
 
 ## Start Here
 

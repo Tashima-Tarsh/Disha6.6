@@ -8,7 +8,7 @@ DISHA 6.6 is a modular, policy-gated intelligence and evidence platform. Its Nex
 [![E2E Constitutional Spine](https://github.com/Tashima-Tarsh/Disha6.6/actions/workflows/e2e-spine.yml/badge.svg)](https://github.com/Tashima-Tarsh/Disha6.6/actions/workflows/e2e-spine.yml)
 [![License: BSL 1.1](https://img.shields.io/badge/License-BSL%201.1-blue.svg)](LICENSE)
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [Constitution](CONSTITUTION.md) · [Documentation](docs/README.md) · [Canonical local runtime](docs/production/CANONICAL_RUNTIME.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+**Explore:** [Architecture](docs/ARCHITECTURE.md) · [Constitution](CONSTITUTION.md) · [Documentation](docs/README.md) · [Canonical local runtime](docs/production/CANONICAL_RUNTIME.md) · [Security](docs/SECURITY.md) · [Contributing](docs/CONTRIBUTING.md)
 
 ## What DISHA 6.6 does
 
@@ -23,7 +23,7 @@ DISHA 6.6 is a modular, policy-gated intelligence and evidence platform. Its Nex
 
 ## System architecture
 
-The diagram below summarizes the governed product path described in the [canonical architecture](ARCHITECTURE.md). Optional adapters must return through policy and evidence controls before their findings reach a user.
+The diagram below summarizes the governed product path described in the [canonical architecture](docs/ARCHITECTURE.md). Optional adapters must return through policy and evidence controls before their findings reach a user.
 
 ```mermaid
 flowchart TB
@@ -154,20 +154,20 @@ For local, offline functional certification, `npm run osint:certify` promotes on
 
 ## Architecture, API and governance references
 
-- [Canonical architecture and extension contracts](ARCHITECTURE.md)
+- [Canonical architecture and extension contracts](docs/ARCHITECTURE.md)
 - [Constitutional governance](CONSTITUTION.md)
 - [Production/local runtime notes](docs/production/CANONICAL_RUNTIME.md)
 - [Detailed documentation index](docs/README.md)
 - [Engineering and contributor standards](AGENTS.md)
-- [Security policy](SECURITY.md)
-- [Changes and release history](CHANGELOG.md)
-- [License and intellectual-property policy](LICENSE_POLICY.md)
+- [Security policy](docs/SECURITY.md)
+- [Changes and release history](docs/CHANGELOG.md)
+- [License and intellectual-property policy](docs/LICENSE_POLICY.md)
 
 ## License and contributions
 
-DISHA 6.6 is distributed under the [Business Source License 1.1](LICENSE), subject to the rights and restrictions in the actual license and [license policy](LICENSE_POLICY.md). The project designation is **NOT FOR SALE**; do not interpret that phrase as overriding the underlying license terms. Third-party components retain their own licenses.
+DISHA 6.6 is distributed under the [Business Source License 1.1](LICENSE), subject to the rights and restrictions in the actual license and [license policy](docs/LICENSE_POLICY.md). The project designation is **NOT FOR SALE**; do not interpret that phrase as overriding the underlying license terms. Third-party components retain their own licenses.
 
-Contributions should follow [CONTRIBUTING.md](CONTRIBUTING.md), preserve privacy and governance safeguards, and include tests and reproducible evidence for new capability claims.
+Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md), preserve privacy and governance safeguards, and include tests and reproducible evidence for new capability claims.
 
 ---
 

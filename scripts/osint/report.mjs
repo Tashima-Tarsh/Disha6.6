@@ -6,8 +6,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "../..");
 const REGISTRY_PATH = path.join(ROOT_DIR, "data/osint/upstream-registry.json");
-const REPORT_JSON_PATH = path.join(ROOT_DIR, "reports/osint-runtime-report.json");
-const REPORT_MD_PATH = path.join(ROOT_DIR, "reports/osint-runtime-report.md");
+const REPORT_JSON_PATH = path.join(ROOT_DIR, "docs/reports/osint-runtime-report.json");
+const REPORT_MD_PATH = path.join(ROOT_DIR, "docs/reports/osint-runtime-report.md");
 
 function isReferenceOnly(tool) {
   return ["dataset-only", "library-only", "gui-only", "documentation"].includes(tool.runtimeType)
@@ -200,7 +200,7 @@ export async function generateReport() {
   }
 
   mdLines.push("");
-  mdLines.push("*(Full machine-readable manifest containing all " + total + " repositories is available in `reports/osint-runtime-report.json`)*");
+  mdLines.push("*(Full machine-readable manifest containing all " + total + " repositories is available in `docs/reports/osint-runtime-report.json`)*");
   mdLines.push("");
 
   await fs.writeFile(REPORT_MD_PATH, mdLines.join("\n"), "utf8");

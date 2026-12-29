@@ -91,7 +91,7 @@ Its [FastAPI entry](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/disha/se
 
 ### Correct interpretation of the OSINT number
 
-The [historical runtime report](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/reports/osint-runtime-report.md), dated **10 October 2026**, listed **523 catalogue entries**, of which **2 passed local smoke**, **483 failed**, **3 had no smoke result**, **25 were reference-only**, and **10 required auth/API keys**. It must not be labelled “523 operational tools.” Those numbers are a historic report snapshot, not a live October 23 health check.
+The [historical runtime report](https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/reports/osint-runtime-report.md), dated **10 October 2026**, listed **523 catalogue entries**, of which **2 passed local smoke**, **483 failed**, **3 had no smoke result**, **25 were reference-only**, and **10 required auth/API keys**. It must not be labelled “523 operational tools.” Those numbers are a historic report snapshot, not a live October 23 health check.
 
 ## What is still needed before a complete architecture certification
 
