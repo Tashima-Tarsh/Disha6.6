@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-29T13:20:48.204Z",
+  "generatedAt": "2026-12-29T19:27:54.227Z",
   "scope": "local-environment offline functional certification",
   "dryRun": false,
   "results": [
     {
       "toolId": "detect-secrets",
       "status": "CERTIFIED",
-      "latencyMs": 296,
+      "latencyMs": 298,
       "message": "Detected synthetic private key and basic-auth credentials in a local fixture.",
       "error": null,
       "command": "detect-secrets scan ."
@@ -14,7 +14,7 @@
     {
       "toolId": "name-that-hash",
       "status": "CERTIFIED",
-      "latencyMs": 129,
+      "latencyMs": 127,
       "message": "Identified a synthetic MD5 hash offline.",
       "error": null,
       "command": "nth --text <hash>"
@@ -22,7 +22,7 @@
     {
       "toolId": "socid-extractor",
       "status": "CERTIFIED",
-      "latencyMs": 172,
+      "latencyMs": 168,
       "message": "Extracted a GitHub identity from a local JSON fixture.",
       "error": null,
       "command": "socid-extractor --file <fixture> --json"
@@ -30,7 +30,7 @@
     {
       "toolId": "gitleaks",
       "status": "CERTIFIED",
-      "latencyMs": 1140,
+      "latencyMs": 1144,
       "message": "Clean fixture passed and synthetic credentials were detected.",
       "error": null,
       "command": "gitleaks detect --source=<fixture> --no-git -f json"
@@ -38,7 +38,7 @@
     {
       "toolId": "trufflehog",
       "status": "CERTIFIED",
-      "latencyMs": 2656,
+      "latencyMs": 2663,
       "message": "Detected a synthetic AWS credential in a local Git repository without verification calls.",
       "error": null,
       "command": "trufflehog git file://<fixture> --json --no-verification --no-update"
@@ -46,7 +46,7 @@
     {
       "toolId": "httpx",
       "status": "CERTIFIED",
-      "latencyMs": 1669,
+      "latencyMs": 1659,
       "message": "HTTP probe returned structured 200 evidence from a local server.",
       "error": null,
       "command": "httpx -u <local-url> -silent -json"

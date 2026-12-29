@@ -31,15 +31,21 @@ export interface ToolCallEvidenceInput {
 }
 
 export async function emitToolCallEvidence(input: ToolCallEvidenceInput): Promise<EvidenceEvent> {
-  const action = input.decision === "DENY" ? "mcp.tool.denied" : input.error ? "mcp.tool.failed" : "mcp.tool.called";
+  const action = input.decision === "ALLOW"
+    ? (input.error ? "mcp.tool.failed" : "mcp.tool.called")
+    : input.decision === "ASK_CONFIRMATION"
+      ? "mcp.tool.confirmation_required"
+      : input.decision === "ESCALATE"
+        ? "mcp.tool.escalated"
+        : "mcp.tool.denied";
 
   const policyDecision = {
-    decision: (input.decision === "DENY" || input.decision === "ESCALATE" ? "DENY" : "ALLOW") as PolicyDecision["decision"],
+    decision: input.decision as PolicyDecision["decision"],
     reasons: input.denialReason ? [input.denialReason] : [],
     riskScore: input.observation?.riskScore ?? 0,
     requiredApprovals: input.decision === "ESCALATE" || input.decision === "ASK_CONFIRMATION" ? ["human_review"] : [],
     evidenceEventId: undefined,
-    safeFallback: input.decision === "DENY" ? "tool_not_executed" : "execute",
+    safeFallback: input.decision === "ALLOW" ? "execute" : "tool_not_executed",
   };
 
   const ledgerInput = {

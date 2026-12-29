@@ -21,6 +21,7 @@ import {
   redactSecrets,
   normalizeObservation,
   extractTarget,
+  validateToolArguments,
   __resetRateLimitStateForTests,
 } from "./governed-tool";
 import { emitToolCallEvidence, buildGovernedResult } from "./evidence-emitter";
@@ -29,6 +30,7 @@ import type { Principal } from "../server/types";
 
 const DEFAULT_CONCURRENCY_CAP = 5;
 const DEFAULT_TIMEOUT_MS = 30000;
+const DEFAULT_RATE_LIMIT_PER_MINUTE = 60;
 
 export interface ExecuteGovernedToolInput extends Omit<ToolCallRequest, "principal"> {
   principal: Principal;
@@ -83,9 +85,26 @@ export async function executeGovernedTool(input: ExecuteGovernedToolInput): Prom
     return { ...result, evidenceEventId: event.eventId };
   }
 
-  // ── 2. Rate limit + concurrency cap (R7) ─────────────────────────────
+  // ── 2. Validate arguments against the tool's declared schema ────────────
+  const validation = validateToolArguments(tool, args);
+  if (!validation.ok) {
+    const reason = validation.error ?? "invalid tool arguments";
+    const result = buildGovernedResult({
+      decision: "DENY", denialReason: reason,
+      observation: undefined, inferred: false, durationMs: Date.now() - start,
+      serverId, toolName: tool.namespacedName, ok: false, error: "invalid_tool_args", provenance,
+    });
+    const event = await emitToolCallEvidence({
+      missionId, principal, tool, namespacedTool, args: redactSecrets(args), target: extractTarget(args),
+      decision: "DENY", denialReason: reason, observation: undefined, inferred: false,
+      durationMs: result.durationMs, error: "invalid_tool_args", provenance,
+    });
+    return { ...result, evidenceEventId: event.eventId };
+  }
+
+  // ── 3. Rate limit + concurrency cap (R7) ─────────────────────────────
   const cap = tool.concurrencyCap ?? DEFAULT_CONCURRENCY_CAP;
-  const rate = checkRateLimit(serverId, tool.namespacedName, cap);
+  const rate = checkRateLimit(serverId, tool.namespacedName, DEFAULT_RATE_LIMIT_PER_MINUTE);
   if (!rate.allowed) {
     const result = buildGovernedResult({
       decision: "DENY", denialReason: `rate limit exceeded for ${tool.namespacedName}`,
@@ -197,5 +216,5 @@ export async function executeGovernedTool(input: ExecuteGovernedToolInput): Prom
   return { ...govResult, evidenceEventId: event.eventId };
 }
 
-export { mcpHost, classifySideEffect, policyGate, checkRateLimit, acquireConcurrencySlot, checkBudget, __resetRateLimitStateForTests, normalizeObservation, extractTarget, redactSecrets };
+export { mcpHost, classifySideEffect, policyGate, checkRateLimit, acquireConcurrencySlot, checkBudget, __resetRateLimitStateForTests, normalizeObservation, extractTarget, redactSecrets, validateToolArguments };
 export type { DiscoveredTool, GovernedToolResult, NormalizedObservation, ToolCallRequest };

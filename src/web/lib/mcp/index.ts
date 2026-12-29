@@ -1,7 +1,7 @@
 // DISHA 6.6 — MCP governed tool module barrel export
 // Mount, govern, remember — upstream tools stay in their own processes.
 
-export { mcpHost, McpHostClient, type McpServerEntry, type DiscoveredTool, type McpToolResult, type SideEffectClass } from "./host";
+export { mcpHost, McpHostClient, type McpServerEntry, type DiscoveredTool, type McpToolResult, type SideEffectClass, type ToolInputSchema } from "./host";
 export {
   executeGovernedTool,
   type ExecuteGovernedToolInput,
@@ -18,6 +18,7 @@ export {
   normalizeObservation,
   extractTarget,
   __resetRateLimitStateForTests,
+  validateToolArguments,
 } from "./execute";
 export { emitToolCallEvidence, type ToolCallEvidenceInput } from "./evidence-emitter";
 export {

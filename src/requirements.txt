@@ -1,4 +1,4 @@
-requests
-httpx
-pytest
-sqlite-utils
+requests==2.34.2
+httpx==0.28.1
+pytest==9.2.0
+sqlite-utils==3.38

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { getRedisClient } from "./redis";
+import { getEnv } from "./env";
 
 const WINDOW_SECONDS = 60;
 const MAX_ATTEMPTS = 5; // per window before lockout
@@ -18,14 +19,16 @@ function rateKey(scope: string, identity: string, pathname: string): string {
 }
 
 function clientIdentity(req: NextRequest): string {
-  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
-  if (cfIp) return `ip:${cfIp}`;
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return `ip:${realIp}`;
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const ips = forwarded.split(",").map((s) => s.trim()).filter(Boolean);
-    if (ips.length > 0) return `ip:${ips[0]}`;
+  if (getEnv().DISHA_TRUST_PROXY === "true") {
+    const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+    if (cfIp) return `ip:${cfIp}`;
+    const realIp = req.headers.get("x-real-ip")?.trim();
+    if (realIp) return `ip:${realIp}`;
+    const forwarded = req.headers.get("x-forwarded-for");
+    if (forwarded) {
+      const ips = forwarded.split(",").map((s) => s.trim()).filter(Boolean);
+      if (ips.length > 0) return `ip:${ips[0]}`;
+    }
   }
   return "ip:local";
 }
@@ -88,7 +91,11 @@ export async function checkAuthRateLimit(
 ): Promise<AttemptResult> {
   const pathname = req.nextUrl.pathname;
   const key = rateKey(scope, identity, pathname);
-  const result = (await redisIncr(key)) ?? memoryIncr(key);
+  const redisResult = await redisIncr(key);
+  if (!redisResult && getEnv().DISHA_REQUIRE_REDIS === "true") {
+    throw Object.assign(new Error("Shared rate limiter unavailable"), { status: 503 });
+  }
+  const result = redisResult ?? memoryIncr(key);
 
   if (result.count > MAX_ATTEMPTS) {
     return {

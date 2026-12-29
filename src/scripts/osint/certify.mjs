@@ -20,6 +20,7 @@ import http from "node:http";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const execFileAsync = promisify(execFile);
 const __filename = fileURLToPath(import.meta.url);
@@ -84,6 +85,16 @@ async function isExecutableAvailable(command) {
   return false;
 }
 
+async function resolveExecutablePath(command) {
+  if (command.includes(path.sep)) return (await fileExists(command)) ? command : null;
+  for (const dir of PATH_ENV.split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, command);
+    if (await fileExists(candidate)) return candidate;
+  }
+  return null;
+}
+
 async function makeGitRepo(dir) {
   await run("git", ["init", "-q"], { cwd: dir });
   await run("git", ["config", "user.email", "certification@disha.local"], { cwd: dir });
@@ -101,9 +112,17 @@ async function withTempDir(fn) {
   }
 }
 
+const syntheticAwsKeyId = ["AKIA", "Z7Q2M9X4C8V1N6B3"].join("");
+const syntheticAwsSecret = ["9f2K7sQ1vL8x", "R4mN6pW3tY0uJ5cB2hD8gF1qS7aZ"].join("");
 const syntheticSecret = [
-  'aws_access_key_id = AKIAZ7Q2M9X4C8V1N6B3',
-  'aws_secret_access_key = 9f2K7sQ1vL8xR4mN6pW3tY0uJ5cB2hD8gF1qS7aZ',
+  `aws_access_key_id = ${syntheticAwsKeyId}`,
+  `aws_secret_access_key = ${syntheticAwsSecret}`,
+].join("\n");
+const syntheticPrivateKey = [
+  ["-----BEGIN", "RSA PRIVATE", "KEY-----"].join(" "),
+  "MIIEfakefakefakefakefakefakefakefake",
+  ["-----END", "RSA PRIVATE", "KEY-----"].join(" "),
+  "",
 ].join("\n");
 
 const adapters = {
@@ -112,10 +131,7 @@ const adapters = {
     workerCommand: "detect-secrets scan {target}",
     run: async ({ command }) => withTempDir(async (dir) => {
       await fs.writeFile(path.join(dir, "config.py"), 'url = "https://user:pass@example.com"\n');
-      await fs.writeFile(
-        path.join(dir, "id_rsa"),
-        "-----BEGIN RSA PRIVATE KEY-----\nMIIEfakefakefakefakefakefakefakefake\n-----END RSA PRIVATE KEY-----\n",
-      );
+      await fs.writeFile(path.join(dir, "id_rsa"), syntheticPrivateKey);
       await makeGitRepo(dir);
       const result = await run(command, ["scan", "."], { cwd: dir });
       let parsed;
@@ -303,6 +319,13 @@ async function main() {
     });
 
     if (result.success && !dryRun) {
+      const binaryPath = await resolveExecutablePath(command);
+      if (!binaryPath) {
+        report.results[report.results.length - 1].status = "FAILED";
+        report.results[report.results.length - 1].error = `certified binary not found: ${command}`;
+        continue;
+      }
+      const binarySha256 = createHash("sha256").update(await fs.readFile(binaryPath)).digest("hex");
       entry.smokeResult = {
         success: true,
         latencyMs,
@@ -310,6 +333,8 @@ async function main() {
         outputSnippet: result.outputSnippet,
         command: result.command,
         certificationScope: "local-environment",
+        certificationBinary: path.basename(binaryPath),
+        certificationBinarySha256: binarySha256,
         certifiedAt: new Date().toISOString(),
       };
       entry.status = "EXECUTABLE_VERIFIED";

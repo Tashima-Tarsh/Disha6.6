@@ -42,10 +42,12 @@ export interface McpServerEntry {
   notes?: string;
 }
 
+export type ToolInputSchema = z.ZodTypeAny | Record<string, unknown> | boolean;
+
 export interface DiscoveredTool {
   serverId: string;
   namespacedName: string;          // e.g. "nuclei.scan"
-  inputSchema: z.ZodTypeAny;
+  inputSchema: ToolInputSchema;
   outputSchema?: z.ZodTypeAny;
   description: string;
   sideEffectClass: SideEffectClass;
@@ -82,6 +84,36 @@ function parseJsonRpcResponse(text: string): { id: string | number; result?: unk
   const parsed = JSON.parse(text);
   if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON-RPC response");
   return parsed as { id: string | number; result?: unknown; error?: unknown };
+}
+
+function parseSseEvent(block: string): { event: string; data: string } {
+  let event = "message";
+  const data: string[] = [];
+  for (const line of block.split(/\r?\n/)) {
+    if (line.startsWith("event:")) event = line.slice(6).trim();
+    else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+  }
+  return { event, data: data.join("\n") };
+}
+
+function parseSseJsonRpc(text: string, expectedId: string | number): { id: string | number; result?: unknown; error?: unknown } {
+  const messages: Array<{ id: string | number; result?: unknown; error?: unknown }> = [];
+  for (const block of text.split(/\r?\n\r?\n/)) {
+    const data = block
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith("data:"))
+      .map((line) => line.slice(5).trimStart())
+      .join("\n");
+    if (!data) continue;
+    try {
+      messages.push(parseJsonRpcResponse(data));
+    } catch {
+      // Ignore non-JSON SSE frames (comments, heartbeats, endpoint events).
+    }
+  }
+  const match = messages.find((message) => String(message.id) === String(expectedId)) ?? messages.at(-1);
+  if (!match) throw new Error("SSE response contained no JSON-RPC message");
+  return match;
 }
 
 // Explicit deny rules take precedence over allow rules.
@@ -227,7 +259,7 @@ export class McpHostClient extends EventEmitter {
       await this.registerDiscoveredTool({
         serverId,
         namespacedName: `${serverId}.${tool.name}`,
-        inputSchema: tool.inputSchema ? (tool.inputSchema as z.ZodTypeAny) : z.any(),
+        inputSchema: tool.inputSchema ? (tool.inputSchema as ToolInputSchema) : z.any(),
         outputSchema: tool.outputSchema ? (tool.outputSchema as z.ZodTypeAny) : undefined,
         description: tool.description ?? "",
         sideEffectClass: entry.sideEffectClass,
@@ -250,6 +282,7 @@ export class McpHostClient extends EventEmitter {
 
   private async httpJsonRpc(url: string, method: string, params?: unknown, headers: Record<string, string> = {}): Promise<unknown> {
     const body = jsonRpcRequest(method, params, this.seq++);
+    const requestId = JSON.parse(body).id as string | number;
     return new Promise((resolve, reject) => {
       const parsedUrl = new URL(url);
       const isHttps = parsedUrl.protocol === "https:";
@@ -273,7 +306,15 @@ export class McpHostClient extends EventEmitter {
         res.on("data", (c) => (data += c));
         res.on("end", () => {
           try {
-            resolve(parseJsonRpcResponse(data));
+            const contentType = String(res.headers["content-type"] ?? "");
+            const parsed = contentType.includes("text/event-stream")
+              ? parseSseJsonRpc(data, requestId)
+              : parseJsonRpcResponse(data);
+            if (parsed.error) {
+              reject(new Error(`MCP HTTP ${method}: ${JSON.stringify(parsed.error)}`));
+              return;
+            }
+            resolve(parsed.result);
           } catch (err) {
             reject(new Error(`MCP HTTP ${method}: invalid response ${data.slice(0, 200)}`));
           }
@@ -286,18 +327,134 @@ export class McpHostClient extends EventEmitter {
     });
   }
 
+  private async sseJsonRpc(entry: McpServerEntry, method: string, params?: unknown): Promise<unknown> {
+    if (!entry.url) throw new Error(`Server ${entry.id} has no URL`);
+    const requestId = String(this.seq++);
+    const body = jsonRpcRequest(method, params, requestId);
+    const authHeaders: Record<string, string> = {};
+    if (entry.auth) authHeaders[entry.auth.header] = entry.auth.value;
+    const sseUrl = new URL(entry.url);
+    const client = sseUrl.protocol === "https:" ? https : http;
+
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let buffer = "";
+      let getRequest: http.ClientRequest | undefined;
+      let postRequest: http.ClientRequest | undefined;
+      let timer: NodeJS.Timeout | undefined;
+
+      const finish = (error?: Error, result?: unknown) => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        try { getRequest?.destroy(); } catch {}
+        try { postRequest?.destroy(); } catch {}
+        if (error) reject(error);
+        else resolve(result);
+      };
+
+      const postToEndpoint = (endpoint: string) => {
+        let endpointUrl: URL;
+        try {
+          endpointUrl = new URL(endpoint, entry.url);
+        } catch {
+          finish(new Error("MCP SSE returned an invalid endpoint"));
+          return;
+        }
+        const postClient = endpointUrl.protocol === "https:" ? https : http;
+        postRequest = postClient.request({
+          hostname: endpointUrl.hostname,
+          port: endpointUrl.port,
+          path: endpointUrl.pathname + endpointUrl.search,
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "accept": "application/json, text/event-stream",
+            "content-length": Buffer.byteLength(body),
+            ...authHeaders,
+          },
+        }, (res) => {
+          let data = "";
+          res.on("data", (chunk) => (data += chunk));
+          res.on("end", () => {
+            if (!data.trim()) return;
+            try {
+              const contentType = String(res.headers["content-type"] ?? "");
+              const parsed = contentType.includes("text/event-stream")
+                ? parseSseJsonRpc(data, requestId)
+                : parseJsonRpcResponse(data);
+              if (String(parsed.id) !== requestId) return;
+              if (parsed.error) finish(new Error(`MCP SSE ${method}: ${JSON.stringify(parsed.error)}`));
+              else finish(undefined, parsed.result);
+            } catch {
+              // Some SSE servers acknowledge the POST and answer on the stream.
+            }
+          });
+        });
+        postRequest.on("error", (error) => finish(error));
+        postRequest.write(body);
+        postRequest.end();
+      };
+
+      timer = setTimeout(() => finish(new Error(`MCP SSE ${method} timed out`)), entry.timeoutMs ?? 15000);
+      getRequest = client.request({
+        hostname: sseUrl.hostname,
+        port: sseUrl.port,
+        path: sseUrl.pathname + sseUrl.search,
+        method: "GET",
+        headers: { accept: "text/event-stream", ...authHeaders },
+      }, (res) => {
+        if (res.statusCode && res.statusCode >= 400) {
+          finish(new Error(`MCP SSE HTTP ${res.statusCode}`));
+          return;
+        }
+        res.on("data", (chunk: Buffer) => {
+          buffer += chunk.toString("utf8").replace(/\r\n/g, "\n");
+          let index: number;
+          while ((index = buffer.indexOf("\n\n")) >= 0) {
+            const block = buffer.slice(0, index);
+            buffer = buffer.slice(index + 2);
+            const event = parseSseEvent(block);
+            if (!event.data) continue;
+            if (event.event === "endpoint") {
+              postToEndpoint(event.data);
+              continue;
+            }
+            if (event.event !== "message") continue;
+            try {
+              const parsed = parseJsonRpcResponse(event.data);
+              if (String(parsed.id) !== requestId) continue;
+              if (parsed.error) finish(new Error(`MCP SSE ${method}: ${JSON.stringify(parsed.error)}`));
+              else finish(undefined, parsed.result);
+            } catch {
+              // Ignore non-JSON message frames.
+            }
+          }
+        });
+        res.on("error", (error) => finish(error));
+        res.on("end", () => {
+          if (!settled) finish(new Error("MCP SSE stream closed before response"));
+        });
+      });
+      getRequest.on("error", (error) => finish(error));
+      getRequest.end();
+    });
+  }
+
   async discoverHttpTools(entry: McpServerEntry): Promise<void> {
     if (!entry.url) throw new Error(`Server ${entry.id} has no URL`);
     const headers: Record<string, string> = {};
     if (entry.auth) headers[entry.auth.header] = entry.auth.value;
-    const result = await this.httpJsonRpc(`${entry.url}/mcp`, "tools/list", {}, headers);
+    const result = entry.transport === "sse"
+      ? await this.sseJsonRpc(entry, "tools/list", {})
+      : await this.httpJsonRpc(`${entry.url}/mcp`, "tools/list", {}, headers);
     const list = result as McpListToolsResult;
     for (const tool of list.tools ?? []) {
       if (!permitsTool(entry, tool.name)) continue;
       await this.registerDiscoveredTool({
         serverId: entry.id,
         namespacedName: `${entry.id}.${tool.name}`,
-        inputSchema: tool.inputSchema ? (tool.inputSchema as z.ZodTypeAny) : z.any(),
+        inputSchema: tool.inputSchema ? (tool.inputSchema as ToolInputSchema) : z.any(),
         outputSchema: tool.outputSchema ? (tool.outputSchema as z.ZodTypeAny) : undefined,
         description: tool.description ?? "",
         sideEffectClass: entry.sideEffectClass,
@@ -314,7 +471,9 @@ export class McpHostClient extends EventEmitter {
     if (!entry.url) throw new Error(`Server ${entry.id} has no URL`);
     const headers: Record<string, string> = {};
     if (entry.auth) headers[entry.auth.header] = entry.auth.value;
-    const result = await this.httpJsonRpc(`${entry.url}/mcp`, "tools/call", { name: toolName, arguments: args }, headers);
+    const result = entry.transport === "sse"
+      ? await this.sseJsonRpc(entry, "tools/call", { name: toolName, arguments: args })
+      : await this.httpJsonRpc(`${entry.url}/mcp`, "tools/call", { name: toolName, arguments: args }, headers);
     return this.normalizeToolResult(result);
   }
 
