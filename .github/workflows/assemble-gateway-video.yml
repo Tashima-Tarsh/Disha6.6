@@ -4,7 +4,6 @@ on:
     branches: [main]
     paths:
       - 'src/gateway/.media-parts/**'
-      - '.github/workflows/assemble-gateway-video.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,7 +20,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
+      - name: Check for media parts
+        id: parts
+        shell: bash
+        run: |
+          if [ -d src/gateway/.media-parts ] && [ "$(find src/gateway/.media-parts -name 'video.part-*.b64' | wc -l)" -eq 15 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Reassemble and SHA256-verify the original video
+        if: steps.parts.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -30,6 +39,7 @@ jobs:
           cat src/gateway/.media-parts/video.part-*.b64 | base64 --decode > src/gateway/media/disha66-gateway.mp4
           echo 'bb465ba74a564e92e73cc3809bd140c0615c7a6bac1972dc49d4916aaf9e42a3  src/gateway/media/disha66-gateway.mp4' | sha256sum --check
       - name: Commit verified video and open PR
+        if: steps.parts.outputs.ready == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
