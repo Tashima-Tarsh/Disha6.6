@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 import sys
 
 import pytest
@@ -18,8 +19,15 @@ from disha.brain.vyuha import build_dharma_yudh_vyuha_plan, select_vyuha
 
 
 def test_brain_package_import_is_lazy() -> None:
-    assert "disha.brain.app" not in sys.modules
-    assert "fastapi" not in sys.modules
+    # Verify laziness in a fresh interpreter so the assertion does not depend
+    # on which other tests ran first in the same pytest session.
+    code = (
+        "import sys, disha.brain;"
+        "assert 'disha.brain.app' not in sys.modules, 'disha.brain.app imported eagerly';"
+        "assert 'fastapi' not in sys.modules, 'fastapi imported eagerly'"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 def test_brain_cli_targets_the_fastapi_application(monkeypatch: pytest.MonkeyPatch) -> None:
