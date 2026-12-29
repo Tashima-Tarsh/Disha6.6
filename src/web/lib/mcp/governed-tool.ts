@@ -18,11 +18,12 @@
 // R5 VERIFIED requires human review. R6 Out of scope = DENY. R7 Fail closed.
 
 import type { z } from "zod";
-import { mcpHost, DiscoveredTool, McpToolResult, SideEffectClass } from "./host";
+import { mcpHost, DiscoveredTool, McpToolResult, SideEffectClass, McpTrustLevel } from "./host";
 import { appendEvidenceEvent } from "../unified/evidence-ledger";
 import { hashValue } from "../unified/hash";
 import type { EvidenceEvent } from "../unified/contracts";
 import type { Principal } from "../server/types";
+import type { ToolTrustState } from "./tool-provenance";
 
 export type GovernedDecision = "ALLOW" | "DENY" | "ASK_CONFIRMATION" | "ESCALATE";
 
@@ -46,6 +47,11 @@ export interface GovernedToolResult {
   durationMs: number;
   serverId: string;
   toolName: string;
+  provenance?: {
+    fingerprint: string;
+    trustState: ToolTrustState;
+    serverTrustLevel: McpTrustLevel;
+  };
 }
 
 export interface NormalizedObservation {

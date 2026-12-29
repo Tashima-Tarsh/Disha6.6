@@ -17,6 +17,7 @@ DISHA 6.6 is a modular, policy-gated intelligence and evidence platform. Its Nex
 - **Audit and integrity:** record evidence events and persist mission summaries with referenced evidence IDs and result-hash verification.
 - **Defensive security extensions:** support policy-reviewed defensive proposals, honeypot telemetry intake and bounded research—not autonomous offensive operations.
 - **Source and tool governance:** catalog upstream tools separately from installed, configured, reachable and smoke-tested integrations.
+- **Agent tool provenance:** hash MCP tool manifests, detect silent rug-pulls and instruction-like content, require approval before execution, and record every tool decision in the evidence ledger.
 - **Human accountability:** distinguish evidence, hypotheses, verification gaps and decisions requiring confirmation or escalation.
 
 > **Verification status:** These are repository capabilities and architectural boundaries, not a claim that every optional service is deployed, every integration is live, or the system has passed end-to-end production acceptance. Check [local runtime verification](src/docs/production/CANONICAL_RUNTIME.md) and the latest [CI runs](https://github.com/Tashima-Tarsh/Disha6.6/actions) for environment-specific evidence. No software README can establish a guaranteed search-engine ranking or 100% operational reliability.

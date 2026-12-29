@@ -24,6 +24,7 @@ import {
   __resetRateLimitStateForTests,
 } from "./governed-tool";
 import { emitToolCallEvidence, buildGovernedResult } from "./evidence-emitter";
+import { evaluateToolProvenanceGate, emitToolProvenanceDeniedEvidence } from "./tool-provenance";
 import type { Principal } from "../server/types";
 
 const DEFAULT_CONCURRENCY_CAP = 5;
@@ -60,6 +61,28 @@ export async function executeGovernedTool(input: ExecuteGovernedToolInput): Prom
   const serverId = tool.serverId;
   const entry = mcpHost.getServer(serverId);
 
+  // ── 1b. Tool provenance gate (manifest + approval state) ──────────────
+  const provenanceGate = evaluateToolProvenanceGate(tool, entry?.trustLevel);
+  const provenance = {
+    fingerprint: provenanceGate.record.fingerprint,
+    trustState: provenanceGate.record.trustState,
+    serverTrustLevel: provenanceGate.record.serverTrustLevel,
+  };
+  if (provenanceGate.decision !== "ALLOW") {
+    const reason = provenanceGate.reason ?? "tool provenance denied";
+    const event = await emitToolProvenanceDeniedEvidence(tool, provenanceGate.record, {
+      missionId,
+      actor: principal.userId,
+      reason,
+    });
+    const result = buildGovernedResult({
+      decision: "DENY", denialReason: reason,
+      observation: undefined, inferred: false, durationMs: Date.now() - start,
+      serverId, toolName: tool.namespacedName, ok: false, error: "provenance_denied", provenance,
+    });
+    return { ...result, evidenceEventId: event.eventId };
+  }
+
   // ── 2. Rate limit + concurrency cap (R7) ─────────────────────────────
   const cap = tool.concurrencyCap ?? DEFAULT_CONCURRENCY_CAP;
   const rate = checkRateLimit(serverId, tool.namespacedName, cap);
@@ -68,10 +91,12 @@ export async function executeGovernedTool(input: ExecuteGovernedToolInput): Prom
       decision: "DENY", denialReason: `rate limit exceeded for ${tool.namespacedName}`,
       observation: undefined, inferred: false, durationMs: Date.now() - start,
       serverId, toolName: tool.namespacedName, ok: false, error: "rate_limited",
+      provenance,
     });
     const event = await emitToolCallEvidence({
       missionId, principal, tool, namespacedTool, args: redactSecrets(args), target: extractTarget(args),
       decision: "DENY", denialReason: result.denialReason, observation: undefined, inferred: false, durationMs: result.durationMs, error: "rate_limited",
+      provenance,
     });
     return { ...result, evidenceEventId: event.eventId };
   }
@@ -85,10 +110,12 @@ export async function executeGovernedTool(input: ExecuteGovernedToolInput): Prom
       decision: "DENY", denialReason: budgetOk.reason ?? "budget exhausted",
       observation: undefined, inferred: false, durationMs: Date.now() - start,
       serverId, toolName: tool.namespacedName, ok: false, error: "budget_exhausted",
+      provenance,
     });
     const event = await emitToolCallEvidence({
       missionId, principal, tool, namespacedTool, args: redactSecrets(args), target: extractTarget(args),
       decision: "DENY", denialReason: result.denialReason, observation: undefined, inferred: false, durationMs: result.durationMs, error: "budget_exhausted",
+      provenance,
     });
     return { ...result, evidenceEventId: event.eventId };
   }
@@ -105,10 +132,12 @@ export async function executeGovernedTool(input: ExecuteGovernedToolInput): Prom
       decision: gate.decision, denialReason: gate.reason,
       observation: undefined, inferred: false, durationMs: Date.now() - start,
       serverId, toolName: tool.namespacedName, ok: false, error: isDenied ? gate.reason : undefined,
+      provenance,
     });
     const event = await emitToolCallEvidence({
       missionId, principal, tool, namespacedTool, args: redactSecrets(args), target,
       decision: gate.decision, denialReason: gate.reason, observation: undefined, inferred: false, durationMs: result.durationMs, error: isDenied ? gate.reason : undefined,
+      provenance,
     });
     return { ...result, evidenceEventId: event.eventId };
   }
@@ -157,10 +186,12 @@ export async function executeGovernedTool(input: ExecuteGovernedToolInput): Prom
     decision, denialReason: error,
     observation, inferred: observation.inferred, durationMs,
     serverId, toolName: tool.namespacedName, ok: result.ok && !error, error,
+    provenance,
   });
   const event = await emitToolCallEvidence({
     missionId, principal, tool, namespacedTool, args: redactSecrets(args), target,
     decision, denialReason: error, observation, inferred: observation.inferred, durationMs, error,
+    provenance,
   });
 
   return { ...govResult, evidenceEventId: event.eventId };

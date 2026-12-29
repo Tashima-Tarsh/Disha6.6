@@ -27,6 +27,7 @@ export interface ToolCallEvidenceInput {
   inferred: boolean;
   durationMs: number;
   error?: string;
+  provenance?: GovernedToolResult["provenance"];
 }
 
 export async function emitToolCallEvidence(input: ToolCallEvidenceInput): Promise<EvidenceEvent> {
@@ -51,6 +52,7 @@ export async function emitToolCallEvidence(input: ToolCallEvidenceInput): Promis
       args: input.args,
       target: input.target,
       mayMutate: undefined, // not stored in args; kept out of evidence to avoid logging flags
+      provenance: input.provenance,
     },
     output: input.error
       ? { error: input.error, inferred: input.inferred }
@@ -77,6 +79,7 @@ export function buildGovernedResult({
   toolName,
   ok,
   error,
+  provenance,
 }: {
   decision: GovernedToolResult["decision"];
   denialReason?: string;
@@ -87,6 +90,7 @@ export function buildGovernedResult({
   toolName: string;
   ok: boolean;
   error?: string;
+  provenance?: GovernedToolResult["provenance"];
 }): GovernedToolResult {
   return {
     ok,
@@ -99,5 +103,6 @@ export function buildGovernedResult({
     durationMs,
     serverId,
     toolName,
+    provenance,
   };
 }

@@ -20,6 +20,24 @@ export {
   __resetRateLimitStateForTests,
 } from "./execute";
 export { emitToolCallEvidence, type ToolCallEvidenceInput } from "./evidence-emitter";
+export {
+  analyzeToolManifest,
+  approveTool,
+  canonicalToolManifest,
+  emitToolProvenanceDeniedEvidence,
+  evaluateToolProvenanceGate,
+  fingerprintToolManifest,
+  getToolProvenance,
+  listToolProvenance,
+  quarantineTool,
+  recordDiscoveredTool,
+  __resetToolProvenanceForTests,
+  type ToolFindingSeverity,
+  type ToolManifestFinding,
+  type ToolProvenanceDecision,
+  type ToolProvenanceRecord,
+  type ToolTrustState,
+} from "./tool-provenance";
 
 // Upstream MCP server adapters (defensive cybersecurity integrations).
 export {
