@@ -641,6 +641,12 @@ export interface ModelGatewayResponse {
   capabilitiesUsed: string[];
 }
 
+type InferenceResult = {
+  responseText: string;
+  reasoningChain: string;
+  providerUsed: string;
+};
+
 export class UniversalModelGateway {
   private static localOnlyModeOverride: boolean | null = null;
 
@@ -666,67 +672,68 @@ export class UniversalModelGateway {
    * Discovers currently installed models from local Ollama daemon.
    */
   static async discoverInstalledModels(): Promise<ModelEntry[]> {
+    const installedTags = await this.fetchInstalledOllamaTags();
+    const mappedCatalog = this.mergeKnownProfiles(installedTags);
+    this.addDiscoveredOllamaModels(mappedCatalog, installedTags);
+    return mappedCatalog;
+  }
+
+  private static async fetchInstalledOllamaTags(): Promise<string[]> {
     const env = getEnv();
     const ollamaUrl = env.OLLAMA_NATIVE_BASE_URL || "http://127.0.0.1:11434";
-
-    let installedTags: string[] = [];
-
     try {
       const res = await fetch(`${ollamaUrl}/api/tags`, {
         signal: AbortSignal.timeout(5000),
       });
-      if (res.ok) {
-        const json = (await res.json()) as { models?: Array<{ name: string; size?: number; details?: Record<string, unknown> }> };
-        installedTags = (json.models || []).map((m) => m.name);
-      }
+      if (!res.ok) return [];
+      const json = (await res.json()) as { models?: Array<{ name: string; size?: number; details?: Record<string, unknown> }> };
+      return (json.models || []).map((m) => m.name);
     } catch {
-      // Ollama not responding or offline
+      return [];
     }
+  }
 
-    // Merge discovered tags with known profiles
-    const mappedCatalog = KNOWN_MODEL_PROFILES.map((profile) => {
-      if (profile.provider === "ollama") {
-        const isInstalled = installedTags.some(
-          (t) => t === profile.tag || t === `${profile.tag}:latest` || profile.tag.startsWith(t)
-        );
-        return {
-          ...profile,
-          status: (isInstalled ? "healthy" : "available") as "healthy" | "available",
-        };
-      }
-      return profile;
+  private static mergeKnownProfiles(installedTags: string[]): ModelEntry[] {
+    return KNOWN_MODEL_PROFILES.map((profile) => {
+      if (profile.provider !== "ollama") return profile;
+      const isInstalled = installedTags.some(
+        (tag) => tag === profile.tag || tag === `${profile.tag}:latest` || profile.tag.startsWith(tag),
+      );
+      return {
+        ...profile,
+        status: (isInstalled ? "healthy" : "available") as "healthy" | "available",
+      };
     });
+  }
 
-    // Dynamically surface any installed open-source Ollama models not in static profiles
+  private static addDiscoveredOllamaModels(catalog: ModelEntry[], installedTags: string[]): void {
     for (const rawTag of installedTags) {
       const cleanTag = rawTag.replace(/:latest$/, "");
-      const alreadyPresent = mappedCatalog.some(
-        (p) => p.tag === rawTag || p.tag === cleanTag || p.id === cleanTag || rawTag.startsWith(p.tag)
+      const alreadyPresent = catalog.some(
+        (profile) => profile.tag === rawTag || profile.tag === cleanTag || profile.id === cleanTag || rawTag.startsWith(profile.tag),
       );
-      if (!alreadyPresent) {
-        mappedCatalog.unshift({
-          id: cleanTag.replace(/[^a-zA-Z0-9_-]/g, "-"),
-          name: `Ollama: ${cleanTag}`,
-          tag: rawTag,
-          provider: "ollama",
-          isLocal: true,
-          family: cleanTag.split(":")[0],
-          status: "healthy",
-          capabilities: {
-            chat: true,
-            reasoning: cleanTag.includes("r1") || cleanTag.includes("reason"),
-            tool_calling: true,
-            structured_output: true,
-            vision: cleanTag.includes("vision") || cleanTag.includes("llava"),
-            embeddings: cleanTag.includes("embed"),
-            streaming: true,
-          },
-          description: `Discovered local model installed in Ollama runtime (${rawTag}).`,
-        });
-      }
-    }
+      if (alreadyPresent) continue;
 
-    return mappedCatalog;
+      catalog.unshift({
+        id: cleanTag.replace(/[^a-zA-Z0-9_-]/g, "-"),
+        name: `Ollama: ${cleanTag}`,
+        tag: rawTag,
+        provider: "ollama",
+        isLocal: true,
+        family: cleanTag.split(":")[0],
+        status: "healthy",
+        capabilities: {
+          chat: true,
+          reasoning: cleanTag.includes("r1") || cleanTag.includes("reason"),
+          tool_calling: true,
+          structured_output: true,
+          vision: cleanTag.includes("vision") || cleanTag.includes("llava"),
+          embeddings: cleanTag.includes("embed"),
+          streaming: true,
+        },
+        description: `Discovered local model installed in Ollama runtime (${rawTag}).`,
+      });
+    }
   }
 
   /**
@@ -748,102 +755,140 @@ export class UniversalModelGateway {
   static async execute(req: ModelGatewayRequest): Promise<ModelGatewayResponse> {
     const startTime = Date.now();
     const isLocalOnly = this.isLocalOnly();
+    const modelProfile = await this.resolveModel(req.model);
 
-    // 1. Resolve requested model or fallback to default
-    const catalog = await this.discoverInstalledModels();
-    const requestedModelTag = req.model.trim().toLowerCase();
-    const modelProfile = catalog.find(
-      (m) => m.id.toLowerCase() === requestedModelTag || m.tag.toLowerCase() === requestedModelTag || m.tag.toLowerCase().startsWith(requestedModelTag)
-    ) || catalog.find((m) => m.tag === "qwen2.5:7b") || KNOWN_MODEL_PROFILES.find((m) => m.tag === "qwen2.5:7b") || KNOWN_MODEL_PROFILES[0];
-
-    // 2. PRIVACY GATE: If Local-Only Mode is active, drop non-local cloud models
-    if (isLocalOnly && !modelProfile.isLocal) {
-      await emitRuntimeEvent("model.privacy_blocked", {
-        requestedModel: req.model,
-        reason: "DISHA_LOCAL_ONLY_MODE active. Cloud egress prohibited.",
-      }, req.activeContext?.missionId ?? "privacy-gate");
-
-      throw Object.assign(
-        new Error(`[PRIVACY GATE] Cloud provider '${modelProfile.provider}' blocked. DISHA is in Sovereign Local-Only Mode to prevent sensitive case data egress.`),
-        { status: 403, code: "LOCAL_ONLY_MODE_ENFORCED" }
-      );
-    }
-
-    // 3. Check requested capabilities
-    let capabilitiesMet = true;
-    if (req.requiredCapabilities && req.requiredCapabilities.length > 0) {
-      const check = this.validateCapabilities(modelProfile, req.requiredCapabilities);
-      capabilitiesMet = check.valid;
-      if (!check.valid) {
-        console.warn(`[model-gateway] Model ${modelProfile.tag} lacks capabilities: ${check.missing.join(", ")}`);
-      }
-    }
-
-    // 4. Dispatch to Inference Runtime
-    let responseText = "";
-    let reasoningChain = "";
-    let providerUsed: string = modelProfile.provider;
-
-    if (modelProfile.provider === "ollama") {
-      const release = await localOllamaConcurrency.acquire();
-      try {
-        const ollamaRes = await this.callOllamaNative(modelProfile.tag, req);
-        responseText = ollamaRes.content;
-        reasoningChain = ollamaRes.reasoning;
-        providerUsed = "ollama.local";
-
-        const isRefusal = /^(i('m| am) sorry|i cannot assist|i cannot fulfill|i am unable to|as an ai language model)/i.test(responseText.trim());
-        const isEvasion = Boolean(
-          (req.activeContext?.investigationTarget || req.activeContext?.targetType) &&
-          /^(hello!|hi!|what would you like to search)/i.test(responseText.trim())
-        );
-        if (isRefusal || isEvasion) {
-          throw new Error(`Model ${modelProfile.tag} did not produce a usable evidence response.`);
-        }
-      } catch (err) {
-        console.warn(`[UniversalModelGateway] Model ${modelProfile.tag} error or timeout:`, err);
-        const sovereign = this.synthesizeSovereign(req, modelProfile);
-        responseText = sovereign.content;
-        reasoningChain = sovereign.reasoning;
-        providerUsed = "disha.sovereign.fallback";
-      } finally {
-        release();
-      }
-    } else if (modelProfile.provider === "openai" && !isLocalOnly) {
-      const openAiRes = await this.callOpenAi(modelProfile.tag, req);
-      responseText = openAiRes.content;
-      providerUsed = "openai.cloud";
-    } else {
-      // Sovereign internal mesh
-      const sovereign = this.synthesizeSovereign(req, modelProfile);
-      responseText = sovereign.content;
-      reasoningChain = sovereign.reasoning;
-      providerUsed = "disha.sovereign";
-    }
-
+    await this.enforceLocalOnlyPrivacy(req, modelProfile, isLocalOnly);
+    const capabilitiesMet = this.checkRequestedCapabilities(req, modelProfile);
+    const inference = await this.dispatchInference(modelProfile, req, isLocalOnly);
     const durationMs = Date.now() - startTime;
 
-    // Record audit event in ledger if mission context is present
-    if (req.activeContext?.missionId) {
-      try {
-        await appendEvidenceEvent({
-          missionId: req.activeContext.missionId,
-          actor: "universal-model-gateway",
-          action: "model_inference_executed",
-          input: { model: modelProfile.tag, provider: providerUsed, isLocal: modelProfile.isLocal },
-          output: { durationMs, length: responseText.length, hasReasoning: Boolean(reasoningChain) },
-        });
-      } catch {
-        // Degrade gracefully if DB is offline or schema is pending
-      }
-    }
+    await this.recordInferenceEvidence(req, modelProfile, inference, durationMs);
+    return this.buildGatewayResponse(modelProfile, inference, capabilitiesMet, durationMs);
+  }
 
-    const usedFallback = providerUsed === "disha.sovereign.fallback" || providerUsed === "disha.sovereign";
-    const hasContent = responseText.length > 0;
-    const hasReasoning = reasoningChain.length > 0;
-    // Confidence derived from observable evidence, not a hardcoded constant:
-    // real local inference with content + reasoning + requested capabilities met → highest;
-    // content without reasoning → moderate; fallback or missing content → low/zero.
+  private static async resolveModel(requestedModel: string): Promise<ModelEntry> {
+    const catalog = await this.discoverInstalledModels();
+    const requestedModelTag = requestedModel.trim().toLowerCase();
+    return catalog.find(
+      (model) => model.id.toLowerCase() === requestedModelTag
+        || model.tag.toLowerCase() === requestedModelTag
+        || model.tag.toLowerCase().startsWith(requestedModelTag),
+    ) || catalog.find((model) => model.tag === "qwen2.5:7b")
+      || KNOWN_MODEL_PROFILES.find((model) => model.tag === "qwen2.5:7b")
+      || KNOWN_MODEL_PROFILES[0];
+  }
+
+  private static async enforceLocalOnlyPrivacy(
+    req: ModelGatewayRequest,
+    modelProfile: ModelEntry,
+    isLocalOnly: boolean,
+  ): Promise<void> {
+    if (!isLocalOnly || modelProfile.isLocal) return;
+
+    await emitRuntimeEvent("model.privacy_blocked", {
+      requestedModel: req.model,
+      reason: "DISHA_LOCAL_ONLY_MODE active. Cloud egress prohibited.",
+    }, req.activeContext?.missionId ?? "privacy-gate");
+
+    throw Object.assign(
+      new Error(`[PRIVACY GATE] Cloud provider '${modelProfile.provider}' blocked. DISHA is in Sovereign Local-Only Mode to prevent sensitive case data egress.`),
+      { status: 403, code: "LOCAL_ONLY_MODE_ENFORCED" },
+    );
+  }
+
+  private static checkRequestedCapabilities(req: ModelGatewayRequest, modelProfile: ModelEntry): boolean {
+    if (!req.requiredCapabilities || req.requiredCapabilities.length === 0) return true;
+    const check = this.validateCapabilities(modelProfile, req.requiredCapabilities);
+    if (!check.valid) {
+      console.warn(`[model-gateway] Model ${modelProfile.tag} lacks capabilities: ${check.missing.join(", ")}`);
+    }
+    return check.valid;
+  }
+
+  private static async dispatchInference(
+    modelProfile: ModelEntry,
+    req: ModelGatewayRequest,
+    isLocalOnly: boolean,
+  ): Promise<InferenceResult> {
+    if (modelProfile.provider === "ollama") {
+      return this.executeOllamaInference(modelProfile, req);
+    }
+    if (modelProfile.provider === "openai" && !isLocalOnly) {
+      const openAiRes = await this.callOpenAi(modelProfile.tag, req);
+      return { responseText: openAiRes.content, reasoningChain: "", providerUsed: "openai.cloud" };
+    }
+    const sovereign = this.synthesizeSovereign(req, modelProfile);
+    return {
+      responseText: sovereign.content,
+      reasoningChain: sovereign.reasoning,
+      providerUsed: "disha.sovereign",
+    };
+  }
+
+  private static async executeOllamaInference(modelProfile: ModelEntry, req: ModelGatewayRequest): Promise<InferenceResult> {
+    const release = await localOllamaConcurrency.acquire();
+    try {
+      const ollamaRes = await this.callOllamaNative(modelProfile.tag, req);
+      const isRefusal = /^(i('m| am) sorry|i cannot assist|i cannot fulfill|i am unable to|as an ai language model)/i.test(ollamaRes.content.trim());
+      const isEvasion = Boolean(
+        (req.activeContext?.investigationTarget || req.activeContext?.targetType) &&
+        /^(hello!|hi!|what would you like to search)/i.test(ollamaRes.content.trim()),
+      );
+      if (isRefusal || isEvasion) {
+        throw new Error(`Model ${modelProfile.tag} did not produce a usable evidence response.`);
+      }
+      return {
+        responseText: ollamaRes.content,
+        reasoningChain: ollamaRes.reasoning,
+        providerUsed: "ollama.local",
+      };
+    } catch (err) {
+      console.warn(`[UniversalModelGateway] Model ${modelProfile.tag} error or timeout:`, err);
+      const sovereign = this.synthesizeSovereign(req, modelProfile);
+      return {
+        responseText: sovereign.content,
+        reasoningChain: sovereign.reasoning,
+        providerUsed: "disha.sovereign.fallback",
+      };
+    } finally {
+      release();
+    }
+  }
+
+  private static async recordInferenceEvidence(
+    req: ModelGatewayRequest,
+    modelProfile: ModelEntry,
+    inference: InferenceResult,
+    durationMs: number,
+  ): Promise<void> {
+    if (!req.activeContext?.missionId) return;
+    try {
+      await appendEvidenceEvent({
+        missionId: req.activeContext.missionId,
+        actor: "universal-model-gateway",
+        action: "model_inference_executed",
+        input: { model: modelProfile.tag, provider: inference.providerUsed, isLocal: modelProfile.isLocal },
+        output: {
+          durationMs,
+          length: inference.responseText.length,
+          hasReasoning: Boolean(inference.reasoningChain),
+        },
+      });
+    } catch {
+      // Degrade gracefully if DB is offline or schema is pending
+    }
+  }
+
+  private static buildGatewayResponse(
+    modelProfile: ModelEntry,
+    inference: InferenceResult,
+    capabilitiesMet: boolean,
+    durationMs: number,
+  ): ModelGatewayResponse {
+    const usedFallback = inference.providerUsed === "disha.sovereign.fallback"
+      || inference.providerUsed === "disha.sovereign";
+    const hasContent = inference.responseText.length > 0;
+    const hasReasoning = inference.reasoningChain.length > 0;
     const confidence = usedFallback
       ? 0
       : hasContent && hasReasoning && capabilitiesMet
@@ -851,17 +896,18 @@ export class UniversalModelGateway {
         : hasContent
           ? 0.5
           : 0;
+
     return {
-      message: responseText,
+      message: inference.responseText,
       model: modelProfile.tag,
-      provider: providerUsed,
+      provider: inference.providerUsed,
       isLocal: modelProfile.isLocal,
       confidence,
-      reasoning: reasoningChain,
+      reasoning: inference.reasoningChain,
       durationMs,
       capabilitiesUsed: usedFallback ? [] : Object.entries(modelProfile.capabilities)
-        .filter(([, v]) => v)
-        .map(([k]) => k),
+        .filter(([, enabled]) => enabled)
+        .map(([capability]) => capability),
     };
   }
 

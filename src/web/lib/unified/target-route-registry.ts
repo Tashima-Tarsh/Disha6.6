@@ -135,6 +135,16 @@ function addPublicDiscovery(plan: AdapterPlan[], target: string) {
   );
 }
 
+function astraApproval(toolId: string, targetType: string, identityAuthorized: boolean, activeAuthorized: boolean) {
+  const identitySensitive = ["email", "phone", "phone_number", "username"].includes(targetType);
+  const activeSensitive = toolId === "photon";
+  const identityApproved = !identitySensitive
+    || (process.env.DISHA_IDENTITY_ENUMERATION_APPROVED === "true" && identityAuthorized);
+  const activeApproved = !activeSensitive
+    || (process.env.DISHA_ACTIVE_RECON_APPROVED === "true" && activeAuthorized);
+  return { identitySensitive, activeSensitive, identityApproved, activeApproved, approved: identityApproved && activeApproved };
+}
+
 function addAstraRoute(
   plan: AdapterPlan[],
   adapterId: string,
@@ -148,23 +158,17 @@ function addAstraRoute(
   const envKey = `DISHA_ASTRA6_${toolId.toUpperCase().replace(/-/g, "_")}_ENABLED`;
   const enabled = Boolean(process.env.DATABASE_URL)
     && (process.env[envKey] === "true" || process.env.DISHA_ASTRA6_ALL_TOOLS_ENABLED === "true");
-  const identitySensitive = ["email", "phone", "phone_number", "username"].includes(targetType);
-  const activeSensitive = toolId === "photon";
-  const identityDeploymentApproved = process.env.DISHA_IDENTITY_ENUMERATION_APPROVED === "true";
-  const activeDeploymentApproved = process.env.DISHA_ACTIVE_RECON_APPROVED === "true";
-  const identityApproved = !identitySensitive || (identityDeploymentApproved && identityAuthorized);
-  const activeApproved = !activeSensitive || (activeDeploymentApproved && activeAuthorized);
-  const approved = identityApproved && activeApproved;
+  const approval = astraApproval(toolId, targetType, identityAuthorized, activeAuthorized);
   const initialStatus: AdapterPlan["initialStatus"] | undefined = !enabled
     ? "NOT_CONFIGURED"
-    : !approved
+    : !approval.approved
       ? "RESTRICTED"
       : undefined;
   const reason = !enabled
     ? "ASTRA 6 worker bridge requires DATABASE_URL and the tool enable flag."
-    : !identityApproved
+    : !approval.identityApproved
       ? "Identity-oriented ASTRA execution requires deployment approval plus operator/admin authorization for this investigation."
-      : !activeApproved
+      : !approval.activeApproved
         ? "Photon crawling requires deployment approval plus operator/admin authorization for this investigation."
         : "Execute through the isolated ASTRA 6 worker queue and return normalized evidence.";
 
@@ -175,8 +179,8 @@ function addAstraRoute(
     {
       target,
       targetType,
-      ...(identitySensitive ? { identityAuthorization: identityApproved } : {}),
-      ...(activeSensitive ? { activeAuthorization: activeApproved } : {}),
+      ...(approval.identitySensitive ? { identityAuthorization: approval.identityApproved } : {}),
+      ...(approval.activeSensitive ? { activeAuthorization: approval.activeApproved } : {}),
     },
     reason,
     initialStatus,
@@ -275,22 +279,30 @@ function addOpenCorporates(plan: AdapterPlan[], target: string, kind: "company" 
   );
 }
 
-export function buildTargetRoutePlan(
-  target: string,
-  type: TargetType,
-  options: TargetRouteOptions = {},
-): AdapterPlan[] {
-  const plan: AdapterPlan[] = [];
-  const identityAuthorized = options.identityAuthorized === true;
-  const activeAuthorized = options.activeAuthorized === true;
-  const universe = options.searchUniverse ?? "universal";
-  const sourcePolicy = options.sourcePolicy ?? "all_approved";
-  const jurisdiction = options.jurisdiction ?? "global";
-  const investigationMode = options.investigationMode ?? "standard";
-  const timeRange = options.timeRange ?? "30d";
-  const selectedToolIds = options.selectedToolIds ?? [];
+type RouteContext = {
+  plan: AdapterPlan[];
+  target: string;
+  type: TargetType;
+  options: TargetRouteOptions;
+  identityAuthorized: boolean;
+  activeAuthorized: boolean;
+  universe: SearchUniverse;
+};
 
-  // Build base candidate adapters based on type and universe
+function routeContext(target: string, type: TargetType, options: TargetRouteOptions): RouteContext {
+  return {
+    plan: [],
+    target,
+    type,
+    options,
+    identityAuthorized: options.identityAuthorized === true,
+    activeAuthorized: options.activeAuthorized === true,
+    universe: options.searchUniverse ?? "universal",
+  };
+}
+
+function addUniversalRoutes(ctx: RouteContext) {
+  const { plan, target, type, universe } = ctx;
   if (["domain", "url", "ip", "asn", "cve", "norad_id", "repository"].includes(type) || universe === "domain" || universe === "cyber") {
     const input =
       type === "norad_id"
@@ -302,299 +314,327 @@ export function buildTargetRoutePlan(
       add(plan, run.adapterId, displayName(run.adapterId), run.input, run.reason);
     }
   }
+}
 
-  if (type === "person_name") {
-    add(plan, "openosint-dorks", "OpenOSINT Dorks", { target }, "Search dork query generation for deep web discovery.");
-    add(plan, "public-wikidata-search", "Wikidata", { query: target, limit: 12 }, "Distinct public entity records; identity remains unverified.");
-    addOpenSanctions(plan, target, "Person");
-    addOpenCorporates(plan, target, "officer");
-    addPublicDiscovery(plan, target);
-    add(plan, "public-openalex", "OpenAlex", { query: target, limit: 8 }, "Academic publication records and verified affiliations.");
-    const handleCandidate = target.replace(/[^A-Za-z0-9_.-]/g, "").toLowerCase();
-    if (handleCandidate.length >= 2) {
-      add(plan, "openosint-github-forensics", "OpenOSINT GitHub Forensics", { handle: handleCandidate }, "Deep forensic GitHub reconnaissance: hidden/unlinked commit emails, cryptographic SSH/GPG keys, and diurnal timezone attribution.");
-      if (identityAuthorized) {
-        addAstraRoute(plan, "astra6-sherlock", "Sherlock", handleCandidate, "username", identityAuthorized);
-        addAstraRoute(plan, "astra6-maigret", "Maigret", handleCandidate, "username", identityAuthorized);
-      }
+function addPersonRoutes(ctx: RouteContext) {
+  if (ctx.type !== "person_name") return;
+  const { plan, target, identityAuthorized } = ctx;
+  add(plan, "openosint-dorks", "OpenOSINT Dorks", { target }, "Search dork query generation for deep web discovery.");
+  add(plan, "public-wikidata-search", "Wikidata", { query: target, limit: 12 }, "Distinct public entity records; identity remains unverified.");
+  addOpenSanctions(plan, target, "Person");
+  addOpenCorporates(plan, target, "officer");
+  addPublicDiscovery(plan, target);
+  add(plan, "public-openalex", "OpenAlex", { query: target, limit: 8 }, "Academic publication records and verified affiliations.");
+  const handleCandidate = target.replace(/[^A-Za-z0-9_.-]/g, "").toLowerCase();
+  if (handleCandidate.length >= 2) {
+    add(plan, "openosint-github-forensics", "OpenOSINT GitHub Forensics", { handle: handleCandidate }, "Deep forensic GitHub reconnaissance: hidden/unlinked commit emails, cryptographic SSH/GPG keys, and diurnal timezone attribution.");
+    if (identityAuthorized) {
+      addAstraRoute(plan, "astra6-sherlock", "Sherlock", handleCandidate, "username", identityAuthorized);
+      addAstraRoute(plan, "astra6-maigret", "Maigret", handleCandidate, "username", identityAuthorized);
     }
   }
+}
 
-  if (type === "company" || type === "topic" || universe === "company" || universe === "government") {
-    add(plan, "openosint-dorks", "OpenOSINT Dorks", { target }, "Search dork query generation for deep corporate/topic discovery.");
-    add(plan, "public-wikidata-search", "Wikidata", { query: target, limit: 12 }, "Distinct public entity records; identity remains unverified.");
-    addPublicDiscovery(plan, target);
-    add(plan, "public-openalex", "OpenAlex", { query: target, limit: 8 }, "Scholarly publications and organizational research output.");
-    add(plan, "sovereign-breach-datasets", "Sovereign Breach Registry", { target }, "Historical data breach and leak repositories (175+ major corporate & government leaks, Sony Hack, WikiLeaks SpyFiles).");
+function addCompanyTopicRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "company" || ctx.type === "topic" || ctx.universe === "company" || ctx.universe === "government")) return;
+  const { plan, target } = ctx;
+  add(plan, "openosint-dorks", "OpenOSINT Dorks", { target }, "Search dork query generation for deep corporate/topic discovery.");
+  add(plan, "public-wikidata-search", "Wikidata", { query: target, limit: 12 }, "Distinct public entity records; identity remains unverified.");
+  addPublicDiscovery(plan, target);
+  add(plan, "public-openalex", "OpenAlex", { query: target, limit: 8 }, "Scholarly publications and organizational research output.");
+  add(plan, "sovereign-breach-datasets", "Sovereign Breach Registry", { target }, "Historical data breach and leak repositories (175+ major corporate & government leaks, Sony Hack, WikiLeaks SpyFiles).");
+}
+
+function addCompanyRegistryRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "company" || ctx.universe === "company")) return;
+  const { plan, target } = ctx;
+  addOpenSanctions(plan, target, "Company");
+  addOpenCorporates(plan, target, "company");
+  add(
+    plan,
+    "public-sec-edgar",
+    "SEC EDGAR",
+    { cik: target, query: target },
+    "Official SEC public corporate filings registry.",
+  );
+}
+
+function addLocationRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "location" || ctx.universe === "location")) return;
+  add(
+    ctx.plan,
+    "public-reliefweb",
+    "ReliefWeb",
+    { query: ctx.target, limit: 12 },
+    "Humanitarian and regional crisis intelligence from ReliefWeb.",
+  );
+}
+
+function addDocumentRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "document" || ctx.universe === "document")) return;
+  add(
+    ctx.plan,
+    "public-openalex",
+    "OpenAlex",
+    { query: ctx.target, limit: 12 },
+    "Global academic and scholarly research publications graph.",
+  );
+}
+
+function addIdentifierRoutes(ctx: RouteContext) {
+  if (["email", "phone", "username", "vehicle_identifier", "file_hash", "certificate", "ioc"].includes(ctx.type)) {
+    addPublicDiscovery(ctx.plan, ctx.target);
+  }
+}
+
+function addFileHashRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "file_hash" || ctx.universe === "cyber")) return;
+  if (ctx.type === "file_hash") {
+    addThreatFox(ctx.plan, ctx.target, "file_hash");
+    addMalwareBazaar(ctx.plan, ctx.target);
+  }
+}
+
+function addIocRoutes(ctx: RouteContext) {
+  if (ctx.type === "ioc" || ctx.universe === "cyber") {
+    addThreatFox(ctx.plan, ctx.target, "ioc");
+  }
+}
+
+function addOpenCtiRoutes(ctx: RouteContext) {
+  if (["domain", "url", "ip", "asn", "file_hash", "ioc", "cve", "certificate"].includes(ctx.type) || ctx.universe === "cyber") {
+    addOpenCti(ctx.plan, ctx.target);
+  }
+}
+
+function addIntelOwlRoutes(ctx: RouteContext) {
+  if (["domain", "url", "ip", "file_hash", "ioc"].includes(ctx.type) || ctx.universe === "cyber") {
+    addIntelOwl(ctx.plan, ctx.target);
+  }
+}
+
+function addDomainThreatRoutes(ctx: RouteContext) {
+  if (["domain", "url", "ip"].includes(ctx.type) || ctx.universe === "domain") {
+    addThreatFox(ctx.plan, ctx.target, "ioc");
+  }
+}
+
+function addRepositoryRoutes(ctx: RouteContext) {
+  if (ctx.type !== "repository") return;
+  const { plan, target } = ctx;
+  add(plan, "openosint-github", "OpenOSINT GitHub", { query: target }, "Public GitHub repository and developer reconnaissance via OpenOSINT MCP.");
+  const handleMatch = target.match(/(?:github\.com\/|^)([a-zA-Z0-9-]+)/);
+  if (handleMatch) {
+    add(plan, "openosint-github-forensics", "OpenOSINT GitHub Forensics", { handle: handleMatch[1] }, "Deep forensic GitHub reconnaissance: hidden/unlinked commit emails, cryptographic SSH/GPG keys, and diurnal timezone attribution.");
+  }
+}
+
+function addEmailRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "email" || ctx.universe === "email")) return;
+  const { plan, target, identityAuthorized } = ctx;
+  add(
+    plan,
+    "openosint-breach",
+    "OpenOSINT Breach",
+    { email: target },
+    "Public breach verification via HaveIBeenPwned through OpenOSINT.",
+    process.env.HIBP_API_KEY ? undefined : "NOT_CONFIGURED",
+  );
+  addAstraRoute(plan, "astra6-holehe", "Holehe", target, "email", identityAuthorized);
+  addAstraRoute(plan, "astra6-user-scanner", "User Scanner", target, "email", identityAuthorized);
+  addIdentityBoundaries(plan);
+}
+
+function addPhoneRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "phone" || ctx.universe === "phone")) return;
+  const { plan, target, identityAuthorized } = ctx;
+  addAstraRoute(plan, "astra6-phoneinfoga", "PhoneInfoga", target, "phone_number", identityAuthorized);
+  addAstraRoute(plan, "astra6-mrholmes", "Mr. Holmes", target, "phone_number", identityAuthorized);
+  addIdentityBoundaries(plan);
+}
+
+function addUsernameRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "username" || (ctx.universe === "person" && ctx.target.startsWith("@")))) return;
+  const { plan, target, identityAuthorized } = ctx;
+  addAstraRoute(plan, "astra6-sherlock", "Sherlock", target, "username", identityAuthorized);
+  addAstraRoute(plan, "astra6-maigret", "Maigret", target, "username", identityAuthorized);
+  addAstraRoute(plan, "astra6-user-scanner", "User Scanner", target, "username", identityAuthorized);
+  addAstraRoute(plan, "astra6-toutatis", "Toutatis", target, "username", identityAuthorized);
+  addAstraRoute(plan, "astra6-mrholmes", "Mr. Holmes", target, "username", identityAuthorized);
+  const cleanHandle = target.replace(/^@/, "");
+  add(plan, "openosint-github-forensics", "OpenOSINT GitHub Forensics", { handle: cleanHandle }, "Deep forensic GitHub reconnaissance: hidden/unlinked commit emails, cryptographic SSH/GPG keys, and diurnal timezone attribution.");
+}
+
+function addVehicleRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "vehicle_identifier" || ctx.universe === "vehicle")) return;
+  const { plan, target } = ctx;
+  add(
+    plan,
+    "public-india-vehicle-format",
+    "India Vehicle Registration Format",
+    { registration: target },
+    "Validate and normalize the public Indian registration format.",
+  );
+  add(
+    plan,
+    "authorized-vahan-registry",
+    "VAHAN / National Transport Registry",
+    { registrationNumber: target },
+    "Live multi-provider VAHAN transport registry verification with Section 63 BSA evidence anchoring.",
+    "RESTRICTED",
+  );
+  add(
+    plan,
+    "authorized-echallan",
+    "eChallan & Road Compliance",
+    { registrationNumber: target },
+    "Statutory road compliance verification: Insurance policy, PUC, Fitness, and State Motor Vehicles Tax.",
+    "RESTRICTED",
+  );
+}
+
+function addShodanRoutes(ctx: RouteContext) {
+  if (!(["domain", "url", "ip", "asn"].includes(ctx.type) || ctx.universe === "domain")) return;
+  const { plan, target, type } = ctx;
+  add(
+    plan,
+    "passive-shodan",
+    "Shodan",
+    { target: type === "url" ? new URL(target).hostname : target, type: type === "url" ? "domain" : type },
+    "Passive provider records only; filtered searches may consume one query credit.",
+    process.env.SHODAN_API_KEY ? undefined : "NOT_CONFIGURED",
+  );
+}
+
+function addDomainRoutes(ctx: RouteContext) {
+  if (!(ctx.type === "domain" || ctx.type === "url" || ctx.universe === "domain" || ctx.universe === "osint")) return;
+  const { plan, target, type } = ctx;
+  const domain = type === "url" ? new URL(target).hostname : target;
+  add(plan, "openosint-dns", "OpenOSINT DNS", { domain }, "Passive DNS & email security inspection via OpenOSINT MCP.");
+  add(plan, "openosint-rdap", "OpenOSINT RDAP", { domain }, "Structured domain RDAP registration lookup via OpenOSINT MCP.");
+  add(plan, "openosint-whois", "OpenOSINT WHOIS", { domain }, "Registrar WHOIS query via OpenOSINT MCP.");
+  add(plan, "openosint-dorks", "OpenOSINT Dorks", { target: domain }, "Search dork query generation via OpenOSINT MCP.");
+  addAstraRoute(plan, "astra6-theharvester", "theHarvester", domain, "domain");
+  addAstraRoute(plan, "astra6-owasp-amass", "OWASP Amass", domain, "domain");
+  addAstraRoute(plan, "astra6-subfinder", "ProjectDiscovery Subfinder", domain, "domain");
+  addAstraRoute(plan, "astra6-xurlfind3r", "xurlfind3r", domain, "domain");
+  addAstraRoute(plan, "astra6-spiderfoot", "SpiderFoot", domain, "domain");
+  addAstraRoute(plan, "astra6-recon-ng", "Recon-ng", domain, "domain");
+  addAstraRoute(plan, "astra6-photon", "Photon", domain, "domain", false, ctx.activeAuthorized);
+}
+
+function addIpRoutes(ctx: RouteContext) {
+  if (ctx.type !== "ip") return;
+  add(ctx.plan, "openosint-ip", "OpenOSINT IP", { ip: ctx.target }, "Passive IP reputation and ASN lookup via OpenOSINT MCP.");
+  addAstraRoute(ctx.plan, "astra6-spiderfoot", "SpiderFoot", ctx.target, "ip");
+}
+
+function normalizeSelectedToolId(raw: string): { clean: string; mappedId: string } {
+  const clean = raw.trim().toLowerCase();
+  const knownPrefix = ["astra6-", "public-", "service-", "authorized-", "openosint-"].some((prefix) => clean.startsWith(prefix));
+  return { clean, mappedId: knownPrefix ? clean : `astra6-${clean}` };
+}
+
+function addSelectedTool(ctx: RouteContext, raw: string): void {
+  const { clean, mappedId } = normalizeSelectedToolId(raw);
+  if (ctx.plan.some((item) => item.adapterId === mappedId || item.adapterId === clean)) return;
+
+  const meta = ADAPTER_METADATA[mappedId] || ADAPTER_METADATA[clean];
+  const sourceName = displayName(mappedId);
+  if (!meta) {
+    add(ctx.plan, mappedId, sourceName, { target: ctx.target }, `${sourceName} is cataloged but does not have a live production worker or adapter mapped in this deployment.`, "NOT_CONFIGURED");
+    return;
   }
 
-  if (type === "company" || universe === "company") {
-    addOpenSanctions(plan, target, "Company");
-    addOpenCorporates(plan, target, "company");
-    add(
-      plan,
-      "public-sec-edgar",
-      "SEC EDGAR",
-      { cik: target, query: target },
-      "Official SEC public corporate filings registry.",
-    );
+  const compatible = meta.compatibleTypes.includes(ctx.type) || (ctx.type === "topic" && meta.compatibleTypes.includes("topic"));
+  if (!compatible) {
+    add(ctx.plan, mappedId, sourceName, { target: ctx.target }, `${sourceName} is incompatible with target type '${ctx.type}'.`, "INCOMPATIBLE");
+  } else if (mappedId.startsWith("astra6-")) {
+    addAstraRoute(ctx.plan, mappedId, sourceName, ctx.target, ctx.type, ctx.identityAuthorized, ctx.activeAuthorized);
+  } else {
+    add(ctx.plan, mappedId, sourceName, { target: ctx.target }, `User explicitly selected ${sourceName}.`);
   }
+}
 
-  if (type === "location" || universe === "location") {
-    add(
-      plan,
-      "public-reliefweb",
-      "ReliefWeb",
-      { query: target, limit: 12 },
-      "Humanitarian and regional crisis intelligence from ReliefWeb.",
-    );
+function addSelectedToolRoutes(ctx: RouteContext): void {
+  for (const raw of ctx.options.selectedToolIds ?? []) addSelectedTool(ctx, raw);
+}
+
+function sourcePolicyAllows(item: AdapterPlan, policy: SourcePolicy): boolean {
+  const meta = ADAPTER_METADATA[item.adapterId];
+  if (policy === "government") {
+    if (meta && meta.sourceClass !== "government") return false;
+    return Boolean(meta) || ["cisa", "nvd", "sec", "vahan", "echallan"].some((part) => item.adapterId.includes(part));
   }
-
-  if (type === "document" || universe === "document") {
-    add(
-      plan,
-      "public-openalex",
-      "OpenAlex",
-      { query: target, limit: 12 },
-      "Global academic and scholarly research publications graph.",
-    );
+  if (policy === "authoritative") {
+    return !meta || meta.sourceClass === "government" || meta.sourceClass === "authoritative_registry";
   }
+  if (policy === "public") return item.initialStatus !== "BLOCKED" && item.initialStatus !== "RESTRICTED";
+  return true;
+}
 
-  if (["email", "phone", "username", "vehicle_identifier", "file_hash", "certificate", "ioc"].includes(type)) {
-    addPublicDiscovery(plan, target);
-  }
+function investigationModeAllows(item: AdapterPlan, mode: InvestigationMode): boolean {
+  if (mode !== "standard") return true;
+  return item.adapterId !== "public-common-crawl" && item.adapterId !== "public-wayback-cdx";
+}
 
-  if (type === "file_hash" || universe === "cyber") {
-    if (type === "file_hash") {
-      addThreatFox(plan, target, "file_hash");
-      addMalwareBazaar(plan, target);
-    }
-  }
+function sourceClassRank(meta?: AdapterSourceMeta): number {
+  if (!meta) return 50;
+  if (meta.sourceClass === "government") return 10;
+  if (meta.sourceClass === "authoritative_registry") return 20;
+  if (meta.sourceClass === "curated_cti") return 30;
+  return 40;
+}
 
-  if (type === "ioc" || universe === "cyber") {
-    addThreatFox(plan, target, "ioc");
-  }
+function isIndiaSource(item: AdapterPlan): boolean {
+  const meta = ADAPTER_METADATA[item.adapterId];
+  return meta?.jurisdiction === "india" || item.adapterId.includes("india") || item.adapterId.includes("vahan");
+}
 
-  if (["domain", "url", "ip", "asn", "file_hash", "ioc", "cve", "certificate"].includes(type) || universe === "cyber") {
-    addOpenCti(plan, target);
-  }
+function filterAndRankRoutes(ctx: RouteContext): AdapterPlan[] {
+  const sourcePolicy = ctx.options.sourcePolicy ?? "all_approved";
+  const investigationMode = ctx.options.investigationMode ?? "standard";
+  const jurisdiction = ctx.options.jurisdiction ?? "global";
 
-  if (["domain", "url", "ip", "file_hash", "ioc"].includes(type) || universe === "cyber") {
-    addIntelOwl(plan, target);
-  }
+  const filtered = ctx.plan.filter(
+    (item) => sourcePolicyAllows(item, sourcePolicy) && investigationModeAllows(item, investigationMode),
+  );
 
-  if (["domain", "ip", "url"].includes(type)) {
-    addThreatFox(plan, target, "ioc");
-  }
-
-  if (type === "repository") {
-    add(plan, "openosint-github", "OpenOSINT GitHub", { query: target }, "Public GitHub repository and developer reconnaissance via OpenOSINT MCP.");
-    const handleMatch = target.match(/(?:github\.com\/|^)([a-zA-Z0-9-]+)/);
-    if (handleMatch) {
-      add(plan, "openosint-github-forensics", "OpenOSINT GitHub Forensics", { handle: handleMatch[1] }, "Deep forensic GitHub reconnaissance: hidden/unlinked commit emails, cryptographic SSH/GPG keys, and diurnal timezone attribution.");
-    }
-  }
-
-  if (type === "email" || universe === "email") {
-    add(
-      plan,
-      "openosint-breach",
-      "OpenOSINT Breach",
-      { email: target },
-      "Public breach verification via HaveIBeenPwned through OpenOSINT.",
-      process.env.HIBP_API_KEY ? undefined : "NOT_CONFIGURED",
-    );
-    addAstraRoute(plan, "astra6-holehe", "Holehe", target, "email", identityAuthorized);
-    addAstraRoute(plan, "astra6-user-scanner", "User Scanner", target, "email", identityAuthorized);
-    addIdentityBoundaries(plan);
-  }
-
-  if (type === "phone" || universe === "phone") {
-    addAstraRoute(plan, "astra6-phoneinfoga", "PhoneInfoga", target, "phone_number", identityAuthorized);
-    addAstraRoute(plan, "astra6-mrholmes", "Mr. Holmes", target, "phone_number", identityAuthorized);
-    addIdentityBoundaries(plan);
-  }
-
-  if (type === "username" || (universe === "person" && target.startsWith("@"))) {
-    addAstraRoute(plan, "astra6-sherlock", "Sherlock", target, "username", identityAuthorized);
-    addAstraRoute(plan, "astra6-maigret", "Maigret", target, "username", identityAuthorized);
-    addAstraRoute(plan, "astra6-user-scanner", "User Scanner", target, "username", identityAuthorized);
-    addAstraRoute(plan, "astra6-toutatis", "Toutatis", target, "username", identityAuthorized);
-    addAstraRoute(plan, "astra6-mrholmes", "Mr. Holmes", target, "username", identityAuthorized);
-    const cleanHandle = target.replace(/^@/, "");
-    add(plan, "openosint-github-forensics", "OpenOSINT GitHub Forensics", { handle: cleanHandle }, "Deep forensic GitHub reconnaissance: hidden/unlinked commit emails, cryptographic SSH/GPG keys, and diurnal timezone attribution.");
-  }
-
-  if (type === "vehicle_identifier" || universe === "vehicle") {
-    add(
-      plan,
-      "public-india-vehicle-format",
-      "India Vehicle Registration Format",
-      { registration: target },
-      "Validate and normalize the public Indian registration format.",
-    );
-    add(
-      plan,
-      "authorized-vahan-registry",
-      "VAHAN / National Transport Registry",
-      { registrationNumber: target },
-      "Live multi-provider VAHAN transport registry verification with Section 63 BSA evidence anchoring.",
-      "RESTRICTED",
-    );
-    add(
-      plan,
-      "authorized-echallan",
-      "eChallan & Road Compliance",
-      { registrationNumber: target },
-      "Statutory road compliance verification: Insurance policy, PUC, Fitness, and State Motor Vehicles Tax.",
-      "RESTRICTED",
-    );
-  }
-
-  if (["domain", "url", "ip", "asn"].includes(type) || universe === "domain") {
-    add(
-      plan,
-      "passive-shodan",
-      "Shodan",
-      { target: type === "url" ? new URL(target).hostname : target, type: type === "url" ? "domain" : type },
-      "Passive provider records only; filtered searches may consume one query credit.",
-      process.env.SHODAN_API_KEY ? undefined : "NOT_CONFIGURED",
-    );
-  }
-
-  if (type === "domain" || type === "url" || universe === "domain" || universe === "osint") {
-    const domain = type === "url" ? new URL(target).hostname : target;
-    add(plan, "openosint-dns", "OpenOSINT DNS", { domain }, "Passive DNS & email security inspection via OpenOSINT MCP.");
-    add(plan, "openosint-rdap", "OpenOSINT RDAP", { domain }, "Structured domain RDAP registration lookup via OpenOSINT MCP.");
-    add(plan, "openosint-whois", "OpenOSINT WHOIS", { domain }, "Registrar WHOIS query via OpenOSINT MCP.");
-    add(plan, "openosint-dorks", "OpenOSINT Dorks", { target: domain }, "Search dork query generation via OpenOSINT MCP.");
-    addAstraRoute(plan, "astra6-theharvester", "theHarvester", domain, "domain");
-    addAstraRoute(plan, "astra6-owasp-amass", "OWASP Amass", domain, "domain");
-    addAstraRoute(plan, "astra6-subfinder", "ProjectDiscovery Subfinder", domain, "domain");
-    addAstraRoute(plan, "astra6-xurlfind3r", "xurlfind3r", domain, "domain");
-    addAstraRoute(plan, "astra6-spiderfoot", "SpiderFoot", domain, "domain");
-    addAstraRoute(plan, "astra6-recon-ng", "Recon-ng", domain, "domain");
-    addAstraRoute(plan, "astra6-photon", "Photon", domain, "domain", false, activeAuthorized);
-  }
-
-  if (type === "ip") {
-    add(plan, "openosint-ip", "OpenOSINT IP", { ip: target }, "Passive IP reputation and ASN lookup via OpenOSINT MCP.");
-    addAstraRoute(plan, "astra6-spiderfoot", "SpiderFoot", target, "ip");
-  }
-
-  // Handle explicit tool selections (Bug 5)
-  if (selectedToolIds.length > 0) {
-    const normalizedSelected = new Set(
-      selectedToolIds.map((id) => {
-        const clean = id.trim().toLowerCase();
-        if (clean.startsWith("astra6-") || clean.startsWith("public-") || clean.startsWith("service-") || clean.startsWith("authorized-") || clean.startsWith("openosint-")) {
-          return clean;
-        }
-        return `astra6-${clean}`;
-      }),
-    );
-
-    // Check each selected tool
-    for (const rawSelectedId of selectedToolIds) {
-      const clean = rawSelectedId.trim().toLowerCase();
-      const mappedId = clean.startsWith("astra6-") || clean.startsWith("public-") || clean.startsWith("service-") || clean.startsWith("authorized-") || clean.startsWith("openosint-")
-        ? clean
-        : clean.startsWith("openosint-")
-          ? clean
-          : `astra6-${clean}`;
-
-      const alreadyInPlan = plan.find((p) => p.adapterId === mappedId || p.adapterId === clean);
-      if (!alreadyInPlan) {
-        const meta = ADAPTER_METADATA[mappedId] || ADAPTER_METADATA[clean];
-        const sourceName = displayName(mappedId);
-
-        if (!meta) {
-          // Unknown / Catalog-only tool not mapped to runnable adapter
-          add(
-            plan,
-            mappedId,
-            sourceName,
-            { target },
-            `${sourceName} is cataloged but does not have a live production worker or adapter mapped in this deployment.`,
-            "NOT_CONFIGURED",
-          );
-        } else {
-          // Check compatibility
-          const compatibleWithType = meta.compatibleTypes.includes(type) || (type === "topic" && meta.compatibleTypes.includes("topic"));
-
-          if (!compatibleWithType) {
-            add(
-              plan,
-              mappedId,
-              sourceName,
-              { target },
-              `${sourceName} is incompatible with target type '${type}'.`,
-              "INCOMPATIBLE",
-            );
-          } else if (mappedId.startsWith("astra6-")) {
-            addAstraRoute(plan, mappedId, sourceName, target, type, identityAuthorized, activeAuthorized);
-          } else {
-            add(plan, mappedId, sourceName, { target }, `User explicitly selected ${sourceName}.`);
-          }
-        }
-      }
-    }
-  }
-
-  // Filter and rank plan according to governance policies (Bug 8, 9, 11)
-  let filtered = plan.filter((item) => {
-    const meta = ADAPTER_METADATA[item.adapterId];
-
-    // Source Policy filtering (Bug 8)
-    if (sourcePolicy === "government") {
-      if (meta && meta.sourceClass !== "government") return false;
-      if (!meta && !item.adapterId.includes("cisa") && !item.adapterId.includes("nvd") && !item.adapterId.includes("sec") && !item.adapterId.includes("vahan") && !item.adapterId.includes("echallan")) {
-        return false;
-      }
-    } else if (sourcePolicy === "authoritative") {
-      if (meta && meta.sourceClass !== "government" && meta.sourceClass !== "authoritative_registry") return false;
-    } else if (sourcePolicy === "public") {
-      if (item.initialStatus === "BLOCKED" || item.initialStatus === "RESTRICTED") return false;
-    }
-
-    // Investigation Mode archive filtering (Bug 11)
-    if (investigationMode === "standard") {
-      if (item.adapterId === "public-common-crawl" || item.adapterId === "public-wayback-cdx") {
-        return false;
-      }
-    }
-
-    return true;
-  });
-
-  // Mode: Evidence First sorts authoritative / government sources to front
   if (investigationMode === "evidence_first") {
-    filtered.sort((a, b) => {
-      const metaA = ADAPTER_METADATA[a.adapterId];
-      const metaB = ADAPTER_METADATA[b.adapterId];
-      const rank = (m?: AdapterSourceMeta) => {
-        if (!m) return 50;
-        if (m.sourceClass === "government") return 10;
-        if (m.sourceClass === "authoritative_registry") return 20;
-        if (m.sourceClass === "curated_cti") return 30;
-        return 40;
-      };
-      return rank(metaA) - rank(metaB);
-    });
+    filtered.sort((a, b) => sourceClassRank(ADAPTER_METADATA[a.adapterId]) - sourceClassRank(ADAPTER_METADATA[b.adapterId]));
   }
-
-  // Jurisdiction: India mode prioritizes Indian sources
   if (jurisdiction === "india") {
-    filtered.sort((a, b) => {
-      const metaA = ADAPTER_METADATA[a.adapterId];
-      const metaB = ADAPTER_METADATA[b.adapterId];
-      const isIndiaA = metaA?.jurisdiction === "india" || a.adapterId.includes("india") || a.adapterId.includes("vahan");
-      const isIndiaB = metaB?.jurisdiction === "india" || b.adapterId.includes("india") || b.adapterId.includes("vahan");
-      if (isIndiaA && !isIndiaB) return -1;
-      if (!isIndiaA && isIndiaB) return 1;
-      return 0;
-    });
+    filtered.sort((a, b) => Number(isIndiaSource(b)) - Number(isIndiaSource(a)));
   }
-
   return filtered;
+}
+
+export function buildTargetRoutePlan(
+  target: string,
+  type: TargetType,
+  options: TargetRouteOptions = {},
+): AdapterPlan[] {
+  const ctx = routeContext(target, type, options);
+  addUniversalRoutes(ctx);
+  addPersonRoutes(ctx);
+  addCompanyTopicRoutes(ctx);
+  addCompanyRegistryRoutes(ctx);
+  addLocationRoutes(ctx);
+  addDocumentRoutes(ctx);
+  addIdentifierRoutes(ctx);
+  addFileHashRoutes(ctx);
+  addIocRoutes(ctx);
+  addOpenCtiRoutes(ctx);
+  addIntelOwlRoutes(ctx);
+  addDomainThreatRoutes(ctx);
+  addRepositoryRoutes(ctx);
+  addEmailRoutes(ctx);
+  addPhoneRoutes(ctx);
+  addUsernameRoutes(ctx);
+  addVehicleRoutes(ctx);
+  addShodanRoutes(ctx);
+  addDomainRoutes(ctx);
+  addIpRoutes(ctx);
+  addSelectedToolRoutes(ctx);
+  return filterAndRankRoutes(ctx);
 }

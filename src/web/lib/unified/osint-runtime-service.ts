@@ -5,7 +5,7 @@ import path from "node:path";
 import { getDbPool } from "../server/db";
 import { generatedOsintManifests, type GeneratedOsintToolManifest } from "./generated/osint-tool-manifests.generated";
 import { BACKEND_COLLECTOR_BINDINGS } from "../osint/backend-collector-map";
-import { probeOsintServiceConnector } from "./osint-service-connectors";
+import { probeOsintServiceConnector, type OsintServiceProbeResult } from "./osint-service-connectors";
 
 const ASTRA_TOOL_WORKER_CLASS: Record<string, "identity" | "infrastructure" | "advanced"> = {
   phoneinfoga: "identity",
@@ -383,138 +383,167 @@ export async function saveOsintRegistry(registry: OsintToolRecord[]): Promise<vo
   }
 }
 
-export async function loadOsintRuntimeRegistry(): Promise<OsintToolRecord[]> {
-  const registry = await loadOsintRegistry();
-  const checkedAt = new Date().toISOString();
-  const workerClasses = [...new Set(
+type DbPool = NonNullable<ReturnType<typeof getDbPool>>;
+type WorkerHealth = { workerId?: string; status?: string };
+type WorkerProbe = { health: Map<string, WorkerHealth>; error: string | null };
+type AstraRuntimeContext = {
+  checkedAt: string;
+  pool: DbPool | null;
+  workerHealth: Map<string, WorkerHealth>;
+  workerProbeError: string | null;
+};
+
+function collectWorkerClasses(registry: OsintToolRecord[]): Array<"identity" | "infrastructure" | "advanced"> {
+  return [...new Set(
     registry
       .filter((tool) => ASTRA_TOOL_WORKER_CLASS[tool.toolId] && astraToolEnabled(tool.toolId) && !astraRuntimeReadinessBlock(tool.toolId))
       .map((tool) => ASTRA_TOOL_WORKER_CLASS[tool.toolId])
       .filter((value): value is "identity" | "infrastructure" | "advanced" => Boolean(value)),
   )];
+}
 
-  const pool = getDbPool();
-  const workerHealth = new Map<string, { workerId?: string; status?: string }>();
-  let workerProbeError: string | null = null;
+async function probeWorkerHealth(
+  pool: DbPool | null,
+  workerClasses: Array<"identity" | "infrastructure" | "advanced">,
+): Promise<WorkerProbe> {
+  const health = new Map<string, WorkerHealth>();
+  if (!pool || workerClasses.length === 0) return { health, error: null };
 
-  if (pool && workerClasses.length > 0) {
-    try {
-      const result = await pool.query(
-        `select distinct on (worker_class) worker_class, worker_id, status, last_heartbeat
-           from disha_worker_heartbeats
-          where worker_class = ANY($1::text[])
-            and last_heartbeat > now() - interval '45 seconds'
-          order by worker_class, last_heartbeat desc`,
-        [workerClasses],
-      );
-      for (const row of result.rows as Array<{ worker_class?: string; worker_id?: string; status?: string }>) {
-        if (row.worker_class) workerHealth.set(row.worker_class, { workerId: row.worker_id, status: row.status });
-      }
-    } catch (error) {
-      workerProbeError = error instanceof Error ? error.message : String(error);
+  try {
+    const result = await pool.query(
+      `select distinct on (worker_class) worker_class, worker_id, status, last_heartbeat
+         from disha_worker_heartbeats
+        where worker_class = ANY($1::text[])
+          and last_heartbeat > now() - interval '45 seconds'
+        order by worker_class, last_heartbeat desc`,
+      [workerClasses],
+    );
+    for (const row of result.rows as Array<{ worker_class?: string; worker_id?: string; status?: string }>) {
+      if (row.worker_class) health.set(row.worker_class, { workerId: row.worker_id, status: row.status });
     }
+    return { health, error: null };
+  } catch (error) {
+    return { health, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+function setToolRuntimeState(
+  tool: OsintToolRecord,
+  status: OsintToolRecord["status"],
+  healthStatus: OsintToolRecord["healthStatus"],
+  smokeResult: OsintToolRecord["smokeResult"],
+): void {
+  tool.status = status;
+  tool.healthStatus = healthStatus;
+  tool.smokeResult = smokeResult;
+}
+
+function applyAstraRuntimeStatus(tool: OsintToolRecord, context: AstraRuntimeContext): void {
+  const workerClass = ASTRA_TOOL_WORKER_CLASS[tool.toolId];
+  tool.lastSmokeTested = context.checkedAt;
+
+  if (!astraToolEnabled(tool.toolId)) {
+    setToolRuntimeState(tool, "UNCONFIGURED", "UNCONFIGURED", {
+      success: false,
+      error: `ASTRA tool '${tool.toolId}' is not enabled in this deployment`,
+    });
+    return;
   }
 
-  for (const tool of registry) {
-    const workerClass = ASTRA_TOOL_WORKER_CLASS[tool.toolId];
-    if (!workerClass) continue;
-    if (BACKEND_COLLECTOR_BINDINGS[tool.toolId]) continue;
+  const readinessBlock = astraRuntimeReadinessBlock(tool.toolId);
+  if (readinessBlock) {
+    setToolRuntimeState(tool, readinessBlock.status, "UNCONFIGURED", { success: false, error: readinessBlock.error });
+    return;
+  }
 
-    tool.lastSmokeTested = checkedAt;
+  if (!context.pool) {
+    setToolRuntimeState(tool, "UNCONFIGURED", "UNCONFIGURED", {
+      success: false,
+      error: "DATABASE_URL is required for ASTRA worker health",
+    });
+    return;
+  }
 
-    if (!astraToolEnabled(tool.toolId)) {
-      tool.status = "UNCONFIGURED";
-      tool.healthStatus = "UNCONFIGURED";
-      tool.smokeResult = {
-        success: false,
-        error: `ASTRA tool '${tool.toolId}' is not enabled in this deployment`,
-      };
-      continue;
-    }
+  if (context.workerProbeError) {
+    setToolRuntimeState(tool, "DEGRADED", "DEGRADED", {
+      success: false,
+      error: `ASTRA worker heartbeat probe failed: ${context.workerProbeError.slice(0, 200)}`,
+    });
+    return;
+  }
 
-    const readinessBlock = astraRuntimeReadinessBlock(tool.toolId);
-    if (readinessBlock) {
-      tool.status = readinessBlock.status;
-      tool.healthStatus = "UNCONFIGURED";
-      tool.smokeResult = { success: false, error: readinessBlock.error };
-      continue;
-    }
+  const heartbeat = context.workerHealth.get(workerClass);
+  if (!heartbeat || heartbeat.status !== "HEALTHY") {
+    setToolRuntimeState(tool, "DEGRADED", "DEGRADED", {
+      success: false,
+      error: `ASTRA ${workerClass} worker has no healthy heartbeat in the last 45 seconds`,
+    });
+    return;
+  }
 
-    if (!pool) {
-      tool.status = "UNCONFIGURED";
-      tool.healthStatus = "UNCONFIGURED";
-      tool.smokeResult = { success: false, error: "DATABASE_URL is required for ASTRA worker health" };
-      continue;
-    }
+  setToolRuntimeState(tool, "HEALTHY", "HEALTHY", {
+    success: true,
+    message: `ASTRA ${workerClass} worker healthy`,
+    outputSnippet: heartbeat.workerId ?? workerClass,
+  });
+}
 
-    if (workerProbeError) {
-      tool.status = "DEGRADED";
-      tool.healthStatus = "DEGRADED";
-      tool.smokeResult = { success: false, error: `ASTRA worker heartbeat probe failed: ${workerProbeError.slice(0, 200)}` };
-      continue;
-    }
-
-    const heartbeat = workerHealth.get(workerClass);
-    if (!heartbeat || heartbeat.status !== "HEALTHY") {
-      tool.status = "DEGRADED";
-      tool.healthStatus = "DEGRADED";
-      tool.smokeResult = {
-        success: false,
-        error: `ASTRA ${workerClass} worker has no healthy heartbeat in the last 45 seconds`,
-      };
-      continue;
-    }
-
-    tool.status = "HEALTHY";
-    tool.healthStatus = "HEALTHY";
-    tool.smokeResult = {
-      success: true,
-      message: `ASTRA ${workerClass} worker healthy`,
-      outputSnippet: heartbeat.workerId ?? workerClass,
+async function probeServiceConnector(connectorId: "opencti" | "intelowl"): Promise<OsintServiceProbeResult> {
+  try {
+    return await probeOsintServiceConnector(connectorId);
+  } catch (error) {
+    return {
+      connectorId,
+      status: "failed",
+      detail: error instanceof Error ? error.message : String(error),
     };
+  }
+}
+
+function applyServiceProbe(tool: OsintToolRecord, probe: OsintServiceProbeResult, checkedAt: string): void {
+  tool.lastSmokeTested = checkedAt;
+  if (probe.status === "ok") {
+    setToolRuntimeState(tool, "HEALTHY", "HEALTHY", { success: true, message: probe.detail });
+    return;
+  }
+  if (probe.status === "skipped") {
+    setToolRuntimeState(tool, "AUTH_REQUIRED", "UNCONFIGURED", { success: false, error: probe.detail });
+    return;
+  }
+  setToolRuntimeState(tool, "DEGRADED", "DEGRADED", { success: false, error: probe.detail });
+}
+
+export async function loadOsintRuntimeRegistry(): Promise<OsintToolRecord[]> {
+  const registry = await loadOsintRegistry();
+  const checkedAt = new Date().toISOString();
+  const workerClasses = collectWorkerClasses(registry);
+  const pool = getDbPool();
+  const workerProbe = await probeWorkerHealth(pool, workerClasses);
+  const context: AstraRuntimeContext = {
+    checkedAt,
+    pool,
+    workerHealth: workerProbe.health,
+    workerProbeError: workerProbe.error,
+  };
+
+  for (const tool of registry) {
+    if (!ASTRA_TOOL_WORKER_CLASS[tool.toolId] || BACKEND_COLLECTOR_BINDINGS[tool.toolId]) continue;
+    applyAstraRuntimeStatus(tool, context);
   }
 
   const serviceIds = ["opencti", "intelowl"] as const;
-  const serviceProbes = await Promise.all(serviceIds.map(async (connectorId) => {
-    try {
-      return await probeOsintServiceConnector(connectorId);
-    } catch (error) {
-      return {
-        connectorId,
-        status: "failed" as const,
-        detail: error instanceof Error ? error.message : String(error),
-      };
-    }
-  }));
-
+  const serviceProbes = await Promise.all(serviceIds.map(probeServiceConnector));
   for (const probe of serviceProbes) {
     const tool = registry.find((entry) => entry.toolId === probe.connectorId);
-    if (!tool) continue;
-    tool.lastSmokeTested = checkedAt;
-
-    if (probe.status === "ok") {
-      tool.status = "HEALTHY";
-      tool.healthStatus = "HEALTHY";
-      tool.smokeResult = { success: true, message: probe.detail };
-    } else if (probe.status === "skipped") {
-      tool.status = "AUTH_REQUIRED";
-      tool.healthStatus = "UNCONFIGURED";
-      tool.smokeResult = { success: false, error: probe.detail };
-    } else {
-      tool.status = "DEGRADED";
-      tool.healthStatus = "DEGRADED";
-      tool.smokeResult = { success: false, error: probe.detail };
-    }
+    if (tool) applyServiceProbe(tool, probe, checkedAt);
   }
 
   return registry;
 }
 
-export async function getOsintMetrics(): Promise<OsintRuntimeMetrics> {
-  const registry = await loadOsintRuntimeRegistry();
-
-  const metrics: OsintRuntimeMetrics = {
-    total: registry.length,
+function emptyMetrics(total: number): OsintRuntimeMetrics {
+  return {
+    total,
     healthy: 0,
     degraded: 0,
     unconfigured: 0,
@@ -547,72 +576,104 @@ export async function getOsintMetrics(): Promise<OsintRuntimeMetrics> {
     byRuntime: {},
     byRuntimeEvidence: {},
   };
+}
 
+function recordReferenceMetrics(metrics: OsintRuntimeMetrics, tool: OsintToolRecord): void {
+  if (tool.status === "DATASET_INTEGRATED" || tool.status === "DATASET_ONLY" || tool.runtimeType === "dataset-only") {
+    metrics.datasetOnly++;
+    metrics.datasetIntegrated++;
+  } else if (tool.status === "LIBRARY_INTEGRATED" || tool.status === "LIBRARY_ONLY" || tool.runtimeType === "library-only") {
+    metrics.libraryOnly++;
+    metrics.libraryIntegrated++;
+  } else {
+    metrics.guiOnly++;
+    metrics.guiIntegrated++;
+  }
+  metrics.referenceOnly++;
+}
+
+function recordFailureEvidence(metrics: OsintRuntimeMetrics, tool: OsintToolRecord, evidenceState: RuntimeEvidenceState): void {
+  if (evidenceState === "AUTH_OR_KEY_REQUIRED") {
+    metrics.authRequired++;
+    metrics.credentialRequired++;
+    return;
+  }
+  if (evidenceState === "SMOKE_FAILED") {
+    metrics.smokeFailed++;
+    if (tool.status === "DEGRADED" || tool.healthStatus === "DEGRADED") metrics.degraded++;
+    else metrics.unconfigured++;
+    return;
+  }
+  if (evidenceState === "SMOKE_MISSING") {
+    metrics.smokeMissing++;
+    metrics.unconfigured++;
+  }
+}
+
+function recordStatusEvidence(metrics: OsintRuntimeMetrics, tool: OsintToolRecord): void {
+  if (tool.status === "POLICY_RESTRICTED") {
+    metrics.degraded++;
+    metrics.policyRestricted++;
+    return;
+  }
+  if (tool.status === "UPSTREAM_DEAD") {
+    metrics.upstreamDead++;
+    return;
+  }
+  if (tool.status === "DEGRADED") {
+    metrics.degraded++;
+    return;
+  }
+  metrics.cataloguedOnly++;
+  metrics.unconfigured++;
+}
+
+function recordEvidenceMetrics(metrics: OsintRuntimeMetrics, tool: OsintToolRecord, evidenceState: RuntimeEvidenceState): void {
+  metrics.byRuntimeEvidence[evidenceState] = (metrics.byRuntimeEvidence[evidenceState] || 0) + 1;
+
+  if (evidenceState === "RUNNABLE_SMOKE_PASS") {
+    metrics.healthy++;
+    metrics.runnableSmokePassed++;
+    if (tool.status === "SERVICE_VERIFIED") metrics.serviceVerified++;
+    else metrics.executableVerified++;
+    return;
+  }
+  if (evidenceState === "REFERENCE_ONLY") {
+    recordReferenceMetrics(metrics, tool);
+    return;
+  }
+  if (evidenceState === "AUTH_OR_KEY_REQUIRED" || evidenceState === "SMOKE_FAILED" || evidenceState === "SMOKE_MISSING") {
+    recordFailureEvidence(metrics, tool, evidenceState);
+    return;
+  }
+  recordStatusEvidence(metrics, tool);
+}
+
+function recordLifecycleMetrics(metrics: OsintRuntimeMetrics, tool: OsintToolRecord): void {
+  if (["EXECUTABLE_VERIFIED", "SERVICE_VERIFIED"].includes(tool.status) && !hasRunnableSmokePass(tool)) {
+    metrics.verificationClaimsRequiringRefresh++;
+  }
+  if (tool.forkStatus === "FORKED") metrics.forked++;
+  else metrics.pendingFork++;
+
+  if (tool.upstreamStatus === "VERIFIED") metrics.upstreamVerified++;
+  else if (tool.upstreamStatus === "UNAVAILABLE") metrics.upstreamUnavailable++;
+  else metrics.upstreamUnverified++;
+
+  const category = tool.category || "general";
+  metrics.byCategory[category] = (metrics.byCategory[category] || 0) + 1;
+  const runtime = tool.runtimeType || "other";
+  metrics.byRuntime[runtime] = (metrics.byRuntime[runtime] || 0) + 1;
+}
+
+export async function getOsintMetrics(): Promise<OsintRuntimeMetrics> {
+  const registry = await loadOsintRuntimeRegistry();
+  const metrics = emptyMetrics(registry.length);
   for (const tool of registry) {
     const evidenceState = runtimeEvidenceState(tool);
-    metrics.byRuntimeEvidence[evidenceState] = (metrics.byRuntimeEvidence[evidenceState] || 0) + 1;
-
-    if (evidenceState === "RUNNABLE_SMOKE_PASS") {
-      metrics.healthy++;
-      metrics.runnableSmokePassed++;
-      if (tool.status === "SERVICE_VERIFIED") metrics.serviceVerified++;
-      else metrics.executableVerified++;
-    } else if (evidenceState === "REFERENCE_ONLY" && (tool.status === "DATASET_INTEGRATED" || tool.status === "DATASET_ONLY" || tool.runtimeType === "dataset-only")) {
-      metrics.datasetOnly++;
-      metrics.datasetIntegrated++;
-      metrics.referenceOnly++;
-    } else if (evidenceState === "REFERENCE_ONLY" && (tool.status === "LIBRARY_INTEGRATED" || tool.status === "LIBRARY_ONLY" || tool.runtimeType === "library-only")) {
-      metrics.libraryOnly++;
-      metrics.libraryIntegrated++;
-      metrics.referenceOnly++;
-    } else if (evidenceState === "REFERENCE_ONLY" && (tool.status === "GUI_INTEGRATED" || tool.status === "GUI_ONLY" || tool.runtimeType === "gui-only" || tool.runtimeType === "documentation")) {
-      metrics.guiOnly++;
-      metrics.guiIntegrated++;
-      metrics.referenceOnly++;
-    } else if (evidenceState === "AUTH_OR_KEY_REQUIRED") {
-      metrics.authRequired++;
-      metrics.credentialRequired++;
-    } else if (evidenceState === "SMOKE_FAILED") {
-      metrics.smokeFailed++;
-      if (tool.status === "DEGRADED" || tool.healthStatus === "DEGRADED") metrics.degraded++;
-      else metrics.unconfigured++;
-    } else if (evidenceState === "SMOKE_MISSING") {
-      metrics.smokeMissing++;
-      metrics.unconfigured++;
-    } else if (tool.status === "POLICY_RESTRICTED") {
-      metrics.degraded++;
-      metrics.policyRestricted++;
-    } else if (tool.status === "UPSTREAM_DEAD") {
-      metrics.upstreamDead++;
-    } else if (tool.status === "DEGRADED") {
-      metrics.degraded++;
-    } else {
-      metrics.cataloguedOnly++;
-      metrics.unconfigured++;
-    }
-
-    if (["EXECUTABLE_VERIFIED", "SERVICE_VERIFIED"].includes(tool.status) && !hasRunnableSmokePass(tool)) {
-      metrics.verificationClaimsRequiringRefresh++;
-    }
-
-    if (tool.forkStatus === "FORKED") metrics.forked++;
-    else metrics.pendingFork++;
-
-    if (tool.upstreamStatus === "VERIFIED") {
-      metrics.upstreamVerified++;
-    } else if (tool.upstreamStatus === "UNAVAILABLE") {
-      metrics.upstreamUnavailable++;
-    } else {
-      metrics.upstreamUnverified++;
-    }
-
-    const cat = tool.category || "general";
-    metrics.byCategory[cat] = (metrics.byCategory[cat] || 0) + 1;
-
-    const rt = tool.runtimeType || "other";
-    metrics.byRuntime[rt] = (metrics.byRuntime[rt] || 0) + 1;
+    recordEvidenceMetrics(metrics, tool, evidenceState);
+    recordLifecycleMetrics(metrics, tool);
   }
-
   return metrics;
 }
 

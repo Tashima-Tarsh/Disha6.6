@@ -10,6 +10,22 @@ import {
 import type { AdapterEvidence } from "./osint-adapter-bus";
 import { emitRuntimeEvent } from "./runtime-event-bus";
 
+export type OsintObservationInput = {
+  adapterId: string;
+  data: unknown;
+  evidence: AdapterEvidence[];
+  outputHash: string;
+  observedAt: string;
+  watchId?: string;
+};
+
+type PromotionContext = {
+  input: OsintObservationInput;
+  row: Record<string, unknown>;
+  addEntity: (entity: Parameters<typeof upsertIntelligenceEntity>[0]) => Promise<IntelligenceEntity>;
+  addEvent: (eventType: string, summary: string, attributes: Record<string, unknown>, entityIds?: string[]) => Promise<unknown>;
+};
+
 export type OsintObservationPromotion = {
   adapterId: string;
   outputHash: string;
@@ -20,67 +36,10 @@ export type OsintObservationPromotion = {
   provenanceHash: string;
 };
 
-export async function promoteOsintObservation(input: {
-  adapterId: string;
-  data: unknown;
-  evidence: AdapterEvidence[];
-  outputHash: string;
-  observedAt: string;
-  watchId?: string;
-}): Promise<OsintObservationPromotion> {
-  const sourceHashes = unique([input.outputHash, ...input.evidence.map((item) => item.provenanceHash)]);
-  const lineageNodeIds: string[] = [];
-  for (const evidence of input.evidence.slice(0, 100)) {
-    const node = await recordEvidenceLineageNode({
-      nodeKind: "observation",
-      sourceId: evidence.sourceId,
-      sourceHash: input.outputHash,
-      contentHash: hashValue({ outputHash: input.outputHash, evidence }),
-      sourceUrl: evidence.sourceUrl,
-      observedAt: input.observedAt,
-      title: evidence.sourceName,
-      metadata: {
-        adapterId: input.adapterId,
-        watchId: input.watchId,
-        evidenceId: evidence.id,
-        evidenceProvenanceHash: evidence.provenanceHash,
-      },
-    });
-    lineageNodeIds.push(node.nodeId);
-  }
-
-  const row = asRecord(input.data);
-  const entities: IntelligenceEntity[] = [];
-  const eventIds: string[] = [];
-  const warnings: string[] = [];
-
-  const addEntity = async (entityInput: Parameters<typeof upsertIntelligenceEntity>[0]) => {
-    const entity = await upsertIntelligenceEntity({ ...entityInput, observedAt: input.observedAt });
-    entities.push(entity);
-    return entity;
-  };
-  const addEvent = async (eventType: string, summary: string, attributes: Record<string, unknown>, entityIds: string[] = []) => {
-    const event = await recordIntelligenceEvent({
-      eventType,
-      summary,
-      observedAt: input.observedAt,
-      attributes: {
-        ...attributes,
-        adapterId: input.adapterId,
-        watchId: input.watchId,
-        verificationState: verificationState(input.adapterId),
-      },
-      sourceHashes,
-      entities: entityIds.map((entityId) => ({ entityId, role: "subject", confidence: 1 })),
-    });
-    eventIds.push(event.eventId);
-    return event;
-  };
-
-  switch (input.adapterId) {
-    case "public-dns-google": {
+async function promotePublicDnsGoogle(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const domain = text(row.domain);
-      if (!domain) break;
+      if (!domain) return;
       const domainEntity = await addEntity({
         entityType: "domain",
         displayName: domain,
@@ -94,11 +53,13 @@ export async function promoteOsintObservation(input: {
         answerCount: answers.length,
         answers: answers.map((answer) => pick(answer, ["name", "type", "TTL", "data"])),
       }, [domainEntity.entityId]);
-      break;
-    }
-    case "public-certificate-transparency": {
+      return;
+}
+
+async function promotePublicCertificateTransparency(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const domain = text(row.domain);
-      if (!domain) break;
+      if (!domain) return;
       const domainEntity = await addEntity({
         entityType: "domain",
         displayName: domain,
@@ -111,11 +72,13 @@ export async function promoteOsintObservation(input: {
         certificateCount: certificates.length,
         certificates: certificates.map((certificate) => pick(certificate, ["issuerName", "commonName", "nameValue", "notBefore", "notAfter", "serialNumber"])),
       }, [domainEntity.entityId]);
-      break;
-    }
-    case "public-rdap": {
+      return;
+}
+
+async function promotePublicRdap(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const query = text(row.query);
-      if (!query) break;
+      if (!query) return;
       const kind = text(row.kind) === "ip" ? "ip_address" : "domain";
       const entity = await addEntity({
         entityType: kind,
@@ -130,11 +93,13 @@ export async function promoteOsintObservation(input: {
         status: strings(row.status).slice(0, 25),
         events: records(row.events).slice(0, 50).map((event) => pick(event, ["action", "date"])),
       }, [entity.entityId]);
-      break;
-    }
-    case "public-wayback-cdx": {
+      return;
+}
+
+async function promotePublicWaybackCdx(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const domain = text(row.domain);
-      if (!domain) break;
+      if (!domain) return;
       const entity = await addEntity({
         entityType: "domain",
         displayName: domain,
@@ -147,9 +112,11 @@ export async function promoteOsintObservation(input: {
         snapshotCount: snapshots.length,
         newestSnapshot: snapshots[0] ? pick(snapshots[0], ["timestamp", "original", "statusCode", "mimeType", "digest"]) : null,
       }, [entity.entityId]);
-      break;
-    }
-    case "public-gdelt-news": {
+      return;
+}
+
+async function promotePublicGdeltNews(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const query = text(row.query) || "public-news query";
       const articles = records(row.articles).slice(0, 100);
       await addEvent("public_news.discovery", `GDELT returned ${articles.length} public article metadata record(s) for the governed query.`, {
@@ -158,9 +125,11 @@ export async function promoteOsintObservation(input: {
         articles: articles.map((article) => pick(article, ["title", "url", "domain", "language", "sourceCountry", "seenDate"])),
         claimRule: "Discovery metadata only; source-page verification is required before article claims become facts.",
       });
-      break;
-    }
-    case "public-cisa-kev": {
+      return;
+}
+
+async function promotePublicCisaKev(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const matched = records(row.matched).slice(0, 200);
       for (const vulnerability of matched) {
         const cve = text(vulnerability.cveID);
@@ -187,11 +156,13 @@ export async function promoteOsintObservation(input: {
           defensiveOnly: true,
         }, [entity.entityId]);
       }
-      break;
-    }
-    case "public-github-repository": {
+      return;
+}
+
+async function promotePublicGithubRepository(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const repository = text(row.fullName) || text(row.repository);
-      if (!repository) break;
+      if (!repository) return;
       const entity = await addEntity({
         entityType: "software_repository",
         displayName: repository,
@@ -212,11 +183,13 @@ export async function promoteOsintObservation(input: {
         license: text(row.license),
         topics: strings(row.topics).slice(0, 100),
       }, [entity.entityId]);
-      break;
-    }
-    case "public-common-crawl": {
+      return;
+}
+
+async function promotePublicCommonCrawl(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const domain = text(row.domain);
-      if (!domain) break;
+      if (!domain) return;
       const entity = await addEntity({
         entityType: "domain",
         displayName: domain,
@@ -230,11 +203,13 @@ export async function promoteOsintObservation(input: {
         captureCount: captures.length,
         captures: captures.map((capture) => pick(capture, ["url", "timestamp", "status", "mime", "digest"])),
       }, [entity.entityId]);
-      break;
-    }
-    case "public-sec-edgar": {
+      return;
+}
+
+async function promotePublicSecEdgar(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const cik = text(row.cik);
-      if (!cik) break;
+      if (!cik) return;
       const name = text(row.name) || `SEC CIK ${cik}`;
       const entity = await addEntity({
         entityType: "company",
@@ -254,9 +229,11 @@ export async function promoteOsintObservation(input: {
         filingCount: filings.length,
         filings: filings.map((filing) => pick(filing, ["accessionNumber", "filingDate", "reportDate", "form", "primaryDocument"])),
       }, [entity.entityId]);
-      break;
-    }
-    case "public-openalex": {
+      return;
+}
+
+async function promotePublicOpenalex(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const works = records(row.works).slice(0, 100);
       const workEntityIds: string[] = [];
       for (const work of works) {
@@ -287,12 +264,14 @@ export async function promoteOsintObservation(input: {
         workCount: works.length,
         claimRule: "Scholarly graph metadata is enrichment; consequential scientific claims require primary-paper verification.",
       }, workEntityIds.slice(0, 100));
-      break;
-    }
-    case "public-world-bank": {
+      return;
+}
+
+async function promotePublicWorldBank(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const country = text(row.country);
       const indicator = text(row.indicator);
-      if (!country || !indicator) break;
+      if (!country || !indicator) return;
       const entity = await addEntity({
         entityType: "country_indicator_series",
         displayName: `${country} · ${indicator}`,
@@ -307,9 +286,11 @@ export async function promoteOsintObservation(input: {
         observations: observations.map((observation) => pick(observation, ["date", "value", "country", "indicator"])),
         claimRule: "Retain World Bank indicator metadata, revisions, units and estimation status before consequential use.",
       }, [entity.entityId]);
-      break;
-    }
-    case "public-wikidata-search": {
+      return;
+}
+
+async function promotePublicWikidataSearch(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       const candidates = records(row.entities).slice(0, 50);
       const candidateEntityIds: string[] = [];
       for (const candidate of candidates) {
@@ -334,9 +315,11 @@ export async function promoteOsintObservation(input: {
         candidateCount: candidates.length,
         claimRule: "Wikidata is enrichment only; consequential identity and factual claims require authoritative verification.",
       }, candidateEntityIds);
-      break;
-    }
-    case "official-public-source-probe": {
+      return;
+}
+
+async function promoteOfficialPublicSourceProbe(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       await addEvent("source.availability_observed", `Official/public source availability probe completed for ${text(row.sourceId) || "registered source"}.`, {
         sourceId: text(row.sourceId),
         sourceName: text(row.sourceName),
@@ -348,9 +331,11 @@ export async function promoteOsintObservation(input: {
         contentType: text(row.contentType),
         lastModified: text(row.lastModified),
       });
-      break;
-    }
-    case "dynamic-public-source": {
+      return;
+}
+
+async function promoteDynamicPublicSource(ctx: PromotionContext): Promise<void> {
+  const { input, row, addEntity, addEvent } = ctx;
       await addEvent("dynamic_public_source.observation", `Runtime-registered public source returned ${Array.isArray(row.records) ? row.records.length : 0} record(s).`, {
         sourceId: text(row.sourceId),
         sourceName: text(row.sourceName),
@@ -359,12 +344,88 @@ export async function promoteOsintObservation(input: {
         recordCount: Array.isArray(row.records) ? row.records.length : 0,
         claimRule: "Dynamic records are observations until a reviewed semantic parser promotes specific fields into claims.",
       });
-      break;
-    }
-    default:
-      warnings.push("No adapter-specific promotion profile; output retained as evidence/run state only.");
-  }
+      return;
+}
 
+const ADAPTER_PROMOTERS: Record<string, (ctx: PromotionContext) => Promise<void>> = {
+  "public-dns-google": promotePublicDnsGoogle,
+  "public-certificate-transparency": promotePublicCertificateTransparency,
+  "public-rdap": promotePublicRdap,
+  "public-wayback-cdx": promotePublicWaybackCdx,
+  "public-gdelt-news": promotePublicGdeltNews,
+  "public-cisa-kev": promotePublicCisaKev,
+  "public-github-repository": promotePublicGithubRepository,
+  "public-common-crawl": promotePublicCommonCrawl,
+  "public-sec-edgar": promotePublicSecEdgar,
+  "public-openalex": promotePublicOpenalex,
+  "public-world-bank": promotePublicWorldBank,
+  "public-wikidata-search": promotePublicWikidataSearch,
+  "official-public-source-probe": promoteOfficialPublicSourceProbe,
+  "dynamic-public-source": promoteDynamicPublicSource,
+};
+
+async function recordLineageNodes(input: OsintObservationInput, sourceHashes: string[]): Promise<string[]> {
+  const lineageNodeIds: string[] = [];
+  for (const evidence of input.evidence.slice(0, 100)) {
+    const node = await recordEvidenceLineageNode({
+      nodeKind: "observation",
+      sourceId: evidence.sourceId,
+      sourceHash: input.outputHash,
+      contentHash: hashValue({ outputHash: input.outputHash, evidence }),
+      sourceUrl: evidence.sourceUrl,
+      observedAt: input.observedAt,
+      title: evidence.sourceName,
+      metadata: {
+        adapterId: input.adapterId,
+        watchId: input.watchId,
+        evidenceId: evidence.id,
+        evidenceProvenanceHash: evidence.provenanceHash,
+      },
+    });
+    lineageNodeIds.push(node.nodeId);
+  }
+  return lineageNodeIds;
+}
+
+function createPromotionContext(
+  input: OsintObservationInput,
+  sourceHashes: string[],
+  entities: IntelligenceEntity[],
+  eventIds: string[],
+): PromotionContext {
+  const addEntity = async (entityInput: Parameters<typeof upsertIntelligenceEntity>[0]) => {
+    const entity = await upsertIntelligenceEntity({ ...entityInput, observedAt: input.observedAt });
+    entities.push(entity);
+    return entity;
+  };
+  const addEvent = async (eventType: string, summary: string, attributes: Record<string, unknown>, entityIds: string[] = []) => {
+    const event = await recordIntelligenceEvent({
+      eventType,
+      summary,
+      observedAt: input.observedAt,
+      attributes: {
+        ...attributes,
+        adapterId: input.adapterId,
+        watchId: input.watchId,
+        verificationState: verificationState(input.adapterId),
+      },
+      sourceHashes,
+      entities: entityIds.map((entityId) => ({ entityId, role: "subject", confidence: 1 })),
+    });
+    eventIds.push(event.eventId);
+    return event;
+  };
+  return { input, row: asRecord(input.data), addEntity, addEvent };
+}
+
+async function finalizePromotion(
+  input: OsintObservationInput,
+  sourceHashes: string[],
+  entities: IntelligenceEntity[],
+  eventIds: string[],
+  lineageNodeIds: string[],
+  warnings: string[],
+): Promise<OsintObservationPromotion> {
   const uniqueEntities = unique(entities.map((entity) => entity.entityId));
   if (eventIds.length) {
     try {
@@ -402,6 +463,24 @@ export async function promoteOsintObservation(input: {
     outputHash: input.outputHash,
   }, input.watchId ?? input.outputHash);
   return promotion;
+}
+
+export async function promoteOsintObservation(input: OsintObservationInput): Promise<OsintObservationPromotion> {
+  const sourceHashes = unique([input.outputHash, ...input.evidence.map((item) => item.provenanceHash)]);
+  const lineageNodeIds = await recordLineageNodes(input, sourceHashes);
+  const entities: IntelligenceEntity[] = [];
+  const eventIds: string[] = [];
+  const warnings: string[] = [];
+  const context = createPromotionContext(input, sourceHashes, entities, eventIds);
+
+  const promoter = ADAPTER_PROMOTERS[input.adapterId];
+  if (promoter) {
+    await promoter(context);
+  } else {
+    warnings.push("No adapter-specific promotion profile; output retained as evidence/run state only.");
+  }
+
+  return finalizePromotion(input, sourceHashes, entities, eventIds, lineageNodeIds, warnings);
 }
 
 function verificationState(adapterId: string): "authoritative_observation" | "public_observation" | "enrichment_only" {
