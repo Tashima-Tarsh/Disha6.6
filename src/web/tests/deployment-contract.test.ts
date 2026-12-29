@@ -3,11 +3,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const repoRoot = path.resolve(__dirname, "../..");
+const ciRoot = path.resolve(__dirname, "../../..");
 const read = (file: string) => fs.readFileSync(path.join(repoRoot, file), "utf8");
+const readCi = (file: string) => fs.readFileSync(path.join(ciRoot, file), "utf8");
 
 describe("production deployment boundaries", () => {
   it("release gate runs the same critical checks as Fast CI", () => {
-    const release = read(".github/workflows/release.yml");
+    const release = readCi(".github/workflows/release.yml");
     expect(release).toContain("npm run lint");
     expect(release).toContain("npm run type-check:full");
     expect(release).toContain("npm audit --omit=dev --audit-level=high");

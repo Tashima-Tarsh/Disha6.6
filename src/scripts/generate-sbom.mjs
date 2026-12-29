@@ -1,7 +1,10 @@
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const webPkg = JSON.parse(fs.readFileSync("web/package.json", "utf8"));
-const pyproject = fs.readFileSync("pyproject.toml", "utf8");
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const webPkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "web/package.json"), "utf8"));
+const pyproject = fs.readFileSync(path.join(ROOT_DIR, "pyproject.toml"), "utf8");
 
 const dependencies = [];
 
@@ -58,7 +61,7 @@ const sbom = {
   components: dependencies,
 };
 
-fs.writeFileSync("docs/reports/SBOM.json", JSON.stringify(sbom, null, 2), "utf8");
+fs.writeFileSync(path.join(ROOT_DIR, "docs/reports/SBOM.json"), JSON.stringify(sbom, null, 2), "utf8");
 
 let md = `# DISHA 6.6 — Software Bill of Materials (SBOM)
 
@@ -93,6 +96,6 @@ if (dependencies.length > 80) {
   md += `\n*(Remaining ${dependencies.length - 80} secondary components detailed in machine-readable \`docs/reports/SBOM.json\`)*\n`;
 }
 
-fs.writeFileSync("docs/reports/SOFTWARE_BILL_OF_MATERIALS.md", md, "utf8");
+fs.writeFileSync(path.join(ROOT_DIR, "docs/reports/SOFTWARE_BILL_OF_MATERIALS.md"), md, "utf8");
 console.log(`Generated docs/reports/SBOM.json and docs/reports/SOFTWARE_BILL_OF_MATERIALS.md with ${dependencies.length} components.`);
 

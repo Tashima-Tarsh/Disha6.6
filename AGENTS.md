@@ -2,11 +2,10 @@
 
 ## Architecture
 
-- Primary production scope is the Next.js app in `web/`, the TypeScript CLI/runtime in `src/`, and the unified brain backend in `disha/brain/`.
+- Primary production scope is the Next.js app in `src/web/` and the unified brain backend in `src/disha/brain/`.
 - Keep route handlers thin. Controllers validate input, call services, and return responses.
-- Put web business logic in `web/services/`; server-only auth, policy, persistence, audit, rate limit, and validation live in `web/lib/server/`.
-- Put CLI pure rules in `src/domain/`, workflow services in `src/services/`, policy/storage contracts in `src/security/`, and audit helpers in `src/observability/`.
-- Put brain business logic in `disha/brain/brain/`; API controllers live in `disha/brain/api/`; security/policy in `disha/brain/security/`; persistence in `disha/brain/database/`; websocket alerts in `disha/brain/websocket/`.
+- Put web business logic in `src/web/services/`; server-only auth, policy, persistence, audit, rate limit, and validation live in `src/web/lib/server/`.
+- Put brain business logic in `src/disha/brain/brain/`; API controllers live in `src/disha/brain/api/`; security/policy in `src/disha/brain/security/`; persistence in `src/disha/brain/database/`; websocket alerts in `src/disha/brain/websocket/`.
 - Frontend screens live in app routes, reusable UI in `components/`, feature workflows in `features/`, layout shells in `layout/`, and API access in `services/` or `lib/api`.
 - Document new request flows when they cross authentication, authorization, persistence, or AI decision boundaries.
 
@@ -38,6 +37,6 @@
 
 - Keep changes scoped and testable.
 - Run backend tests for Python changes and frontend type checks/builds for TypeScript changes.
-- For this scope, run `npm run test`, `npm run type-check`, and `npm run build` under `web/`. Use `npm run type-check:full` to track legacy UI type debt.
+- For this scope, run `npm run test`, `npm run type-check`, and `npm run build` under `src/web/`. Use `npm run type-check:full` to track legacy UI type debt.
 - Container images must run as non-root users and include health checks.
 - CI should run build, lint/typecheck, unit tests, dependency audit, and security scanning before deploy.

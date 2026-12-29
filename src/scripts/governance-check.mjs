@@ -63,7 +63,7 @@ const addViolation = (file, message, text) => {
 const codeFile = (file) => /\.(?:c|m)?[jt]sx?$/.test(file);
 const workflowFile = (file) => file.startsWith(".github/workflows/");
 const auditableLine = (file) => codeFile(file) || workflowFile(file);
-const governanceFile = "scripts/governance-check.mjs";
+const governanceFile = "src/scripts/governance-check.mjs";
 
 const forbiddenPatterns = [
   ["private-key material", /-----BEGIN(?: [A-Z0-9]+)? PRIVATE KEY-----/],

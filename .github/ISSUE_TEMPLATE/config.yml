@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://github.com/Tashima-Tarsh/Disha6.6/blob/main/docs/README.md
+    url: https://github.com/Tashima-Tarsh/Disha6.6/blob/main/src/docs/README.md
     about: Read the repository guide before opening an issue.
   - name: Discussions
     url: https://github.com/Tashima-Tarsh/Disha6.6/discussions
