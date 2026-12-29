@@ -62,7 +62,7 @@ cyber-defense/
 ### 1. Clone & Configure
 
 ```bash
-git clone https://github.com/Tashima-Tarsh/Disha.git
+git clone https://github.com/Tashima-Tarsh/Disha6.6.git
 cd Disha/cyber-defense
 cp .env.example .env
 # Edit .env with your preferences
