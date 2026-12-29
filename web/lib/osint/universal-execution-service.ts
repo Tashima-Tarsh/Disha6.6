@@ -1200,7 +1200,7 @@ export class UniversalOsintExecutionService {
       try {
         let history: ToolExecutionResult[] = [];
         try {
-          const raw = await fsp.readFile(logPath, "utf8");
+          const raw = await fsp.readFile(/* turbopackIgnore: true */ logPath, "utf8");
           history = JSON.parse(raw);
           if (!Array.isArray(history)) history = [];
         } catch {

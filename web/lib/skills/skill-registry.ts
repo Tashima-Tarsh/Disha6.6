@@ -67,7 +67,7 @@ export function getRoleInstructions(id: string): string | null {
   const resolved = resolveAssetPath(role.path);
   if (resolved) {
     try {
-      return fs.readFileSync(resolved, "utf-8");
+      return fs.readFileSync(/* turbopackIgnore: true */ resolved, "utf-8");
     } catch {}
   }
   return null;
@@ -160,7 +160,7 @@ export function getSkillInstructions(id: string): string | null {
   const resolved = resolveAssetPath(skill.path);
   if (resolved) {
     try {
-      return fs.readFileSync(resolved, "utf-8");
+      return fs.readFileSync(/* turbopackIgnore: true */ resolved, "utf-8");
     } catch {}
   }
   return null;

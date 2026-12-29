@@ -140,9 +140,8 @@ export function LoginClient({
       setSubmitting(false);
       // Small success beat before redirect
       await new Promise((r) => setTimeout(r, 600));
-      if (typeof window !== "undefined") {
-        window.location.assign(safeReturnUrl(returnUrl));
-      }
+      // Full navigation so the server re-reads the freshly issued session cookies.
+      if (typeof window !== "undefined") window.location.href = safeReturnUrl(returnUrl);
     } catch {
       setState("failure");
       setError("Credentials invalid.");
@@ -152,7 +151,11 @@ export function LoginClient({
 
   const handleMeriPehchaan = () => {
     const params = new URLSearchParams({ provider: "meri-pehchan", returnUrl: safeReturnUrl(returnUrl) });
-    if (typeof window !== "undefined") window.location.assign(`/api/auth/oidc/start?${params.toString()}`);
+    if (typeof window !== "undefined") {
+      // OIDC must leave the SPA for a top-level redirect to the identity provider.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = `/api/auth/oidc/start?${params.toString()}`;
+    }
   };
 
   const handleFocus = () => setState("focus");

@@ -46,9 +46,9 @@ function persistToDisk(): void {
 
 export function loadPersistentLearningMemory(sourcePath?: string): number {
   const target = sourcePath || getPersistenceFilePath();
-  if (!target || !fs.existsSync(target)) return 0;
+  if (!target || !fs.existsSync(/* turbopackIgnore: true */ target)) return 0;
   try {
-    const raw = fs.readFileSync(target, "utf-8");
+    const raw = fs.readFileSync(/* turbopackIgnore: true */ target, "utf-8");
     const records = JSON.parse(raw) as LearningMemoryRecord[];
     if (Array.isArray(records)) {
       for (const rec of records) {

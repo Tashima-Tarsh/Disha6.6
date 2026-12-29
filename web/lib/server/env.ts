@@ -41,7 +41,7 @@ const envSchema = z.object({
   DISHA_WORKFLOW_NODE_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   DISHA_WORKFLOW_TOTAL_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
   DISHA_WORKFLOW_ALLOWED_HOSTS: z.string().optional(),
-  DISHA_MODEL_PROVIDER: z.enum(["disabled", "anthropic", "openai", "ollama", "local", "sovereign"]).default("disabled"),
+  DISHA_MODEL_PROVIDER: z.enum(["disabled", "anthropic", "openai", "inferway", "ollama", "local", "sovereign"]).default("disabled"),
   DISHA_MODEL_ROUTES_JSON: z.string().optional(),
   DISHA_MODEL_ROLE: z.string().default("analysis"),
   DISHA_WORKER_TOKEN: z.string().min(24).optional(),
@@ -70,6 +70,9 @@ const envSchema = z.object({
   OPENAI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
   OPENAI_PROJECT: z.string().optional(),
   OPENAI_ORGANIZATION: z.string().optional(),
+  INFERWAY_API_KEY: z.string().optional(),
+  INFERWAY_MODEL: z.string().default("qwen/qwen4-35b-a3b-uncensored"),
+  INFERWAY_BASE_URL: z.string().url().default("https://api.inferway.ai/v1"),
   DISHA_BRAIN_API_TOKEN: z.string().optional(),
   NODE_ENV: z.string().default("development"),
 });
@@ -151,6 +154,9 @@ export function getEnv(): RuntimeEnv {
       OPENAI_BASE_URL: "https://api.openai.com/v1",
       OPENAI_PROJECT: undefined,
       OPENAI_ORGANIZATION: undefined,
+      INFERWAY_API_KEY: undefined,
+      INFERWAY_MODEL: "qwen/qwen4-35b-a3b-uncensored",
+      INFERWAY_BASE_URL: "https://api.inferway.ai/v1",
       DISHA_BRAIN_API_TOKEN: undefined,
       NODE_ENV: "development",
     } as RuntimeEnv;

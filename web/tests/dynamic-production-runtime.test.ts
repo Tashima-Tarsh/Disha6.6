@@ -34,6 +34,23 @@ describe("dynamic production runtime", () => {
     expect(routes.map((route) => route.id)).toEqual(["local", "fallback"]);
   });
 
+  it("configures an Inferway route from the governed provider preset", async () => {
+    vi.stubEnv("DISHA_MODEL_PROVIDER", "inferway");
+    vi.stubEnv("INFERWAY_API_KEY", "inferway-test-key");
+    resetEnvForTests();
+
+    const routes = await listModelRoutes("analysis");
+
+    expect(routes).toHaveLength(1);
+    expect(routes[0]).toMatchObject({
+      id: "inferway-default",
+      protocol: "openai_chat_completions",
+      baseUrl: "https://api.inferway.ai/v1",
+      model: "qwen/qwen4-35b-a3b-uncensored",
+      apiKey: "inferway-test-key",
+    });
+  });
+
   it("changes source refresh policy without rebuilding the source registry", async () => {
     const policies = await listDynamicSourcePolicies(new Date("2026-09-18T00:00:00Z"));
     const sourceId = policies.find((policy) => policy.sourceId === "cag-audit-index")?.sourceId;

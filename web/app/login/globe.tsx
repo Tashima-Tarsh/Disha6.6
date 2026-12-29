@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 
 const BG = "#100E0B";
 const DOT_COLOR = "#A8A29A";
@@ -8,6 +8,10 @@ const DOT_COLOR_REAR = "#4A443E";
 const ARC_HEAD = "#F97316";
 const ARC_STROKE = "#F97316";
 const GRATICULE = "#2E2921";
+
+const subscribeToMount = () => () => {};
+const getClientMountSnapshot = () => true;
+const getServerMountSnapshot = () => false;
 
 interface Vec3 { x: number; y: number; z: number; }
 
@@ -31,7 +35,7 @@ function project(v: Vec3, cx: number, cy: number, scale: number, cameraZ: number
 export default function Globe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeToMount, getClientMountSnapshot, getServerMountSnapshot);
   const stateRef = useRef({
     dots: [] as Vec3[],
     dotScreen: [] as { x: number; y: number; scale: number; depth: number }[],
@@ -48,10 +52,6 @@ export default function Globe() {
     canvas.height = rect.height * dpr;
     canvas.style.width = `${rect.width}px`;
     canvas.style.height = `${rect.height}px`;
-  }, []);
-
-  useEffect(() => {
-    setMounted(true);
   }, []);
 
   useEffect(() => {
