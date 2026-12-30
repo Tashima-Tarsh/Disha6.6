@@ -46,6 +46,8 @@ describe("DISHA database migration contract", () => {
 
     expect(migrationScript).toContain('version: "202607110001"');
     expect(migrationScript).toContain('version: "202609150001"');
+    expect(migrationScript).toContain('version: "202612300001"');
+    expect(fs.existsSync(path.join(webRoot, "database/rollbacks/202612300001_project_design.down.sql"))).toBe(true);
     expect(migrationScript).toContain("downPath");
     expect(migrationScript).toContain("DISHA_CONFIRM_ROLLBACK");
     expect(migrationScript).toContain("order by id desc limit 1");

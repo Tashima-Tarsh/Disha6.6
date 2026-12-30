@@ -113,6 +113,12 @@ const migrations = [
     upPath: path.join(databaseRoot, "202610270001_auth_hardening.sql"),
     downPath: path.join(databaseRoot, "rollbacks/202610270001_auth_hardening.down.sql"),
   },
+  {
+    version: "202612300001",
+    name: "project_design",
+    upPath: path.join(databaseRoot, "202612300001_project_design.sql"),
+    downPath: path.join(databaseRoot, "rollbacks/202612300001_project_design.down.sql"),
+  },
 ];
 
 const requiredTables = [
@@ -181,6 +187,7 @@ const requiredTables = [
   "forensic_evidence_transformations",
   "vehicle_verifications",
   "vehicle_audit_log",
+  "project_design_projects",
 ];
 
 const requiredIndexes = [
@@ -276,6 +283,8 @@ const requiredIndexes = [
   "forensic_evidence_case_idx",
   "forensic_evidence_hash_idx",
   "forensic_transformations_evidence_idx",
+  "project_design_projects_owner_updated_idx",
+  "project_design_projects_status_idx",
 ];
 
 const requiredRlsTables = [

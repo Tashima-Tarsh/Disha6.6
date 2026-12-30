@@ -1,15 +1,18 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { audit } from "./audit";
+import { z } from "zod";
 import { assertCsrf } from "./csrf";
 import { checkRateLimit } from "./rate-limit";
 import { requestId } from "./security";
 import type { Principal } from "./types";
 
 export function errorResponse(error: unknown, req: NextRequest, principal?: Principal) {
-  const status = typeof error === "object" && error !== null && "status" in error ? Number(error.status) : 500;
+  const status = error instanceof z.ZodError ? 400 : typeof error === "object" && error !== null && "status" in error ? Number(error.status) : 500;
   const isDev = process.env.NODE_ENV !== "production";
-  const message = (error instanceof Error ? error.message : String(error)) || "Internal server error";
+  const message = error instanceof z.ZodError
+    ? `Invalid request: ${error.issues.map(issue => `${issue.path.join(".") || "body"}: ${issue.message}`).join("; ")}`
+    : (error instanceof Error ? error.message : String(error)) || "Internal server error";
   console.error("API ROUTE ERROR:", error);
   // In dev, surface real errors instead of swallowing them
   const publicMessage = isDev ? message : (error instanceof Error && status < 500 ? error.message : "Internal server error");

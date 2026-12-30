@@ -110,7 +110,7 @@ export function DishaCommandShell({ children, principal, activeTarget, evidenceC
         <div className={styles.headerRight}><LockKeyhole size={13} /><span>{principal?.email ?? "Signed-in workspace"}</span></div>
       </header>
       <nav className={styles.shortcuts} aria-label="Desktop apps">
-        {DESKTOP_APPS.slice(0, 4).map(app => <Link key={app.href} href={app.href} onClick={() => setMinimized(false)} className={styles.shortcut}>
+        {DESKTOP_APPS.slice(0, 5).map(app => <Link key={app.href} href={app.href} onClick={() => setMinimized(false)} className={styles.shortcut}>
           <span className={styles.appIcon} data-color={app.color}><app.icon size={25} strokeWidth={1.5} /></span><span>{app.label}</span>
         </Link>)}
         <button className={styles.shortcut} onClick={() => setAiOpen(true)}><span className={styles.appIcon} data-color="ink"><MessageSquare size={25} strokeWidth={1.5} /></span><span>DISHA AI</span></button>
