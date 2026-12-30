@@ -8,7 +8,7 @@ resource "aws_db_parameter_group" "main" {
   family = "postgres16"
   parameter {
     name  = "rds.force_ssl"
-    value = "0" # Node pg SSL defaults unconfigured upstream; revisit with app change
+    value = "1" # Protect credentials/evidence in transit; web sets DISHA_DATABASE_SSL=true
   }
 }
 

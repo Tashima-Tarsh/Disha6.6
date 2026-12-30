@@ -22,7 +22,11 @@ export async function POST(req: NextRequest) {
 
     let result;
     if (body.lookup_id) {
-      result = await vehicleIntelligenceService.getVerificationById(body.lookup_id);
+      result = await vehicleIntelligenceService.getVerificationById(body.lookup_id, {
+        investigatorId: ctx.principal.userId,
+        actorRole: ctx.principal.roles.includes("admin") ? "admin" : ctx.principal.roles[0],
+        purpose: body.purpose,
+      });
       if (!result) {
         return NextResponse.json(
           { error: "Lookup record not found for the specified lookup_id", lookup_id: body.lookup_id },
@@ -85,7 +89,11 @@ export async function GET(req: NextRequest) {
 
     let result;
     if (lookup_id) {
-      result = await vehicleIntelligenceService.getVerificationById(lookup_id);
+      result = await vehicleIntelligenceService.getVerificationById(lookup_id, {
+        investigatorId: ctx.principal.userId,
+        actorRole: ctx.principal.roles.includes("admin") ? "admin" : ctx.principal.roles[0],
+        purpose,
+      });
       if (!result) {
         return NextResponse.json(
           { error: "Lookup record not found for the specified lookup_id", lookup_id },

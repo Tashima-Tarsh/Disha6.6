@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { withContext } from "@/lib/unified/api";
 import { callOsintBackend, OsintBackendError } from "@/lib/server/osint-backend-client";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   return withContext(req, "agent:run", async () => {
     try {
-      const body = await req.json();
+      const body = z.object({ q: z.string().trim().min(1).max(500) }).strict().parse(await req.json());
       const data = await callOsintBackend("/api/v1/resolve", {
         method: "POST",
         body,

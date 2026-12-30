@@ -19,7 +19,8 @@ not available. The framework attribution and this limitation are shown in the UI
 5. `PATCH /api/v1/project-design/:id` requires ownership (or admin read access)
    plus `expectedRevision`. An update creates a new revision and invalidates the
    prior current approval; stale writes return 409. The older revision retains
-   its own human attestation for history. Evidence and audit are emitted for
+   its own human attestation for history, and the approval transaction writes
+   both project status and revision JSON. Evidence and audit are emitted for
    every generated revision.
 6. `POST /api/v1/project-design/:id/approve` requires ownership and the exact
    human confirmation phrase. It approves only the current planning revision,

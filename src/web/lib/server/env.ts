@@ -22,6 +22,8 @@ const envSchema = z.object({
   DISHA_MERI_PEHCHAN_CLIENT_SECRET: z.string().optional(),
   DISHA_MERI_PEHCHAN_REDIRECT_URI: optionalUrl,
   DATABASE_URL: z.preprocess(emptyStringToUndefined, z.string().optional()),
+  DISHA_DATABASE_SSL: z.enum(["true", "false"]).default("false"),
+  DISHA_DATABASE_CA_CERT: z.string().optional(),
   REDIS_URL: z.preprocess(emptyStringToUndefined, z.string().optional()),
   DISHA_WORKSPACE_ROOT: z.string().optional(),
   DISHA_ALLOWED_ORIGINS: z.string().optional(),

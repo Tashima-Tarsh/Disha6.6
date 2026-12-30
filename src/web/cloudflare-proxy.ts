@@ -43,135 +43,18 @@ const proxy = {
     const incomingUrl = new URL(request.url);
     const upstreamUrl = new URL(incomingUrl.pathname + incomingUrl.search, origin);
 
-    // 1. Edge-native OSINT search handler (real public queries without synthetic telemetry)
+    // Search is executed only by the authenticated Next.js origin route.
+    // Do not create an unauthenticated, separate OSINT identity at the edge.
+    // The request (including the session cookie/bearer token) is forwarded
+    // below with its original method, query, CSRF context and response headers.
     if (incomingUrl.pathname === "/api/v1/surveillance/osint-search") {
       const q = incomingUrl.searchParams.get("q") ?? incomingUrl.searchParams.get("query") ?? "";
-      const targetQuery = q.trim();
-
-      if (!targetQuery) {
-        return new Response(
-          JSON.stringify({
-            generatedAt: new Date().toISOString(),
-            query: "",
-            error: "Query parameter is required",
-            executedAdapters: [],
-            runs: [],
-            healthSummary: { total: 0, healthy: 0, failed: 0 },
-          }),
-          {
-            status: 400,
-            headers: {
-              "content-type": "application/json",
-              "x-disha-edge": "cloudflare-edge-proxy",
-            },
-          }
-        );
+      if (!q.trim() && request.method === "GET") {
+        return new Response(JSON.stringify({ error: "Query parameter is required", runs: [] }), {
+          status: 400,
+          headers: { "content-type": "application/json", "x-disha-edge": "cloudflare-edge-proxy" },
+        });
       }
-
-      const dnsStart = Date.now();
-      const dnsPromise: Promise<EdgeOsintRunResult> = fetch(
-        `https://dns.google/resolve?name=${encodeURIComponent(targetQuery)}&type=A`,
-        {
-          headers: { Accept: "application/dns-json" },
-          signal: AbortSignal.timeout(5000),
-        }
-      )
-        .then(async (r) => {
-          const durationMs = Date.now() - dnsStart;
-          if (!r.ok) {
-            return {
-              adapterId: "public-dns-google",
-              status: "failed" as const,
-              durationMs,
-              evidenceCount: 0,
-              sample: `DNS query failed with HTTP ${r.status}`,
-            };
-          }
-          const data = (await r.json()) as { Answer?: unknown[] };
-          const count = data.Answer?.length ?? 0;
-          return {
-            adapterId: "public-dns-google",
-            status: count > 0 ? ("completed" as const) : ("partial" as const),
-            durationMs,
-            evidenceCount: count > 0 ? 1 : 0,
-            sample:
-              count > 0
-                ? `A lookup returned ${count} public DNS answer(s) for ${targetQuery}.`
-                : `No public DNS A-records found for ${targetQuery}.`,
-          };
-        })
-        .catch((err: unknown) => ({
-          adapterId: "public-dns-google",
-          status: "failed" as const,
-          durationMs: Date.now() - dnsStart,
-          evidenceCount: 0,
-          sample: `DNS query error: ${err instanceof Error ? err.message : String(err)}`,
-        }));
-
-      const ctStart = Date.now();
-      const ctPromise: Promise<EdgeOsintRunResult> = fetch(
-        `https://crt.sh/?q=${encodeURIComponent(targetQuery)}&output=json`,
-        {
-          signal: AbortSignal.timeout(8000),
-        }
-      )
-        .then(async (r) => {
-          const durationMs = Date.now() - ctStart;
-          if (!r.ok) {
-            return {
-              adapterId: "public-certificate-transparency",
-              status: "failed" as const,
-              durationMs,
-              evidenceCount: 0,
-              sample: `Certificate transparency query returned HTTP ${r.status}`,
-            };
-          }
-          const list = (await r.json()) as unknown[];
-          const count = Array.isArray(list) ? list.length : 0;
-          return {
-            adapterId: "public-certificate-transparency",
-            status: count > 0 ? ("completed" as const) : ("partial" as const),
-            durationMs,
-            evidenceCount: count > 0 ? 1 : 0,
-            sample:
-              count > 0
-                ? `Public CT query returned ${count} certificate record(s) for ${targetQuery}.`
-                : `No public certificate transparency records found for ${targetQuery}.`,
-          };
-        })
-        .catch((err: unknown) => ({
-          adapterId: "public-certificate-transparency",
-          status: "failed" as const,
-          durationMs: Date.now() - ctStart,
-          evidenceCount: 0,
-          sample: `Certificate transparency error: ${err instanceof Error ? err.message : String(err)}`,
-        }));
-
-      const runs = await Promise.all([dnsPromise, ctPromise]);
-      const healthyCount = runs.filter((r) => r.status === "completed").length;
-      const failedCount = runs.filter((r) => r.status === "failed").length;
-
-      return new Response(
-        JSON.stringify({
-          generatedAt: new Date().toISOString(),
-          query: targetQuery,
-          kind: "domain",
-          executedAdapters: ["public-dns-google", "public-certificate-transparency"],
-          runs,
-          healthSummary: {
-            total: runs.length,
-            healthy: healthyCount,
-            failed: failedCount,
-          },
-        }),
-        {
-          headers: {
-            "content-type": "application/json",
-            "x-disha-edge": "cloudflare-edge-proxy",
-            "access-control-allow-origin": "*",
-          },
-        }
-      );
     }
 
     // 2. Upstream Proxy Dispatch

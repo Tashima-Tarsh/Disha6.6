@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { withContext } from "@/lib/unified/api";
 import { CANONICAL_VYUH_FORMATIONS } from "../formations/route";
 
@@ -11,22 +12,22 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   return withContext(req, "agent:run", async () => {
-    let body: any = {};
-    try {
-      body = await req.json();
-    } catch {
-      body = {};
-    }
+    const body = z.object({
+      formation_id: z.string().trim().min(1).max(100),
+      inputs: z.record(z.string(), z.unknown()).default({}),
+    }).strict().parse(await req.json());
 
     const formationId = body.formation_id;
-    const inputs = body.inputs || {};
+    const inputs = body.inputs;
+    const apiKey = process.env.DISHA_OSINT_API_KEY;
+    if (!apiKey) return NextResponse.json({ error: "osint_backend_unconfigured" }, { status: 503 });
 
     try {
       const res = await fetch(`${BACKEND}/api/v1/vyuh/activate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.DISHA_OSINT_API_KEY || "dev-local-key"}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify(body),
       });

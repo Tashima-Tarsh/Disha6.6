@@ -8,7 +8,7 @@ import { requestId } from "./security";
 import type { Principal } from "./types";
 
 export function errorResponse(error: unknown, req: NextRequest, principal?: Principal) {
-  const status = error instanceof z.ZodError ? 400 : typeof error === "object" && error !== null && "status" in error ? Number(error.status) : 500;
+  const status = error instanceof z.ZodError ? 400 : typeof error === "object" && error !== null && "status" in error ? Number(error.status) : typeof error === "object" && error !== null && "statusCode" in error ? Number(error.statusCode) : 500;
   const isDev = process.env.NODE_ENV !== "production";
   const message = error instanceof z.ZodError
     ? `Invalid request: ${error.issues.map(issue => `${issue.path.join(".") || "body"}: ${issue.message}`).join("; ")}`

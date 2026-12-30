@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import type { RequestContext } from "@/lib/server/types";
 import { withContext } from "@/lib/unified/api";
 import { createDefaultOsintBus } from "@/lib/unified/osint-default-bus";
 import { runUniversalOsintSearch, sanitizeUniversalQuery } from "@/lib/unified/universal-osint-search";
@@ -7,8 +9,15 @@ import { BreachDirectoryEngine } from "@/lib/unified/breach-directory-engine";
 
 export const dynamic = "force-dynamic";
 
-async function executeOsintSearch(rawQuery: string, toolId?: string, signal?: AbortSignal) {
-  const query = sanitizeUniversalQuery(rawQuery);
+const querySchema = z.string().trim().min(1).max(180);
+const postSchema = z.object({
+  query: z.string().trim().min(1).max(180).optional(),
+  q: z.string().trim().min(1).max(180).optional(),
+  toolId: z.string().trim().min(1).max(120).optional(),
+}).strict().refine(value => Boolean(value.query || value.q), { message: "query or q is required" });
+
+async function executeOsintSearch(rawQuery: string, ctx: RequestContext, toolId?: string, signal?: AbortSignal) {
+  const query = sanitizeUniversalQuery(querySchema.parse(rawQuery));
   const isBreachTool =
     toolId === "leak-database" ||
     toolId === "biggest-data-breaches" ||
@@ -51,8 +60,8 @@ async function executeOsintSearch(rawQuery: string, toolId?: string, signal?: Ab
   });
 
   const context = {
-    missionId: "surveillance-live-query",
-    userId: "surveillance-operator",
+    missionId: `surveillance:${ctx.requestId}`,
+    userId: ctx.principal.userId,
     purpose: "Governed live public OSINT query on surveillance board",
     signal: abortSignal,
     identityAuthorization: process.env.DISHA_IDENTITY_ENUMERATION_APPROVED === "true",
@@ -179,30 +188,17 @@ async function executeOsintSearch(rawQuery: string, toolId?: string, signal?: Ab
 }
 
 export async function GET(req: NextRequest) {
-  return withContext(req, "agent:read", async () => {
-    const q = req.nextUrl.searchParams.get("q") ?? req.nextUrl.searchParams.get("query") ?? "India government";
-    const toolId = req.nextUrl.searchParams.get("toolId") ?? undefined;
-    return executeOsintSearch(q, toolId, req.signal);
+  return withContext(req, "agent:read", async (ctx) => {
+    const parsed = querySchema.safeParse(req.nextUrl.searchParams.get("q") ?? req.nextUrl.searchParams.get("query"));
+    if (!parsed.success) return NextResponse.json({ error: "A non-empty query of at most 180 characters is required" }, { status: 400 });
+    const toolId = z.string().trim().min(1).max(120).optional().parse(req.nextUrl.searchParams.get("toolId") ?? undefined);
+    return executeOsintSearch(parsed.data, ctx, toolId, req.signal);
   });
 }
 
 export async function POST(req: NextRequest) {
-  return withContext(req, "agent:read", async () => {
-  let q = "India government";
-  let toolId: string | undefined = undefined;
-  try {
-    const body = await req.json();
-    if (typeof body?.query === "string" && body.query.trim()) {
-      q = body.query.trim();
-    } else if (typeof body?.q === "string" && body.q.trim()) {
-      q = body.q.trim();
-    }
-    if (typeof body?.toolId === "string" && body.toolId.trim()) {
-      toolId = body.toolId.trim();
-    }
-  } catch {
-    // fallback
-  }
-  return executeOsintSearch(q, toolId, req.signal);
+  return withContext(req, "agent:read", async (ctx) => {
+    const body = postSchema.parse(await req.json());
+    return executeOsintSearch(body.query ?? body.q!, ctx, body.toolId, req.signal);
   });
 }

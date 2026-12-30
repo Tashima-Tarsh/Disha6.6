@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { getDbPool } from "@/lib/server/db";
 import type { NormalizedPlate, VehicleProviderHealth, VehicleQueryContext, VehicleVerificationResult } from "../types";
 import type { ProviderLookupResult, VehicleProvider } from "./provider-interface";
+import { publicVehicleResult } from "../safe-result";
 
 export class LocalAuthorizedRecordsProvider implements VehicleProvider {
   readonly id = "local_authorized_records";
@@ -49,11 +50,11 @@ export class LocalAuthorizedRecordsProvider implements VehicleProvider {
 
     try {
       const res = await pool.query(
-        `SELECT * FROM vehicle_verifications 
-         WHERE normalized_number = $1 
-         ORDER BY retrieved_at DESC 
+        `SELECT * FROM vehicle_verifications
+         WHERE normalized_number = $1 AND investigator_id = $2
+         ORDER BY retrieved_at DESC
          LIMIT 1`,
-        [plate.normalized],
+        [plate.normalized, context.investigatorId],
       );
 
       if (!res.rows.length) {
@@ -82,6 +83,13 @@ export class LocalAuthorizedRecordsProvider implements VehicleProvider {
 export function mapDbRowToVerificationResult(
   row: Record<string, any>,
   context: VehicleQueryContext = { purpose: "fetch_record" },
+): VehicleVerificationResult {
+  return publicVehicleResult(mapStoredRow(row, context), context.actorRole);
+}
+
+function mapStoredRow(
+  row: Record<string, any>,
+  context: VehicleQueryContext,
 ): VehicleVerificationResult {
   const now = new Date();
   const utcTime = now.toISOString();
@@ -168,13 +176,7 @@ export function mapDbRowToVerificationResult(
       chassisNumber: payloadOwner.chassisNumber || row.masked_chassis_number,
       engineNumber: payloadOwner.engineNumber || row.masked_engine_number,
       isMasked: Boolean(payloadOwner.isMasked ?? false),
-      unmaskedOwnerName: payloadOwner.unmaskedOwnerName || payloadOwner.ownerName?.replace(/^\[PROTECTED\]\s*/, "") || row.masked_owner_name?.replace(/^\[PROTECTED\]\s*/, "") || null,
-      unmaskedFatherName: payloadOwner.unmaskedFatherName || payloadOwner.fatherName?.replace(/^\[PROTECTED\]\s*/, "") || row.masked_father_name?.replace(/^\[PROTECTED\]\s*/, "") || null,
-      unmaskedMobileNumber: payloadOwner.unmaskedMobileNumber || payloadOwner.mobileNumber || null,
-      unmaskedPermanentAddress: payloadOwner.unmaskedPermanentAddress || payloadOwner.permanentAddress || null,
-      unmaskedPresentAddress: payloadOwner.unmaskedPresentAddress || payloadOwner.presentAddress || null,
-      unmaskedChassisNumber: payloadOwner.unmaskedChassisNumber || payloadOwner.chassisNumber?.replace(/^\[MASKED\]\s*/, "") || row.masked_chassis_number?.replace(/^\[MASKED\]\s*/, "") || null,
-      unmaskedEngineNumber: payloadOwner.unmaskedEngineNumber || payloadOwner.engineNumber?.replace(/^\[MASKED\]\s*/, "") || row.masked_engine_number?.replace(/^\[MASKED\]\s*/, "") || null,
+
     },
     evidence: {
       sourceId: "local_authorized_records",

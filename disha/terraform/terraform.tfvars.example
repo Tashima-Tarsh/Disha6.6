@@ -15,6 +15,7 @@ app_secrets = {
   DISHA_BRAIN_API_TOKEN        = "SECRET-24+chars"
   DISHA_RESEARCH_RUNTIME_TOKEN = "SECRET-24+chars"
   DISHA_WORKER_TOKEN           = "SECRET-24+chars"
+  DISHA_OSINT_API_KEY          = "SECRET-24+chars"
   # Optional, add as needed:
   # DISHA_OIDC_CLIENT_SECRET   = "SECRET"
   # OPENAI_API_KEY             = "SECRET"

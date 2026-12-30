@@ -50,9 +50,21 @@ The manual workflow `.github/workflows/disha-aws-deploy.yml` renders
 environment: set repo vars `AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`,
 `TF_STATE_BUCKET`, `TF_LOCK_TABLE`, optional `APP_DOMAIN`/`ROUTE53_ZONE_ID`,
 and secrets `DISHA_JWT_SECRET`, `DISHA_AUTH_PEPPER`, `DISHA_BRAIN_API_TOKEN`,
-`DISHA_RESEARCH_RUNTIME_TOKEN`, `DISHA_WORKER_TOKEN`. Phase 3+ `apply` builds
+`DISHA_RESEARCH_RUNTIME_TOKEN`, `DISHA_WORKER_TOKEN`, `DISHA_OSINT_API_KEY`.
+Phase 3+ `apply` builds
 and pushes SHA-tagged images to ECR before Terraform runs; phase 1 must already
 have been applied so the ECR repositories exist.
+
+## Production configuration notes
+
+- Phase 3 enables `DISHA_DATABASE_SSL=true` and RDS `rds.force_ssl=1`. The web
+  PostgreSQL pool verifies certificates by default; supply
+  `DISHA_DATABASE_CA_CERT` through a managed secret if your database uses a
+  private CA. Do not disable certificate verification to work around TLS errors.
+- `DISHA_OSINT_API_KEY` must be present in the application secret and is injected
+  into both web and OSINT tasks. The OSINT task uses `DISHA_DATA_ROOT=/data`.
+- KMS key policy permits the ECS execution role to decrypt injected Secrets
+  Manager values and CloudWatch Logs/ECR to use the project key.
 
 ## Upstream sync
 

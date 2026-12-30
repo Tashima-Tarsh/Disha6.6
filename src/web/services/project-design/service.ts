@@ -250,12 +250,12 @@ export async function approveProjectDesign(ctx: RequestContext, id: string, expe
     const current = assertAccess(row.rows[0] ? fromRow(row.rows[0]) : null, ctx);
     if (current.currentRevision !== expectedRevision) throw failure("This project changed in another session. Reload before approving.", 409);
     const now = new Date().toISOString();
+    const next = attestRevision({ ...current, status: "approved" as const, approvedRevision: expectedRevision, approvedBy: ctx.principal.userId, approvedAt: now, updatedAt: now }, expectedRevision, ctx.principal.userId, now);
     await client.query(
       `update project_design_projects set status = 'approved', approved_revision = $2,
-        approved_by = $3, approved_at = $4, updated_at = $4 where id = $1`,
-      [id, expectedRevision, ctx.principal.userId, now],
+        approved_by = $3, approved_at = $4, updated_at = $4, revisions = $5::jsonb where id = $1`,
+      [id, expectedRevision, ctx.principal.userId, now, JSON.stringify(next.revisions)],
     );
-    const next = attestRevision({ ...current, status: "approved" as const, approvedRevision: expectedRevision, approvedBy: ctx.principal.userId, approvedAt: now, updatedAt: now }, expectedRevision, ctx.principal.userId, now);
     await appendApprovalEvidence(ctx, next, expectedRevision);
     await client.query("commit");
     return publicProject(next);

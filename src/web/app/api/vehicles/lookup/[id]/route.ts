@@ -13,7 +13,11 @@ export async function GET(
     const { id } = await params;
     const ctx = await requireRequestContext(req, "agent:read");
 
-    const result = await vehicleIntelligenceService.getVerificationById(id);
+    const result = await vehicleIntelligenceService.getVerificationById(id, {
+      investigatorId: ctx.principal.userId,
+      actorRole: ctx.principal.roles.includes("admin") ? "admin" : ctx.principal.roles[0],
+      purpose: "fetch_verification_by_id",
+    });
     if (!result) {
       return NextResponse.json(
         { error: "Vehicle lookup record not found", id },

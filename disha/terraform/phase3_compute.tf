@@ -38,7 +38,7 @@ locals {
   # Secrets injected from Secrets Manager (keys must exist in the app secret).
   app_secret_keys = [
     "DISHA_JWT_SECRET", "DISHA_AUTH_PEPPER", "DISHA_BRAIN_API_TOKEN",
-    "DISHA_RESEARCH_RUNTIME_TOKEN", "DISHA_WORKER_TOKEN",
+    "DISHA_RESEARCH_RUNTIME_TOKEN", "DISHA_WORKER_TOKEN", "DISHA_OSINT_API_KEY",
   ]
   app_secrets_injection = [
     for k in local.app_secret_keys : {
@@ -68,6 +68,7 @@ locals {
     { name = "NODE_ENV", value = "production" },
     { name = "DISHA_TRUST_PROXY", value = "true" },
     { name = "DISHA_REQUIRE_REDIS", value = "true" },
+    { name = "DISHA_DATABASE_SSL", value = "true" },
     { name = "DISHA_EVIDENCE_LEDGER_MODE", value = "postgres" },
     { name = "DISHA_ALLOWED_ORIGINS", value = local.app_url },
     { name = "NEXT_PUBLIC_APP_URL", value = local.app_url },
@@ -302,6 +303,8 @@ resource "aws_ecs_task_definition" "osint" {
     environment = [
       { name = "PORT", value = "8000" },
       { name = "DISHA_WORKSPACE_ROOT", value = "/data/workspace" },
+      { name = "DISHA_DATA_ROOT", value = "/data" },
+      { name = "DISHA_ALLOWED_ORIGINS", value = local.app_url },
     ]
     secrets = [{
       name      = "DISHA_OSINT_API_KEY"

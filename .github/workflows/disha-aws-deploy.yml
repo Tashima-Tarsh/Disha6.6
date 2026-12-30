@@ -10,7 +10,8 @@ name: DISHA AWS Deploy (phase-gated)
 #   vars.APP_DOMAIN           - optional public domain (e.g. disha.example.com)
 #   vars.ROUTE53_ZONE_ID      - optional hosted zone for APP_DOMAIN
 #   secrets.DISHA_JWT_SECRET, DISHA_AUTH_PEPPER, DISHA_BRAIN_API_TOKEN,
-#   secrets.DISHA_RESEARCH_RUNTIME_TOKEN, DISHA_WORKER_TOKEN - app secrets.
+#   secrets.DISHA_RESEARCH_RUNTIME_TOKEN, DISHA_WORKER_TOKEN,
+#   secrets.DISHA_OSINT_API_KEY - internal web-to-OSINT credentials.
 
 on:
   workflow_dispatch:
@@ -121,6 +122,7 @@ jobs:
           DISHA_BRAIN_API_TOKEN: ${{ secrets.DISHA_BRAIN_API_TOKEN }}
           DISHA_RESEARCH_RUNTIME_TOKEN: ${{ secrets.DISHA_RESEARCH_RUNTIME_TOKEN }}
           DISHA_WORKER_TOKEN: ${{ secrets.DISHA_WORKER_TOKEN }}
+          DISHA_OSINT_API_KEY: ${{ secrets.DISHA_OSINT_API_KEY }}
           DISHA_OIDC_CLIENT_SECRET: ${{ secrets.DISHA_OIDC_CLIENT_SECRET }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
@@ -149,6 +151,7 @@ jobs:
               "DISHA_BRAIN_API_TOKEN",
               "DISHA_RESEARCH_RUNTIME_TOKEN",
               "DISHA_WORKER_TOKEN",
+              "DISHA_OSINT_API_KEY",
               "DISHA_OIDC_CLIENT_SECRET",
               "OPENAI_API_KEY",
           ]
@@ -163,6 +166,7 @@ jobs:
               "DISHA_BRAIN_API_TOKEN",
               "DISHA_RESEARCH_RUNTIME_TOKEN",
               "DISHA_WORKER_TOKEN",
+              "DISHA_OSINT_API_KEY",
           ]
           missing_secrets = [name for name in required_secrets if name not in app_secrets]
           if missing_secrets:
