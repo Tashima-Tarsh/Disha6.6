@@ -111,7 +111,9 @@ function httpStatus(url) {
   if (!url) return Promise.resolve({ live: false, statusCode: null });
   return new Promise((resolve) => {
     const client = url.startsWith("https:") ? https : http;
-    const req = client.get(url, { rejectUnauthorized: false, timeout: 1500 }, (res) => {
+    const parsed = new URL(url);
+    const loopback = ["127.0.0.1", "localhost", "::1"].includes(parsed.hostname);
+    const req = client.get(url, { rejectUnauthorized: loopback ? false : true, timeout: 1500 }, (res) => {
       res.resume();
       resolve({ live: res.statusCode >= 200 && res.statusCode < 500, statusCode: res.statusCode });
     });

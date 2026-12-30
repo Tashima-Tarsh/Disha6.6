@@ -329,7 +329,7 @@ class TestTools:
             assert "c.txt" not in result.output
 
     def test_run_command(self):
-        config = ExecutorConfig()
+        config = ExecutorConfig(allow_command_execution=True, allowed_commands=("echo",))
         tool = RunCommandTool(config)
         result = tool.execute(command="echo hello")
         assert result.success
@@ -340,7 +340,7 @@ class TestTools:
         tool = RunCommandTool(config)
         result = tool.execute(command="rm -rf /")
         assert not result.success
-        assert "Blocked" in result.error
+        assert "disabled" in result.error.lower()
 
     def test_analyze_structure(self):
         tool = AnalyzeStructureTool()
@@ -453,7 +453,7 @@ class TestExecutor:
 
     def test_run_tool_directly(self):
         config_claude = ClaudeConfig(api_key="")
-        config_exec = ExecutorConfig()
+        config_exec = ExecutorConfig(allow_command_execution=True, allowed_commands=("echo",))
         mem = MemoryStore(MemoryConfig())
         executor = Executor(config_claude, config_exec, mem)
 
@@ -554,7 +554,10 @@ class TestAgent:
         assert len(plan.tasks) > 0
 
     def test_direct_tool_access(self):
-        config = AgentConfig(claude=ClaudeConfig(api_key=""))
+        config = AgentConfig(
+            claude=ClaudeConfig(api_key=""),
+            executor=ExecutorConfig(allow_command_execution=True, allowed_commands=("echo",)),
+        )
         agent = Agent(config)
         result = agent.tool("run_command", command="echo agent_test")
         assert result.success

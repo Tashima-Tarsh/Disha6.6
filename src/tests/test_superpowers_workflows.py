@@ -28,3 +28,21 @@ def test_superpowers_tdd_cycle() -> None:
     assert result["passed"] is True
     assert result["exit_code"] == 0
 
+
+def test_superpowers_rejects_arbitrary_shell_commands() -> None:
+    engine = SuperpowersEngine()
+    cases = [
+        ("debug", "python -c \"pass\"; cat /etc/passwd"),
+        ("tdd", "cat /etc/passwd"),
+        ("tdd", "python -c \"import os; print(os.environ)\""),
+    ]
+    for kind, command in cases:
+        try:
+            if kind == "debug":
+                engine.systematic_debug(failure_desc="unsafe test", reproduction_cmd=command)
+            else:
+                engine.tdd_cycle(command)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"Unsafe command was accepted: {command}")

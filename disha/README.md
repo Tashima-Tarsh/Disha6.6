@@ -65,6 +65,15 @@ have been applied so the ECR repositories exist.
   into both web and OSINT tasks. The OSINT task uses `DISHA_DATA_ROOT=/data`.
 - KMS key policy permits the ECS execution role to decrypt injected Secrets
   Manager values and CloudWatch Logs/ECR to use the project key.
+- Research-model CORS uses explicit `DISHA_RESEARCH_ALLOWED_ORIGINS` origins;
+  wildcard origins never enable credentials. Local development defaults to
+  localhost only.
+- Agent command execution is disabled unless `DISHA_ALLOW_COMMAND_EXECUTION=true`
+  and a narrow `DISHA_ALLOWED_COMMANDS` allowlist plus
+  `DISHA_COMMAND_WORKSPACE` are configured. Keep it disabled in production unless
+  a separately reviewed capability grant is required.
+- Public RTO fallback returns only registration-format/jurisdiction evidence;
+  it does not generate personal, vehicle or statutory-compliance records.
 
 ## Upstream sync
 

@@ -96,40 +96,48 @@ Fresh commands after the fixes:
 
 ## Residual high-priority findings
 
-1. **Synthetic public vehicle data.** `public-rto-provider.ts` contains named
-   owner records, phone numbers, addresses and deterministic generated owners /
-   compliance fields, labelled as public reference results. This conflicts with
-   an evidence-first product and can mislead users. Replace it with an explicit
-   test-only fixture or a truthful jurisdiction-only result with no invented
-   personal or compliance claims. This was not silently changed in the security
-   pass because it changes product semantics and requires a data provenance ADR.
-2. **Model-directed shell executor.** The Python `RunCommandTool` has a small
-   string blocklist but no actual command sandbox. Remove shell interpretation,
-   isolate environment/filesystem, require explicit admin capability grants, or
-   disable the tool in production.
-3. **Research API CORS and optional runtimes.** Restrict the wildcard FastAPI
-   research API before exposing it; optional research code is not production
-   evidence merely because it imports.
-4. **Production verification still required.** Real RDS/Redis credentials, TLS
+1. **Production verification still required.** Real RDS/Redis credentials, TLS
    trust chain, EFS permissions, ECR image build, migrations, ALB/ACM/Route53,
    service health and rollback have not been exercised against AWS. Phase-0
    extension spike and a staging mission/restore/rollback drill remain gates.
-5. **Deployment workflow conditions.** `images` runs for phase 3+ applies and
+2. **Deployment workflow conditions.** `images` runs for phase 3+ applies and
    Terraform runs after a successful or skipped image job. Confirm the GitHub
    environment is protected, backend config/secrets exist, and `terraform plan`
    is reviewed before any apply.
-6. **Memory/transaction boundaries.** Project Design's development memory store
+3. **Memory/transaction boundaries.** Project Design's development memory store
    is intentionally non-durable. In production, ledger/audit persistence errors
    must be handled as failures and must not be mistaken for a committed project;
    the new tests use a transactional fake, not a live PostgreSQL integration.
-7. **Independent review not completed.** All requested subagent review seats
+4. **Independent review not completed.** All requested subagent review seats
    failed due to provider rate limits. gstack also lacked Bun for its automated
    checks. Manual review and red/green tests were used instead; obtain an
    independent review before undrafting/merging the PR.
 
+## Follow-up remediation (remaining code blockers)
+
+- **Synthetic vehicle data removed:** the public RTO fallback now returns only
+  registration-format and jurisdiction evidence. It contains no named owners,
+  phone/address/chassis/engine data, generated vehicle specifications or
+  statutory-compliance assertions. `vehicle-provenance.test.ts` proves arbitrary
+  plates cannot synthesize identities or compliance facts.
+- **Command execution hardened:** `RunCommandTool` is disabled by default. An
+  explicit administrator grant plus executable allowlist and workspace is needed;
+  execution uses direct argument vectors with `shell=False`, no inherited
+  secrets, confined cwd and rejection of shell syntax. New tests prove disabled
+  default, injection rejection, environment isolation, workspace confinement
+  and allowlist enforcement. The Superpowers adapter now accepts only bounded
+  Python/pytest commands and resolves its test workspace from its own location.
+- **Research API CORS restricted:** wildcard is never used. Explicit origins are
+  validated; localhost is the default, and credentials cannot be enabled by a
+  wildcard configuration. Methods/headers are narrowed to the required set.
+- **Remaining lower-risk scanner follow-ups:** the loopback-only Pentagi bridge
+  and readiness-probe TLS exceptions should remain development-only; GCM tag
+  length should be made explicit in a separately migrated crypto change.
+
+
 ## Process conclusion
 
-The branch is **DONE_WITH_CONCERNS**, not production-approved. The listed fixes
-have fresh test evidence, but residual data-provenance, shell-execution and
-live-infrastructure risks remain open and should block production deployment
-until their corresponding acceptance gates pass.
+The branch is **DONE_WITH_CONCERNS**, not production-approved. The listed code
+fixes have fresh red/green test evidence, including the former data-provenance,
+shell-execution and CORS blockers. Live-infrastructure acceptance gates remain
+open and must pass before production deployment.

@@ -76,13 +76,27 @@ class ExecutorConfig:
         ".css",
     )
     sandbox_mode: bool = True
+    # Command execution is disabled by default. Enabling it is an explicit
+    # administrative capability grant, not a model decision. Commands are
+    # executed directly (never through a shell) from this small allowlist.
+    allow_command_execution: bool = False
+    allowed_commands: tuple[str, ...] = ()
+    command_workspace: str = "."
 
     @classmethod
     def from_env(cls) -> ExecutorConfig:
+        allowed = tuple(
+            item.strip()
+            for item in os.getenv("DISHA_ALLOWED_COMMANDS", "").split(",")
+            if item.strip()
+        )
         return cls(
             command_timeout_seconds=int(os.getenv("DISHA_CMD_TIMEOUT", "60")),
             max_output_bytes=int(os.getenv("DISHA_MAX_OUTPUT", "1000000")),
             sandbox_mode=os.getenv("DISHA_SANDBOX", "true").lower() == "true",
+            allow_command_execution=os.getenv("DISHA_ALLOW_COMMAND_EXECUTION", "false").lower() == "true",
+            allowed_commands=allowed,
+            command_workspace=os.getenv("DISHA_COMMAND_WORKSPACE", "."),
         )
 
 

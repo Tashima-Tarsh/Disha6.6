@@ -46,7 +46,7 @@ Safe, sandboxed access to the environment.
 - `read_file` / `write_file` — file I/O with sandbox controls
 - `list_directory` / `search_files` — navigation
 - `grep` — content search
-- `run_command` — shell execution with blocklist
+- `run_command` — disabled by default; explicit allowlisted, shell-free execution only
 - `analyze_structure` — directory tree analysis
 - Extensible registry for custom tools
 
@@ -98,6 +98,27 @@ agent.remember("api_pattern", "REST with versioned endpoints")
 print(agent.recall("api_pattern"))
 ```
 
+## Command execution (disabled by default)
+
+`RunCommandTool` is not a general-purpose shell. It refuses all commands unless
+`DISHA_ALLOW_COMMAND_EXECUTION=true` is explicitly granted by an administrator.
+Set `DISHA_ALLOWED_COMMANDS` to a comma-separated list of executable names and
+`DISHA_COMMAND_WORKSPACE` to the confined working directory. Execution uses
+`shlex` argument parsing plus `subprocess.run(..., shell=False)`, no inherited
+API secrets, and no `cd` escape. Shell pipelines, redirection, substitution and
+control characters are rejected. A model cannot grant itself this capability.
+
+Example (local, deliberately narrow):
+```bash
+DISHA_ALLOW_COMMAND_EXECUTION=true \
+DISHA_ALLOWED_COMMANDS=python3 \
+DISHA_COMMAND_WORKSPACE=/absolute/path/to/workspace
+```
+
+The Superpowers adapter separately accepts only Python/pytest verification
+commands, resolves its test workspace from the adapter location, and never uses
+a shell. It does not accept arbitrary host commands.
+
 ## Testing
 
 ```bash
@@ -115,5 +136,5 @@ the repo root using the `agent_core/` path (not `agent-core/`).
 1. **Zero required dependencies** — core runs on Python stdlib alone
 2. **Graceful degradation** — works without Claude API (rule-based fallback)
 3. **Extensible** — register custom tools, lifecycle hooks
-4. **Safe** — sandbox mode, command blocklist, extension allowlist
+4. **Safe** — command execution disabled by default; administrator allowlist, isolated environment and workspace confinement when explicitly enabled
 5. **Observable** — structured logs, decision audit trail, memory snapshots
