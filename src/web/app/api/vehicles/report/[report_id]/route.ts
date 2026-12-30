@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse } from "@/lib/server/http";
+import { requireRequestContext } from "@/lib/server/security";
 import { vehicleIntelligenceService } from "@/services/vehicle/vehicle-service";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export async function GET(
   { params }: { params: Promise<{ report_id: string }> },
 ) {
   try {
+    await requireRequestContext(req, "agent:read");
     const { report_id } = await params;
     const reqId = req.headers.get("x-request-id") ?? crypto.randomUUID();
     const format = req.nextUrl.searchParams.get("format") ?? "html";

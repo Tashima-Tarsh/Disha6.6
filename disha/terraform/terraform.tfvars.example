@@ -1,0 +1,24 @@
+# Copy to terraform.tfvars (git-ignored). Values marked SECRET must come
+# from your secret store / CI OIDC job, never a committed file.
+environment = "staging"
+region      = "ap-south-1"
+
+domain_name       = "" # e.g. "disha.example.com" when DNS is ready
+route53_zone_id   = "" # hosted zone for domain_name
+image_tag         = "REPLACE_WITH_GIT_SHA"
+
+# --- SECRET: seeded into Secrets Manager (${project}-${environment}/app) ---
+# Required keys (web refuses to run in prod without the first five):
+app_secrets = {
+  DISHA_JWT_SECRET             = "SECRET-32+chars"
+  DISHA_AUTH_PEPPER            = "SECRET"
+  DISHA_BRAIN_API_TOKEN        = "SECRET-24+chars"
+  DISHA_RESEARCH_RUNTIME_TOKEN = "SECRET-24+chars"
+  DISHA_WORKER_TOKEN           = "SECRET-24+chars"
+  # Optional, add as needed:
+  # DISHA_OIDC_CLIENT_SECRET   = "SECRET"
+  # OPENAI_API_KEY             = "SECRET"
+}
+
+# redis_auth_token = "" # empty = auto-generated into Secrets Manager
+# alarm_actions    = ["arn:aws:sns:ap-south-1:<account>:disha-alerts"]

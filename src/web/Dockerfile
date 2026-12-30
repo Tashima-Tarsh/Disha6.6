@@ -8,6 +8,25 @@ RUN npm ci --prefer-offline --no-audit
 COPY . .
 # Local compose builds can omit the optional role/skill bundle; release CI
 # populates web/.agents before docker build. Always create the source directory.
+# Build-time placeholders satisfy web/lib/server/env.ts validation during
+# `next build` page-data collection; runtime values are injected by the
+# orchestrator (ECS/compose) and are never baked into the image.
+ARG DISHA_AUTH_MODE=password
+ARG DISHA_JWT_SECRET=build-only-jwt-secret-at-least-32-chars
+ARG DISHA_AUTH_PEPPER=build-only-pepper-at-least-32-chars
+ARG DISHA_DEV_PASSWORD=build-only-dev-password-12-plus
+ARG DISHA_WORKER_TOKEN=build-only-worker-token-at-least-24
+ARG DISHA_ALLOW_STATELESS_AUTH=true
+ARG DISHA_BRAIN_URL=http://localhost:8080
+ARG NEXT_PUBLIC_APP_URL=http://localhost:3000
+ENV DISHA_AUTH_MODE=$DISHA_AUTH_MODE \
+    DISHA_JWT_SECRET=$DISHA_JWT_SECRET \
+    DISHA_AUTH_PEPPER=$DISHA_AUTH_PEPPER \
+    DISHA_DEV_PASSWORD=$DISHA_DEV_PASSWORD \
+    DISHA_WORKER_TOKEN=$DISHA_WORKER_TOKEN \
+    DISHA_ALLOW_STATELESS_AUTH=$DISHA_ALLOW_STATELESS_AUTH \
+    DISHA_BRAIN_URL=$DISHA_BRAIN_URL \
+    NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 RUN mkdir -p .agents && npm run build
 
 FROM node:22-alpine AS runner

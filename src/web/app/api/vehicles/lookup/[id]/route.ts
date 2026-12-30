@@ -1,8 +1,6 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse } from "@/lib/server/http";
 import { requireRequestContext } from "@/lib/server/security";
-import type { RequestContext } from "@/lib/server/types";
 import { vehicleIntelligenceService } from "@/services/vehicle/vehicle-service";
 
 export const dynamic = "force-dynamic";
@@ -13,20 +11,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    let ctx: RequestContext;
-    try {
-      ctx = await requireRequestContext(req, "agent:read");
-    } catch {
-      ctx = {
-        requestId: req.headers.get("x-request-id") ?? crypto.randomUUID(),
-        principal: {
-          userId: "analyst-workbench",
-          email: "analyst@disha.local",
-          roles: ["analyst"],
-          sessionId: "sovereign-session",
-        },
-      };
-    }
+    const ctx = await requireRequestContext(req, "agent:read");
 
     const result = await vehicleIntelligenceService.getVerificationById(id);
     if (!result) {

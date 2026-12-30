@@ -1,9 +1,7 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { errorResponse } from "@/lib/server/http";
 import { requireRequestContext } from "@/lib/server/security";
-import type { RequestContext } from "@/lib/server/types";
 import { vehicleIntelligenceService } from "@/services/vehicle/vehicle-service";
 
 export const dynamic = "force-dynamic";
@@ -18,20 +16,7 @@ const reportRequestSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    let ctx: RequestContext;
-    try {
-      ctx = await requireRequestContext(req, "agent:run");
-    } catch {
-      ctx = {
-        requestId: req.headers.get("x-request-id") ?? crypto.randomUUID(),
-        principal: {
-          userId: "analyst-workbench",
-          email: "analyst@disha.local",
-          roles: ["analyst"],
-          sessionId: "sovereign-session",
-        },
-      };
-    }
+    const ctx = await requireRequestContext(req, "agent:run");
 
     const body = reportRequestSchema.parse(await req.json());
 
@@ -89,20 +74,7 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    let ctx: RequestContext;
-    try {
-      ctx = await requireRequestContext(req, "agent:run");
-    } catch {
-      ctx = {
-        requestId: req.headers.get("x-request-id") ?? crypto.randomUUID(),
-        principal: {
-          userId: "analyst-workbench",
-          email: "analyst@disha.local",
-          roles: ["analyst"],
-          sessionId: "sovereign-session",
-        },
-      };
-    }
+    const ctx = await requireRequestContext(req, "agent:run");
 
     const { searchParams } = req.nextUrl;
     const lookup_id = searchParams.get("lookup_id") || undefined;

@@ -1,0 +1,198 @@
+name: DISHA AWS Deploy (phase-gated)
+
+# Manual, phase-by-phase delivery for the standalone disha/ Terraform project.
+# Defaults to plan-only. Apply requires typing the phase number as confirmation.
+# Required repo configuration (Settings -> Environments -> production):
+#   vars.AWS_DEPLOY_ROLE_ARN  - IAM role GitHub OIDC may assume (no static keys)
+#   vars.AWS_REGION           - e.g. ap-south-1 (defaults to ap-south-1)
+#   vars.TF_STATE_BUCKET      - from disha/scripts/bootstrap-backend.sh
+#   vars.TF_LOCK_TABLE        - from disha/scripts/bootstrap-backend.sh
+#   vars.APP_DOMAIN           - optional public domain (e.g. disha.example.com)
+#   vars.ROUTE53_ZONE_ID      - optional hosted zone for APP_DOMAIN
+#   secrets.DISHA_JWT_SECRET, DISHA_AUTH_PEPPER, DISHA_BRAIN_API_TOKEN,
+#   secrets.DISHA_RESEARCH_RUNTIME_TOKEN, DISHA_WORKER_TOKEN - app secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Phase to plan/apply (1-5)"
+        required: true
+        default: "1"
+        type: choice
+        options: ["1", "2", "3", "4", "5"]
+      action:
+        description: "plan or apply"
+        required: true
+        default: "plan"
+        type: choice
+        options: ["plan", "apply"]
+      confirm_apply:
+        description: "For apply: retype the phase number"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: disha-aws-phase-${{ inputs.phase }}
+  cancel-in-progress: false
+
+jobs:
+  # ECR repositories are created by phase 1. Phase 3+ applies need images in
+  # ECR *before* the ECS services reference them, so images are built first
+  # and tagged with the same immutable git SHA passed to Terraform below.
+  images:
+    name: Build images to ECR (phase 3+ apply)
+    if: (inputs.phase == '3' || inputs.phase == '4' || inputs.phase == '5') && inputs.action == 'apply'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    strategy:
+      matrix:
+        include:
+          - { name: web, repo: disha-web, context: ./src/web, dockerfile: ./src/web/Dockerfile }
+          - { name: osint-backend, repo: disha-osint-backend, context: ./src, dockerfile: ./src/Dockerfile }
+          - { name: brain, repo: disha-brain, context: ./src, dockerfile: ./src/disha/brain/Dockerfile }
+          - { name: embeddings, repo: disha-embeddings, context: ./src/disha/embeddings, dockerfile: ./src/disha/embeddings/Dockerfile }
+          - { name: openosint, repo: disha-openosint, context: ./src, dockerfile: ./src/infra/openosint/Dockerfile }
+          - { name: worker-identity, repo: disha-worker-identity, context: ./src, dockerfile: ./src/infra/workers/Dockerfile.identity }
+          - { name: worker-infrastructure, repo: disha-worker-infrastructure, context: ./src, dockerfile: ./src/infra/workers/Dockerfile.infrastructure }
+          - { name: worker-advanced, repo: disha-worker-advanced, context: ./src, dockerfile: ./src/infra/workers/Dockerfile.research-osint }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bundle agents into web context (upstream release requirement)
+        if: matrix.name == 'web'
+        run: |
+          mkdir -p src/web/.agents
+          cp -r src/.agents/* src/web/.agents/
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      - id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ matrix.repo }}:${{ github.sha }}
+
+  terraform:
+    name: Terraform phase ${{ inputs.phase }}
+    needs: images
+    if: always() && (needs.images.result == 'success' || needs.images.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    defaults:
+      run:
+        working-directory: disha/terraform
+    steps:
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Guard apply confirmation
+        if: inputs.action == 'apply'
+        run: |
+          if [ "${{ inputs.confirm_apply }}" != "${{ inputs.phase }}" ]; then
+            echo "Refusing apply: confirm_apply must equal phase (${{ inputs.phase }})." >&2
+            exit 1
+          fi
+      - name: Render backend.hcl and terraform.tfvars from repo config
+        env:
+          AWS_REGION_INPUT: ${{ vars.AWS_REGION || 'ap-south-1' }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          TF_LOCK_TABLE: ${{ vars.TF_LOCK_TABLE }}
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+          ROUTE53_ZONE_ID: ${{ vars.ROUTE53_ZONE_ID }}
+          DISHA_JWT_SECRET: ${{ secrets.DISHA_JWT_SECRET }}
+          DISHA_AUTH_PEPPER: ${{ secrets.DISHA_AUTH_PEPPER }}
+          DISHA_BRAIN_API_TOKEN: ${{ secrets.DISHA_BRAIN_API_TOKEN }}
+          DISHA_RESEARCH_RUNTIME_TOKEN: ${{ secrets.DISHA_RESEARCH_RUNTIME_TOKEN }}
+          DISHA_WORKER_TOKEN: ${{ secrets.DISHA_WORKER_TOKEN }}
+          DISHA_OIDC_CLIENT_SECRET: ${{ secrets.DISHA_OIDC_CLIENT_SECRET }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          def s(key, default=""):
+              return json.dumps(os.environ.get(key) or default)
+
+          missing = [k for k in ("TF_STATE_BUCKET", "TF_LOCK_TABLE") if not os.environ.get(k)]
+          if missing:
+              raise SystemExit(f"Missing required repository vars: {', '.join(missing)}")
+
+          with open("backend.hcl", "w") as f:
+              f.write(
+                  f"bucket = {s('TF_STATE_BUCKET')}\n"
+                  f"key = \"disha/staging/terraform.tfstate\"\n"
+                  f"region = {s('AWS_REGION_INPUT', 'ap-south-1')}\n"
+                  f"dynamodb_table = {s('TF_LOCK_TABLE')}\n"
+                  "encrypt = true\n"
+              )
+
+          secret_names = [
+              "DISHA_JWT_SECRET",
+              "DISHA_AUTH_PEPPER",
+              "DISHA_BRAIN_API_TOKEN",
+              "DISHA_RESEARCH_RUNTIME_TOKEN",
+              "DISHA_WORKER_TOKEN",
+              "DISHA_OIDC_CLIENT_SECRET",
+              "OPENAI_API_KEY",
+          ]
+          app_secrets = {
+              name: os.environ[name]
+              for name in secret_names
+              if os.environ.get(name)
+          }
+          required_secrets = [
+              "DISHA_JWT_SECRET",
+              "DISHA_AUTH_PEPPER",
+              "DISHA_BRAIN_API_TOKEN",
+              "DISHA_RESEARCH_RUNTIME_TOKEN",
+              "DISHA_WORKER_TOKEN",
+          ]
+          missing_secrets = [name for name in required_secrets if name not in app_secrets]
+          if missing_secrets:
+              raise SystemExit(f"Missing required repository secrets: {', '.join(missing_secrets)}")
+
+          secrets_hcl = "{\n" + "\n".join(
+              f"  {json.dumps(k)} = {json.dumps(v)}" for k, v in app_secrets.items()
+          ) + "\n}"
+          with open("terraform.tfvars", "w") as f:
+              f.write(
+                  "environment = \"staging\"\n"
+                  f"region = {s('AWS_REGION_INPUT', 'ap-south-1')}\n"
+                  f"domain_name = {s('APP_DOMAIN')}\n"
+                  f"route53_zone_id = {s('ROUTE53_ZONE_ID')}\n"
+                  f"app_secrets = {secrets_hcl}\n"
+              )
+          PY
+      - name: Init (remote backend)
+        run: terraform init -input=false -backend-config=backend.hcl
+      - name: Validate + fmt check
+        run: |
+          terraform validate
+          terraform fmt -check -recursive
+      - name: Plan
+        run: |
+          terraform plan -input=false \
+            -var-file=terraform.tfvars \
+            -var-file=phases/phase${{ inputs.phase }}.tfvars \
+            -var="image_tag=${GITHUB_SHA}" \
+            -out=tfplan
+      - name: Apply
+        if: inputs.action == 'apply'
+        run: terraform apply -input=false -auto-approve tfplan

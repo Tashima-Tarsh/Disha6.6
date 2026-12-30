@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse } from "@/lib/server/http";
+import { requireRequestContext } from "@/lib/server/security";
 import { vehicleIntelligenceService } from "@/services/vehicle/vehicle-service";
 import { resolveBharatSeries } from "@/lib/vehicle/rto-directory";
 
@@ -11,6 +12,7 @@ export async function GET(
   { params }: { params: Promise<{ rto_code: string }> },
 ) {
   try {
+    await requireRequestContext(req, "agent:read");
     const { rto_code } = await params;
     const reqId = req.headers.get("x-request-id") ?? crypto.randomUUID();
     const rawCode = rto_code.toUpperCase().trim();

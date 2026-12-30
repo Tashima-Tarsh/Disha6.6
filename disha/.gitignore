@@ -1,0 +1,9 @@
+terraform/.terraform/
+terraform/terraform.tfstate*
+terraform/crash.log
+terraform/*.tfplan
+terraform.tfvars
+terraform/**/*.tfvars
+!terraform/terraform.tfvars.example
+!terraform/phases/*.tfvars
+*.pem

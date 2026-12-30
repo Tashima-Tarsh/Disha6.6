@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withContext } from "@/lib/unified/api";
 import { createDefaultOsintBus } from "@/lib/unified/osint-default-bus";
 import { runUniversalOsintSearch, sanitizeUniversalQuery } from "@/lib/unified/universal-osint-search";
 import { DatasetsService } from "@/lib/unified/datasets-service";
@@ -178,12 +179,15 @@ async function executeOsintSearch(rawQuery: string, toolId?: string, signal?: Ab
 }
 
 export async function GET(req: NextRequest) {
-  const q = req.nextUrl.searchParams.get("q") ?? req.nextUrl.searchParams.get("query") ?? "India government";
-  const toolId = req.nextUrl.searchParams.get("toolId") ?? undefined;
-  return executeOsintSearch(q, toolId, req.signal);
+  return withContext(req, "agent:read", async () => {
+    const q = req.nextUrl.searchParams.get("q") ?? req.nextUrl.searchParams.get("query") ?? "India government";
+    const toolId = req.nextUrl.searchParams.get("toolId") ?? undefined;
+    return executeOsintSearch(q, toolId, req.signal);
+  });
 }
 
 export async function POST(req: NextRequest) {
+  return withContext(req, "agent:read", async () => {
   let q = "India government";
   let toolId: string | undefined = undefined;
   try {
@@ -200,4 +204,5 @@ export async function POST(req: NextRequest) {
     // fallback
   }
   return executeOsintSearch(q, toolId, req.signal);
+  });
 }
