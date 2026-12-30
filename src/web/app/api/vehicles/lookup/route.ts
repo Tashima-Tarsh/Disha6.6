@@ -1,8 +1,6 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse } from "@/lib/server/http";
 import { requireRequestContext } from "@/lib/server/security";
-import type { RequestContext } from "@/lib/server/types";
 import { vehicleLookupRequestSchema } from "@/lib/vehicle/types";
 import { vehicleIntelligenceService } from "@/services/vehicle/vehicle-service";
 
@@ -10,20 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    let ctx: RequestContext;
-    try {
-      ctx = await requireRequestContext(req, "agent:run");
-    } catch {
-      ctx = {
-        requestId: req.headers.get("x-request-id") ?? crypto.randomUUID(),
-        principal: {
-          userId: "analyst-workbench",
-          email: "analyst@disha.local",
-          roles: ["analyst"],
-          sessionId: "sovereign-session",
-        },
-      };
-    }
+    const ctx = await requireRequestContext(req, "agent:run");
 
     const json = await req.json();
     const parsed = vehicleLookupRequestSchema.parse(json);

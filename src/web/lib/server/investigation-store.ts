@@ -32,7 +32,7 @@ export function sealTemporary(value: Buffer): string {
 }
 export function openTemporary(value: string): Buffer {
   const body = Buffer.from(value, "base64");
-  const cipher = createDecipheriv("aes-256-gcm", encryptionKey(), body.subarray(0, 12));
+  const cipher = createDecipheriv("aes-256-gcm", encryptionKey(), body.subarray(0, 12), { authTagLength: 16 });
   cipher.setAuthTag(body.subarray(12, 28));
   return Buffer.concat([cipher.update(body.subarray(28)), cipher.final()]);
 }

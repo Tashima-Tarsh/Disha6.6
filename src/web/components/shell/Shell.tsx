@@ -63,7 +63,7 @@ export default function Shell({ children }: ShellProps) {
 
       <div className="flex pt-14 min-h-screen">
         <LeftNav className="hidden lg:block" />
-        <main className="flex-1 w-0 min-w-0 pt-2 lg:pt-4 px-3 lg:px-6 pb-12">
+        <main className="flex-1 w-0 min-w-0 lg:ml-64 pt-2 lg:pt-4 px-3 lg:px-6 pb-12">
           {children}
         </main>
       </div>

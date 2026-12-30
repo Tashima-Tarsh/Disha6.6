@@ -38,9 +38,17 @@ def main() -> int:
                 continue
             shutil.copy2(source, module_root / source.name)
 
-        env = os.environ.copy()
-        env["HOME"] = str(home)
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        # Never pass provider credentials or unrelated host environment to a
+        # reconnaissance subprocess. The target is a validated domain and the
+        # command is an argument vector (no shell), so keep its env minimal.
+        env = {
+            "PATH": os.defpath,
+            "HOME": str(home),
+            "LANG": "C.UTF-8",
+            "LC_ALL": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONNOUSERSITE": "1",
+        }
 
         for name in MODULES:
             if not (module_root / f"{name}.py").exists():

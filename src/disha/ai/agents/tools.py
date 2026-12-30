@@ -8,6 +8,8 @@ consistent handling by the executor.
 from __future__ import annotations
 
 import os
+import shlex
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -255,41 +257,90 @@ class GrepTool(BaseTool):
 class RunCommandTool(BaseTool):
     name = "run_command"
     category = ToolCategory.TERMINAL
-    description = "Execute a shell command and return its output."
-
-    # Commands that are never allowed regardless of sandbox mode
-    _BLOCKED_COMMANDS = frozenset(
-        {
-            "rm -rf /",
-            "rm -rf /*",
-            "mkfs",
-            "dd if=",
-            ":(){:|:&};:",
-            "chmod -R 777 /",
-        }
-    )
+    description = "Run an explicitly allowlisted command without a shell."
 
     def __init__(self, config: ExecutorConfig) -> None:
         self._config = config
+        self._workspace = Path(config.command_workspace).resolve()
+
+    def _deny(self, message: str, start: float) -> ToolResult:
+        return ToolResult(
+            tool_name=self.name,
+            success=False,
+            error=message,
+            duration_ms=(time.monotonic() - start) * 1000,
+        )
+
+    def _resolve_cwd(self, cwd: str | None) -> Path:
+        candidate = self._workspace if cwd is None else (self._workspace / cwd).resolve()
+        if candidate != self._workspace and self._workspace not in candidate.parents:
+            raise ValueError("Command cwd must remain inside the command workspace")
+        if not candidate.is_dir():
+            raise ValueError("Command workspace does not exist")
+        return candidate
+
+    @staticmethod
+    def _contains_unquoted_shell_syntax(command: str) -> bool:
+        quote: str | None = None
+        escaped = False
+        for char in command:
+            if escaped:
+                escaped = False
+                continue
+            if char == "\\":
+                escaped = True
+                continue
+            if quote:
+                if char == quote:
+                    quote = None
+                continue
+            if char in {"'", '"'}:
+                quote = char
+            elif char in {";", "|", "&", ">", "<", "`", "\n", "\r"}:
+                return True
+        return False
 
     def execute(self, *, command: str, cwd: str | None = None, **_: Any) -> ToolResult:
         start = time.monotonic()
-        for blocked in self._BLOCKED_COMMANDS:
-            if blocked in command:
-                return ToolResult(
-                    tool_name=self.name,
-                    success=False,
-                    error=f"Blocked dangerous command pattern: {blocked}",
-                )
+        if not self._config.allow_command_execution:
+            return self._deny("Command execution is disabled; an explicit administrator capability grant is required", start)
         try:
+            parts = shlex.split(command, posix=True)
+        except ValueError as exc:
+            return self._deny(f"Invalid command arguments: {exc}", start)
+        if not parts:
+            return self._deny("No command arguments were provided", start)
+        # Parse shell-like syntax only outside quoted arguments. Quoted source
+        # text (for example `python -c`) remains a single harmless argument;
+        # actual pipelines/redirection/substitution are never executed.
+        if self._contains_unquoted_shell_syntax(command):
+            return self._deny("Shell operators are not allowed; use one direct command and arguments", start)
+        if any("$(" in part or "${" in part or "`" in part or "\n" in part or "\r" in part for part in parts):
+            return self._deny("Shell substitution and control characters are not allowed in arguments", start)
+        executable_name = Path(parts[0]).name
+        if Path(parts[0]).name != parts[0] or executable_name not in self._config.allowed_commands:
+            return self._deny(f"Executable is not in the administrator allowlist: {parts[0]}", start)
+        executable = shutil.which(executable_name)
+        if executable is None:
+            return self._deny("Allowlisted executable is unavailable", start)
+        try:
+            working_directory = self._resolve_cwd(cwd)
+            environment = {
+                "PATH": os.defpath,
+                "LANG": "C.UTF-8",
+                "LC_ALL": "C.UTF-8",
+                "HOME": str(self._workspace),
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "PYTHONNOUSERSITE": "1",
+            }
             result = subprocess.run(
-                command,
-                shell=True,
+                [executable, *parts[1:]],
+                shell=False,
                 capture_output=True,
                 text=True,
-                cwd=cwd,
+                cwd=working_directory,
                 timeout=self._config.command_timeout_seconds,
-                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                env=environment,
             )
             output = result.stdout
             if result.stderr:
@@ -300,26 +351,14 @@ class RunCommandTool(BaseTool):
                 tool_name=self.name,
                 success=result.returncode == 0,
                 output=output,
-                error=f"Exit code: {result.returncode}"
-                if result.returncode != 0
-                else None,
+                error=f"Exit code: {result.returncode}" if result.returncode != 0 else None,
                 duration_ms=(time.monotonic() - start) * 1000,
                 metadata={"exit_code": result.returncode},
             )
         except subprocess.TimeoutExpired:
-            return ToolResult(
-                tool_name=self.name,
-                success=False,
-                error=f"Command timed out after {self._config.command_timeout_seconds}s",
-                duration_ms=(time.monotonic() - start) * 1000,
-            )
-        except Exception as exc:
-            return ToolResult(
-                tool_name=self.name,
-                success=False,
-                error=str(exc),
-                duration_ms=(time.monotonic() - start) * 1000,
-            )
+            return self._deny(f"Command timed out after {self._config.command_timeout_seconds}s", start)
+        except (OSError, ValueError) as exc:
+            return self._deny(str(exc), start)
 
 
 # ---------------------------------------------------------------------------

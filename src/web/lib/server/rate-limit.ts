@@ -33,6 +33,10 @@ function resolveClientIdentity(req: NextRequest): string {
     return `auth:${tokenHash}`;
   }
 
+  // Forwarded headers are client-controlled unless the deployment explicitly
+  // trusts its proxy. Never let an anonymous caller choose a new rate bucket.
+  if (getEnv().DISHA_TRUST_PROXY !== "true") return "local";
+
   // 2. Cloudflare verified connecting IP
   const cfIp = req.headers.get("cf-connecting-ip")?.trim();
   if (cfIp) return `ip:${cfIp}`;

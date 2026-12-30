@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withContext } from "@/lib/unified/api";
 import { SkillsKnowledgeBase } from "@/lib/unified/skills-knowledge-base";
 import { ReaMcpClient } from "@/lib/server/rea-mcp-client";
 
 export async function GET(req: NextRequest) {
+  return withContext(req, "agent:read", async () => {
   try {
     const kb = SkillsKnowledgeBase.getInstance();
     const rea = ReaMcpClient.getInstance();
@@ -42,4 +44,5 @@ export async function GET(req: NextRequest) {
       { status: 500 }
     );
   }
+  });
 }

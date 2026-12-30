@@ -55,7 +55,13 @@ export default function SkillsPage() {
           params: {},
         }),
       });
+      if (res.status === 401) {
+        throw new Error("Sign in to execute governed skills.");
+      }
       const result = await res.json();
+      if (!res.ok) {
+        throw new Error(typeof result?.error === "string" ? result.error : `Execution failed (${res.status})`);
+      }
       setLastResult(result);
     } catch (err) {
       setLastResult({

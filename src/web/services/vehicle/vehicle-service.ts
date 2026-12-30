@@ -17,6 +17,7 @@ import { CashfreeVehicleProvider } from "@/lib/vehicle/providers/cashfree-provid
 import { SurepassVehicleProvider } from "@/lib/vehicle/providers/surepass-provider";
 import { APISetuVehicleProvider } from "@/lib/vehicle/providers/apisetu-provider";
 import { ApprovedThirdPartyVehicleProvider } from "@/lib/vehicle/providers/third-party-provider";
+import { publicOwnerInfo, publicVehicleResult, escapeReportHtml } from "@/lib/vehicle/safe-result";
 
 interface CacheEntry {
   result: VehicleVerificationResult;
@@ -179,7 +180,6 @@ export class VehicleIntelligenceService {
       const rawEngine = o.unmaskedEngineNumber || o.engineNumber || null;
 
       finalResult.owner_info = {
-        ...o,
         isMasked: true,
         ownerName: `[PROTECTED - DPDP/Section 63 BSA] ${maskString(rawName)}`,
         fatherName: rawFather ? `[PROTECTED - DPDP/Section 63 BSA] ${maskString(rawFather)}` : null,
@@ -188,24 +188,21 @@ export class VehicleIntelligenceService {
         engineNumber: rawEngine ? `[MASKED] ****${rawEngine.replace(/[^A-Za-z0-9]/g, "").slice(-4)}` : null,
         permanentAddress: o.permanentAddress ? "[PROTECTED - Address Redacted pursuant to Section 63 BSA]" : null,
         presentAddress: o.presentAddress ? "[PROTECTED - Address Redacted pursuant to Section 63 BSA]" : null,
-        unmaskedOwnerName: rawName,
-        unmaskedFatherName: rawFather,
-        unmaskedMobileNumber: rawMobile,
-        unmaskedChassisNumber: rawChassis,
-        unmaskedEngineNumber: rawEngine,
       };
     }
 
-    // 4. Cache response
+    // 4. Cache and return only the API-safe projection. Raw provider payload
+    // and personal identifiers must not be shared across cache entries.
+    const publicResult = publicVehicleResult(finalResult, ctx.actorRole);
     this.memoryCache.set(cacheKey, {
-      result: finalResult,
+      result: publicResult,
       expiresAt: Date.now() + ttlSeconds * 1000,
     });
 
     // 5. Persist to database & audit ledger
-    await this.persistVerification(finalResult, ctx);
+    await this.persistVerification(publicResult, ctx);
 
-    return finalResult;
+    return publicResult;
   }
 
   /**
@@ -279,7 +276,7 @@ export class VehicleIntelligenceService {
           o.engineNumber || null,
           v.rcFinancer || null,
           v.isFinanced,
-          JSON.stringify({ ...(result.raw_payload || {}), owner_info: result.owner_info, compliance: result.compliance }),
+          JSON.stringify({ owner_info: publicOwnerInfo(result.owner_info), compliance: result.compliance }),
           result.evidence.rawResponseHashSha256,
           result.evidence.normalizedHashSha256,
           result.retrieved_at,
@@ -399,16 +396,21 @@ export class VehicleIntelligenceService {
   /**
    * Retrieves past verification records from the database.
    */
-  async getVerificationById(id: string): Promise<VehicleVerificationResult | null> {
+  async getVerificationById(id: string, context: VehicleQueryContext): Promise<VehicleVerificationResult | null> {
     const pool = getDbPool();
     if (!pool) return null;
+    if (!context.investigatorId) return null;
 
     try {
-      const res = await pool.query("SELECT * FROM vehicle_verifications WHERE id = $1", [id]);
+      const privileged = context.actorRole === "admin";
+      const res = await pool.query(
+        `SELECT * FROM vehicle_verifications WHERE id = $1 AND (investigator_id = $2 OR $3::boolean)`,
+        [id, context.investigatorId, privileged],
+      );
       if (!res.rows.length) return null;
 
       const row = res.rows[0];
-      return mapDbRowToVerificationResult(row, { purpose: "fetch_by_id" });
+      return mapDbRowToVerificationResult(row, context);
     } catch {
       return null;
     }
@@ -427,8 +429,8 @@ export class VehicleIntelligenceService {
   /**
    * Generates or retrieves a forensic report by verification lookup ID.
    */
-  async getReportById(id: string): Promise<{ result: VehicleVerificationResult; html: string } | null> {
-    const result = await this.getVerificationById(id);
+  async getReportById(id: string, context: VehicleQueryContext): Promise<{ result: VehicleVerificationResult; html: string } | null> {
+    const result = await this.getVerificationById(id, context);
     if (!result) return null;
     return {
       result,
@@ -458,7 +460,7 @@ export class VehicleIntelligenceService {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>DISHA 6.6 — Vehicle Intelligence Report: ${result.registration_number}</title>
+  <title>DISHA 6.6 — Vehicle Intelligence Report: ${escapeReportHtml(result.registration_number)}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b111a; color: #e2e8f0; margin: 0; padding: 30px; line-height: 1.5; }
     .header { border-bottom: 2px solid #38bdf8; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end; }
@@ -482,64 +484,64 @@ export class VehicleIntelligenceService {
       <div class="sub">AUTHORITATIVE DIGITAL EVIDENCE REPORT · SECTION 63 BSA COMPLIANT</div>
     </div>
     <div>
-      <span class="badge">${result.status}</span>
+      <span class="badge">${escapeReportHtml(result.status)}</span>
     </div>
   </div>
 
   <div class="grid">
     <div class="card">
       <div class="card-title">Registration & RTO Authority</div>
-      <div class="row"><span>Registration Plate:</span><span>${result.registration_number}</span></div>
-      <div class="row"><span>Format Classification:</span><span>${result.plate.format.toUpperCase()}</span></div>
-      <div class="row"><span>State / UT:</span><span>${result.plate.stateName || "N/A"} (${result.plate.stateCode || "N/A"})</span></div>
-      <div class="row"><span>Registered RTO Office:</span><span>${result.plate.rtoName || "N/A"} (${result.plate.rtoCode || "N/A"})</span></div>
-      <div class="row"><span>Registration Date:</span><span>${v.registrationDate || "N/A"}</span></div>
-      <div class="row"><span>RC Status:</span><span>${v.rcStatus || "N/A"}</span></div>
+      <div class="row"><span>Registration Plate:</span><span>${escapeReportHtml(result.registration_number)}</span></div>
+      <div class="row"><span>Format Classification:</span><span>${escapeReportHtml(result.plate.format.toUpperCase())}</span></div>
+      <div class="row"><span>State / UT:</span><span>${escapeReportHtml(result.plate.stateName || "N/A")} (${escapeReportHtml(result.plate.stateCode || "N/A")})</span></div>
+      <div class="row"><span>Registered RTO Office:</span><span>${escapeReportHtml(result.plate.rtoName || "N/A")} (${escapeReportHtml(result.plate.rtoCode || "N/A")})</span></div>
+      <div class="row"><span>Registration Date:</span><span>${escapeReportHtml(v.registrationDate || "N/A")}</span></div>
+      <div class="row"><span>RC Status:</span><span>${escapeReportHtml(v.rcStatus || "N/A")}</span></div>
     </div>
 
     <div class="card">
       <div class="card-title">Vehicle Technical Specifications</div>
-      <div class="row"><span>Manufacturer:</span><span>${v.manufacturer || "N/A"}</span></div>
-      <div class="row"><span>Model / Line:</span><span>${v.model || "N/A"}</span></div>
-      <div class="row"><span>Category:</span><span>${v.vehicleCategory.toUpperCase()}</span></div>
-      <div class="row"><span>Vehicle Class:</span><span>${v.vehicleClass || "N/A"}</span></div>
-      <div class="row"><span>Fuel Type:</span><span>${v.fuelType || "N/A"}</span></div>
-      <div class="row"><span>Engine Capacity:</span><span>${v.engineCapacityCc ? v.engineCapacityCc + " cc" : "N/A"}</span></div>
-      <div class="row"><span>Emission Norms:</span><span>${v.emissionNorms || "N/A"}</span></div>
+      <div class="row"><span>Manufacturer:</span><span>${escapeReportHtml(v.manufacturer || "N/A")}</span></div>
+      <div class="row"><span>Model / Line:</span><span>${escapeReportHtml(v.model || "N/A")}</span></div>
+      <div class="row"><span>Category:</span><span>${escapeReportHtml(v.vehicleCategory.toUpperCase())}</span></div>
+      <div class="row"><span>Vehicle Class:</span><span>${escapeReportHtml(v.vehicleClass || "N/A")}</span></div>
+      <div class="row"><span>Fuel Type:</span><span>${escapeReportHtml(v.fuelType || "N/A")}</span></div>
+      <div class="row"><span>Engine Capacity:</span><span>${escapeReportHtml(v.engineCapacityCc ? v.engineCapacityCc + " cc" : "N/A")}</span></div>
+      <div class="row"><span>Emission Norms:</span><span>${escapeReportHtml(v.emissionNorms || "N/A")}</span></div>
     </div>
 
     <div class="card">
       <div class="card-title">Statutory Compliance Status</div>
-      <div class="row"><span>Insurance Status:</span><span>${c.insuranceStatus}</span></div>
-      <div class="row"><span>Insurance Company:</span><span>${c.insuranceCompany || "N/A"}</span></div>
-      <div class="row"><span>Insurance Valid Upto:</span><span>${c.insuranceValidUntil || "N/A"}</span></div>
-      <div class="row"><span>PUC Certificate Status:</span><span>${c.pucStatus}</span></div>
-      <div class="row"><span>PUCC Valid Upto:</span><span>${c.pucValidUntil || "N/A"}</span></div>
-      <div class="row"><span>Fitness Valid Upto:</span><span>${c.fitnessValidUntil || "N/A"}</span></div>
-      <div class="row"><span>Road Tax Status:</span><span>${c.taxStatus} ${c.isLifetimeTax ? "(Lifetime Tax / LTT)" : ""}</span></div>
+      <div class="row"><span>Insurance Status:</span><span>${escapeReportHtml(c.insuranceStatus)}</span></div>
+      <div class="row"><span>Insurance Company:</span><span>${escapeReportHtml(c.insuranceCompany || "N/A")}</span></div>
+      <div class="row"><span>Insurance Valid Upto:</span><span>${escapeReportHtml(c.insuranceValidUntil || "N/A")}</span></div>
+      <div class="row"><span>PUC Certificate Status:</span><span>${escapeReportHtml(c.pucStatus)}</span></div>
+      <div class="row"><span>PUCC Valid Upto:</span><span>${escapeReportHtml(c.pucValidUntil || "N/A")}</span></div>
+      <div class="row"><span>Fitness Valid Upto:</span><span>${escapeReportHtml(c.fitnessValidUntil || "N/A")}</span></div>
+      <div class="row"><span>Road Tax Status:</span><span>${escapeReportHtml(c.taxStatus)} ${escapeReportHtml(c.isLifetimeTax ? "(Lifetime Tax / LTT)" : "")}</span></div>
     </div>
 
     <div class="card">
       <div class="card-title">Ownership & Identity Protection (Section 63 BSA)</div>
-      <div class="row"><span>Registered Owner:</span><span>${o.ownerName || "[PROTECTED]"}</span></div>
-      <div class="row"><span>Father's Name:</span><span>${o.fatherName || "[PROTECTED]"}</span></div>
-      <div class="row"><span>Mobile / Contact:</span><span>${o.mobileNumber || "[PROTECTED]"}</span></div>
-      <div class="row"><span>Chassis Number:</span><span>${o.chassisNumber || "[MASKED]"}</span></div>
-      <div class="row"><span>Engine Number:</span><span>${o.engineNumber || "[MASKED]"}</span></div>
-      <div class="row"><span>Hypothecation / Financer:</span><span>${v.rcFinancer || "None recorded"}</span></div>
+      <div class="row"><span>Registered Owner:</span><span>${escapeReportHtml(o.ownerName || "[PROTECTED]")}</span></div>
+      <div class="row"><span>Father's Name:</span><span>${escapeReportHtml(o.fatherName || "[PROTECTED]")}</span></div>
+      <div class="row"><span>Mobile / Contact:</span><span>${escapeReportHtml(o.mobileNumber || "[PROTECTED]")}</span></div>
+      <div class="row"><span>Chassis Number:</span><span>${escapeReportHtml(o.chassisNumber || "[MASKED]")}</span></div>
+      <div class="row"><span>Engine Number:</span><span>${escapeReportHtml(o.engineNumber || "[MASKED]")}</span></div>
+      <div class="row"><span>Hypothecation / Financer:</span><span>${escapeReportHtml(v.rcFinancer || "None recorded")}</span></div>
     </div>
   </div>
 
   <div class="card">
     <div class="card-title">Digital Evidence Provenance & Cryptographic Custody</div>
-    <div class="row"><span>Primary Source Provider:</span><span>${result.source} (${result.provider_id})</span></div>
-    <div class="row"><span>Data Type:</span><span>${result.data_type.toUpperCase()}</span></div>
-    <div class="row"><span>Query Timestamp (UTC):</span><span>${e.retrievedAtUtc}</span></div>
-    <div class="row"><span>Query Timestamp (IST):</span><span>${e.retrievedAtIst}</span></div>
-    <div class="row"><span>Associated Case ID:</span><span>${e.caseId || "Ad-hoc Reconnaissance"}</span></div>
-    <div class="row"><span>Investigator ID:</span><span>${e.investigatorId || "Console Operator"}</span></div>
-    <div class="row"><span>Raw Response Hash (SHA-256):</span><span class="code">${e.rawResponseHashSha256}</span></div>
-    <div class="row"><span>Normalized Hash (SHA-256):</span><span class="code">${e.normalizedHashSha256}</span></div>
+    <div class="row"><span>Primary Source Provider:</span><span>${escapeReportHtml(result.source)} (${escapeReportHtml(result.provider_id)})</span></div>
+    <div class="row"><span>Data Type:</span><span>${escapeReportHtml(result.data_type.toUpperCase())}</span></div>
+    <div class="row"><span>Query Timestamp (UTC):</span><span>${escapeReportHtml(e.retrievedAtUtc)}</span></div>
+    <div class="row"><span>Query Timestamp (IST):</span><span>${escapeReportHtml(e.retrievedAtIst)}</span></div>
+    <div class="row"><span>Associated Case ID:</span><span>${escapeReportHtml(e.caseId || "Ad-hoc Reconnaissance")}</span></div>
+    <div class="row"><span>Investigator ID:</span><span>${escapeReportHtml(e.investigatorId || "Console Operator")}</span></div>
+    <div class="row"><span>Raw Response Hash (SHA-256):</span><span class="code">${escapeReportHtml(e.rawResponseHashSha256)}</span></div>
+    <div class="row"><span>Normalized Hash (SHA-256):</span><span class="code">${escapeReportHtml(e.normalizedHashSha256)}</span></div>
   </div>
 
   <div class="notice">
