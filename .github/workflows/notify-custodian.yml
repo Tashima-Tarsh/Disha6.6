@@ -1,0 +1,88 @@
+name: Notify Custodian
+
+on:
+  workflow_dispatch:
+    inputs:
+      registered_gov_email:
+        description: "Registered .gov.in email ID (required by policy; delivery still uses recipient_email / CUSTODIAN_EMAIL)"
+        required: true
+        type: string
+      recipient_name:
+        description: "Recipient full name (optional)"
+        required: false
+        type: string
+        default: ""
+      recipient_email:
+        description: "Recipient email ID (optional if phone is provided)"
+        required: false
+        type: string
+        default: ""
+      recipient_phone:
+        description: "Recipient phone number in E.164 format, e.g. +919876543210 (optional if email is provided)"
+        required: false
+        type: string
+        default: ""
+      channel:
+        description: "Delivery channel"
+        required: true
+        type: choice
+        default: auto
+        options:
+          - auto
+          - email
+          - sms
+          - both
+      custom_note:
+        description: "Optional extra note included in the notification"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Preview only (do not send live message)"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notify-custodian-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    name: Send DISHA 6.6 custodian notification
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Notify custodian
+        env:
+          RECIPIENT_NAME: ${{ inputs.recipient_name }}
+          RECIPIENT_EMAIL: ${{ inputs.recipient_email }}
+          RECIPIENT_PHONE: ${{ inputs.recipient_phone }}
+          NOTIFY_CHANNEL: ${{ inputs.channel }}
+          CUSTOM_NOTE: ${{ inputs.custom_note }}
+          REQUIRE_GOV_IN_POLICY: "true"
+          REGISTERED_GOV_EMAIL: ${{ inputs.registered_gov_email }}
+          ALLOWED_GOV_EMAILS: ${{ secrets.ALLOWED_GOV_EMAILS }}
+          CUSTODIAN_NAME: ${{ secrets.CUSTODIAN_NAME }}
+          CUSTODIAN_EMAIL: ${{ secrets.CUSTODIAN_EMAIL }}
+          CUSTODIAN_PHONE: ${{ secrets.CUSTODIAN_PHONE }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NOTIFY_FROM_EMAIL: ${{ secrets.NOTIFY_FROM_EMAIL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
+        run: node scripts/notify-custodian.mjs
